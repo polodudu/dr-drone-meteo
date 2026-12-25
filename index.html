@@ -620,12 +620,14 @@ for(const[i,k]of[['uVent','vent'],['uTemp','temp'],['uDist','dist']]){$(i).value
 $('nuitOk').checked=nuitOk;$('nuitOk').onchange=e=>{nuitOk=e.target.checked;ecrire('nuitOk',nuitOk);afficher()};
 
 /* ---------- inventaire ---------- */
-// l = contenance lue sur l'étiquette, en litres
+// l = contenance d'un bidon, en litres
 const PRODUITS=[
  {id:'renov-express',nom:"Scalp Renov'Express",l:20},{id:'scalpfuge-35',nom:'Scalpfuge 35',l:20},
- {id:'anti-m-3100',nom:'Scalp Anti-M 3100',l:20},{id:'batinet-m-3100',nom:"Bati'Net M 3100",l:5},
- {id:'nettoyant-facade',nom:'Starc Nettoyant Façade',l:20},{id:'decrassnet',nom:"Décrass'Net",l:5}];
+ {id:'anti-m-3100',nom:'Scalp Anti-M 3100',l:20},{id:'batinet-m-3100',nom:"Bati'Net M 3100",l:20},
+ {id:'nettoyant-facade',nom:'Starc Nettoyant Façade',l:20},{id:'decrassnet',nom:"Décrass'Net",l:20}];
 let stock=lire('stock',{}), stEdite=null;
+// passage de 5 à 20 L pour deux produits, une seule fois, sans toucher aux quantités
+if(!lire('stock20',false)){for(const i of['batinet-m-3100','decrassnet'])if(stock[i]?.l===5)stock[i].l=20;ecrire('stock',stock);ecrire('stock20',true)}
 const fiche=p=>({q:null,min:1,l:p.l,...stock[p.id]}), nb=x=>String(Math.round(x*100)/100).replace('.',',');
 const etatStock=f=>f.q==null?null:f.q<=0?2:f.q<=f.min?1:0;
 function garder(p,m){stock[p.id]={...fiche(p),...m};ecrire('stock',stock);navigator.storage?.persist?.().catch(()=>{});dessinerStock()}
