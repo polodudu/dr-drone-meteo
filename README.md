@@ -1,0 +1,32 @@
+# Dr. Drone Météo
+
+Application web mobile (iPhone et Android) : météo de vol à la minute sur 3 jours et carte des restrictions drones en France. Une seule page HTML/CSS/JavaScript, sans serveur ni clé d'API.
+
+## Fichiers
+
+- `index.html` : toute l'application
+- `logo.png` : logo affiché en haut de l'appli
+- `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable.png` : icônes d'écran d'accueil
+- `manifest.webmanifest` : nom, couleurs et icônes pour l'installation
+- `_headers` : consigne « ne pas référencer » envoyée par Netlify
+
+## Mise en ligne
+
+Netlify, relié à ce dépôt : aucune commande de construction, dossier publié `/` (racine).
+
+## Sources
+
+| Donnée | Source |
+|---|---|
+| Vent à 10 m, température, pluie, nuages, brouillard | MET Norway (CC BY 4.0) |
+| Rafales, visibilité | DWD via Bright Sky, station la plus proche |
+| Vent à 80 et 120 m | Estimé depuis le vent à 10 m (exposant 0,25) |
+| Indice Kp | NOAA SWPC |
+| Carte, zones, recherche de lieux | IGN Géoplateforme, DGAC |
+| Lever, coucher du soleil | Calculé dans l'appli |
+
+Les noms des sources affichés dans Réglages doivent rester visibles : c'est une condition des licences.
+
+## Limites
+
+Les prévisions sont horaires, puis toutes les 6 heures en fin de période ; les minutes sont interpolées. Les NOTAM et autres restrictions temporaires ne sont pas affichés. Aide à la décision uniquement.

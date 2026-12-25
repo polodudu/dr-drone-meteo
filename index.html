@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dr. Drone Météo</title>
+<meta name="description" content="Météo de vol et zones de restriction pour pilotes de drone.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#170030">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dr. Drone">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous">
+<style>
+:root{
+  --fond:#170030;--carte:#260549;--trait:#4a1a7a;--violet:#7b10d8;--magenta:#cc33ff;--blanc:#fff;--doux:#cdb6e6;
+  --ok:#3fe08f;--moyen:#ffc53d;--non:#ff6b7d;--inconnu:#8d79a8;
+  --nav:62px;--haut:env(safe-area-inset-top,0px);--bas:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--fond);color-scheme:dark}
+body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--blanc);background:var(--fond);-webkit-text-size-adjust:100%;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--magenta);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+header{position:sticky;top:0;z-index:20;background:var(--fond);padding:calc(var(--haut) + 8px) 16px 8px;display:flex;align-items:center;gap:10px}
+header img{width:46px;height:46px;object-fit:contain;flex:none}
+#btnLieu{flex:1;min-width:0;min-height:46px;text-align:left;background:none;border:0;padding:0}
+#btnLieu b{display:block;font-size:18px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btnLieu span{font-size:13px;color:var(--doux)}
+.rond{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--violet);display:grid;place-items:center}
+.rond svg{width:22px;height:22px}
+.rond[disabled]{opacity:.5}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+main{max-width:640px;margin:0 auto;padding:4px 16px calc(var(--nav) + var(--bas) + 24px)}
+.bandeau{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+#demo{background:#ffd83d;color:#241a00}
+#info{background:var(--carte);color:var(--doux)}
+#demo button{display:block;margin-top:8px;min-height:44px;background:#241a00;color:#fff;border:0;border-radius:8px;padding:0 14px}
+
+/* verdict */
+#verdict{--c:var(--inconnu);border-radius:18px;background:var(--c);color:#170030;padding:18px 18px 16px;transition:background .25s}
+#verdict[data-s="0"]{--c:var(--ok)}#verdict[data-s="1"]{--c:var(--moyen)}#verdict[data-s="2"]{--c:var(--non)}
+#vTitre{font-size:31px;font-weight:900;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+#vRaisons{margin-top:8px;font-size:15px;font-weight:600;padding:0;list-style:none}
+#zone{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;text-align:left;margin-top:10px;background:var(--carte);border:0;border-radius:14px;padding:10px 14px;font-size:15px}
+#zone i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--inconnu)}
+#zone[data-s="0"] i{background:var(--ok)}#zone[data-s="1"] i{background:var(--moyen)}#zone[data-s="2"] i{background:var(--non)}
+#zone span{flex:1}
+
+/* temps */
+#jours{display:flex;gap:8px;margin:20px 0 10px}
+#jours button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--trait);background:none;font-size:14px;font-weight:600;padding:0 4px}
+#jours button[aria-pressed=true]{background:var(--violet);border-color:var(--violet)}
+.heure{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}
+.heure button{width:48px;height:48px;border-radius:50%;border:1px solid var(--trait);background:none;font-size:24px;line-height:1}
+#hTxt{font-size:44px;font-weight:800;letter-spacing:-.02em;min-width:134px;text-align:center;line-height:1}
+#ruban{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--carte)}
+#ruban i{flex:1;background:transparent}
+#ruban i[data-s="0"]{background:var(--ok)}#ruban i[data-s="1"]{background:var(--moyen)}#ruban i[data-s="2"]{background:var(--non)}#ruban i[data-s="n"]{background:var(--inconnu)}
+#curseur{-webkit-appearance:none;appearance:none;display:block;width:calc(100% + 28px);margin:-7px -14px 0;height:44px;background:none}
+#curseur::-webkit-slider-runnable-track{height:4px;background:none}
+#curseur::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;border:6px solid var(--magenta)}
+#curseur::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:6px solid var(--magenta)}
+.graduations{display:flex;justify-content:space-between;font-size:12px;color:var(--doux);margin-top:-6px}
+#maintenant{display:block;margin:8px auto 0;min-height:44px;padding:0 18px;border:0;background:none;color:var(--magenta);font-weight:700}
+
+/* mesures */
+#mesures{margin-top:14px;padding:0;list-style:none}
+#mesures li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--trait);align-items:baseline}
+#mesures .n{font-weight:600}
+#mesures .v{font-size:21px;font-weight:800;text-align:right;white-space:nowrap}
+#mesures .v small{font-size:14px;font-weight:600}
+#mesures .d{font-size:13px;color:var(--doux)}
+#mesures .e{font-size:13px;font-weight:700;text-align:right;color:var(--inconnu)}
+#mesures [data-s="0"] .e{color:var(--ok)}#mesures [data-s="1"] .e{color:var(--moyen)}#mesures [data-s="2"] .e{color:var(--non)}
+.fleche{display:inline-block;width:18px;height:18px;vertical-align:-2px;margin-right:4px;stroke-width:2.6;color:var(--magenta)}
+.note{font-size:13px;color:var(--doux);margin-top:14px}
+.note a,.credits a{color:#e29bff}
+
+/* carte */
+#pCarte{position:fixed;inset:calc(var(--haut) + 62px) 0 calc(var(--nav) + var(--bas));z-index:5}
+#carte{position:absolute;inset:0;background:#260549}
+#carte.leaflet-container img.leaflet-tile{mix-blend-mode:normal}
+#carte .leaflet-control-attribution{font-size:10px;color:#222}
+#carte .leaflet-control-attribution a{color:#5a0aa5}
+.outils{position:absolute;top:12px;right:12px;z-index:500;display:grid;gap:8px}
+.outils button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--fond);font-size:14px;font-weight:600}
+.outils button[aria-pressed=true]{background:var(--violet)}
+#fiche{position:absolute;left:10px;right:10px;bottom:24px;z-index:500;max-width:620px;margin:auto;background:var(--fond);border-radius:16px;padding:14px 16px;border-left:8px solid var(--inconnu);max-height:62%;overflow:auto}
+#fiche[data-s="0"]{border-color:var(--ok)}#fiche[data-s="1"]{border-color:var(--moyen)}#fiche[data-s="2"]{border-color:var(--non)}
+#fiche b{font-size:18px;line-height:1.2;display:block}
+#fiche p{font-size:14px;color:var(--doux);margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--violet);font-weight:700;font-size:15px}
+.btn.sec{background:none;border:1px solid var(--trait);font-weight:600}
+.btn.dang{background:none;border:1px solid var(--non);color:var(--non)}
+
+/* réglages */
+h2{font-size:20px;font-weight:800;margin:26px 0 8px}
+#pReglages h2:first-child{margin-top:8px}
+.champ{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-top:1px solid var(--trait);padding:6px 0}
+.champ label{flex:1}
+.champ input:not([type=checkbox]),.champ select,.txt{min-height:44px;border-radius:10px;border:1px solid var(--trait);background:var(--carte);padding:0 12px;font-size:16px}
+.champ input[type=number]{width:92px;text-align:right}
+.champ input[type=text]{width:58%}
+.champ input[type=checkbox]{width:28px;height:28px;accent-color:var(--magenta)}
+.champ em{font-style:normal;color:var(--doux);font-size:14px;width:42px}
+.credits{font-size:13px;color:var(--doux)}
+.credits p{margin-top:8px}
+
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#200440;padding-bottom:var(--bas);border-top:1px solid var(--trait)}
+nav button{flex:1;height:var(--nav);background:none;border:0;color:var(--doux);font-size:12px;font-weight:600;display:grid;place-content:center;justify-items:center;gap:3px}
+nav svg{width:24px;height:24px}
+nav button[aria-current=page]{color:#fff}
+nav button[aria-current=page] svg{color:var(--magenta)}
+
+dialog{position:fixed;inset:auto 0 0;width:100%;max-width:640px;margin:0 auto;border:0;border-radius:20px 20px 0 0;background:var(--carte);color:#fff;padding:18px 16px calc(18px + var(--bas));max-height:86dvh;overflow:auto}
+dialog::backdrop{background:rgba(10,0,22,.72)}
+.tete{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tete h2{margin:0}
+.txt{width:100%;background:var(--fond)}
+.liste{list-style:none;padding:0;margin-top:8px}
+.liste li{display:flex;border-top:1px solid var(--trait)}
+.liste button{min-height:54px;background:none;border:0;text-align:left}
+.liste button:first-child{flex:1;min-width:0}
+.liste .suppr{width:52px;text-align:center;color:var(--doux);font-size:20px}
+.liste small{display:block;color:var(--doux)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Dr. Drone">
+  <button id="btnLieu" aria-haspopup="dialog"><b id="lieuNom">…</b><span id="lieuSous">Changer de lieu</span></button>
+  <button class="rond" id="btnPos" aria-label="Utiliser ma position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+</header>
+
+<main id="pVol">
+  <div class="bandeau" id="demo" hidden><b>Mode démo : données fictives.</b> La météo réelle n'a pas pu être chargée. Ne vous y fiez pas pour voler.<button id="reessayer">Réessayer</button></div>
+  <div class="bandeau" id="info" role="status" hidden></div>
+  <section id="verdict" aria-live="polite"><div id="vTitre">Chargement…</div><ul id="vRaisons"></ul></section>
+  <button id="zone"><i></i><span id="zoneTxt">Zone : vérification…</span></button>
+
+  <div id="jours"></div>
+  <div class="heure"><button id="moins" aria-label="Une minute avant">−</button><div id="hTxt" class="num">--:--</div><button id="plus" aria-label="Une minute après">+</button></div>
+  <div id="ruban" aria-hidden="true"></div>
+  <input type="range" id="curseur" min="0" max="1439" step="1" aria-label="Heure du vol">
+  <div class="graduations num" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
+  <button id="maintenant">Revenir à maintenant</button>
+
+  <ul id="mesures"></ul>
+  <p class="note" id="noteMeteo"></p>
+</main>
+
+<section id="pCarte" hidden>
+  <div id="carte"></div>
+  <div class="outils"><button id="tZones" aria-pressed="true">Zones drones</button><button id="tPhoto" aria-pressed="false">Vue aérienne</button></div>
+  <div id="fiche" aria-live="polite"><b>Touchez la carte</b><p>La règle s'affichera pour le point choisi.</p></div>
+</section>
+
+<main id="pReglages" hidden>
+  <h2>Profil de drone</h2>
+  <div class="champ"><label for="selProfil">Profil utilisé</label><select id="selProfil"></select></div>
+  <div id="champsProfil"></div>
+  <div class="actions"><button class="btn" id="nvProfil">Nouveau profil</button><button class="btn dang" id="supProfil">Supprimer</button></div>
+  <p class="note">Les limites de départ sont des repères généraux. Remplacez-les par celles de la notice de votre drone.</p>
+  <h2>Unités</h2>
+  <div class="champ"><label for="uVent">Vent</label><select id="uVent"><option value="kmh">km/h</option><option value="ms">m/s</option><option value="kt">nœuds</option></select></div>
+  <div class="champ"><label for="uTemp">Température</label><select id="uTemp"><option value="c">°C</option><option value="f">°F</option></select></div>
+  <div class="champ"><label for="uDist">Hauteur et visibilité</label><select id="uDist"><option value="m">m / km</option><option value="ft">ft / miles</option></select></div>
+  <h2>Vol de nuit</h2>
+  <div class="champ"><label for="nuitOk">J'ai une autorisation de vol de nuit</label><input type="checkbox" id="nuitOk"></div>
+  <div class="credits">
+    <h2>D'où viennent les données</h2>
+    <p><b>Vent à 10 m, température, pluie, nuages, brouillard :</b> <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Valeurs interpolées entre deux heures.</p>
+    <p><b>Rafales et visibilité :</b> Deutscher Wetterdienst via <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>, à la station de prévision la plus proche. Sans rafale annoncée, ou si elle est plus faible, l'appli retient 1,5 fois le vent local.</p>
+    <p><b>Vent à 80 et 120 m :</b> estimé à partir du vent à 10 m (loi de puissance, exposant 0,25). Ce n'est pas une prévision ; le vent réel peut être plus fort, surtout la nuit, en relief ou près des bâtiments.</p>
+    <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>. <b>Soleil :</b> calculé dans l'appli.</p>
+    <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
+    <p><b>Vie privée :</b> lieux, profils et réglages restent sur ce téléphone. Les coordonnées du lieu affiché sont envoyées à MET Norway, Bright Sky et l'IGN pour obtenir leurs réponses.</p>
+    <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
+  </div>
+</main>
+
+<nav>
+  <button data-p="pVol" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/></svg>Vol</button>
+  <button data-p="pCarte"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.500v-13L15 7zM9 4v13M15 7v13"/></svg>Carte</button>
+  <button data-p="pReglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Réglages</button>
+</nav>
+
+<dialog id="dLieux" aria-labelledby="dTitre">
+  <div class="tete"><h2 id="dTitre">Lieux</h2><button class="btn sec" id="dFermer">Fermer</button></div>
+  <input class="txt" id="rech" type="search" placeholder="Ville ou adresse en France" aria-label="Ville ou adresse en France" autocomplete="off" enterkeyhint="search">
+  <ul class="liste" id="resultats"></ul>
+  <div class="actions"><button class="btn" id="dPos">Utiliser ma position</button><button class="btn sec" id="dSauver">Enregistrer ce lieu</button></div>
+  <ul class="liste" id="favoris"></ul>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" defer></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), H=3600e3, MIN=60e3;
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const x in p)x==='data'?Object.assign(e.dataset,p[x]):e[x]=p[x];e.append(...k.filter(v=>v!=null));return e};
+const lire=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('drd.'+k));return v??d}catch{return d}};
+const ecrire=(k,v)=>{try{localStorage.setItem('drd.'+k,JSON.stringify(v))}catch{}};
+
+/* ---------- réglages ---------- */
+// vent et rafales en km/h, hauteur en m, températures en °C, pluie en mm/h, nuages en %, visibilité en km
+const PROFILS=[
+ {nom:'Mini (moins de 250 g)',haut:120,vent:28,raf:38,tmin:0,tmax:40,pluie:0,nuages:100,visi:3,kp:5},
+ {nom:'Standard (type Air, Mavic)',haut:120,vent:35,raf:43,tmin:-10,tmax:40,pluie:0,nuages:100,visi:3,kp:5},
+ {nom:'Professionnel (type Matrice)',haut:120,vent:35,raf:43,tmin:-20,tmax:45,pluie:0,nuages:100,visi:3,kp:5}];
+let profils=lire('profils',PROFILS), iProfil=lire('iProfil',1);
+let unites=Object.assign({vent:'kmh',temp:'c',dist:'m'},lire('unites',{})), nuitOk=lire('nuitOk',false);
+let favoris=lire('favoris',[]), lieu=lire('lieu',{nom:'Niort',lat:46.3239,lon:-0.4588});
+const P=()=>profils[iProfil]||profils[0];
+
+const U={
+ vent:{kmh:[1,'km/h'],ms:[1/3.6,'m/s'],kt:[1/1.852,'kt']},
+ v(x){const[k,u]=this.vent[unites.vent];return[(x*k).toFixed(unites.vent==='ms'?1:0),u]},
+ t(x){return unites.temp==='f'?[Math.round(x*1.8+32),'°F']:[Math.round(x),'°C']},
+ h(x){return unites.dist==='ft'?[Math.round(x*3.28084),'ft']:[Math.round(x),'m']},
+ d(x){const k=unites.dist==='ft'?x/1.609344:x;return[k>=10?Math.round(k):k.toFixed(1).replace('.',','),unites.dist==='ft'?'mi':'km']}};
+for(const k of['v','t'])U[k+'s']=x=>U[k](x).join(' ').replace('.',',');
+U.hs=x=>U.h(x).join(' ');U.ds=x=>U.d(x).join(' ');
+
+/* ---------- soleil ---------- */
+const rad=Math.PI/180;
+function hauteurSoleil(t,lat,lon){
+ const d=t/864e5-10957.5,g=(357.529+.98560028*d)*rad,L=(280.459+.98564736*d)*rad+(1.915*Math.sin(g)+.02*Math.sin(2*g))*rad,e=(23.439-3.6e-7*d)*rad;
+ const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L)),lst=((18.697374558+24.06570982441908*d)*15+lon)*rad;
+ return Math.asin(Math.sin(lat*rad)*Math.sin(dec)+Math.cos(lat*rad)*Math.cos(dec)*Math.cos(lst-ra))/rad;
+}
+function leverCoucher(j0){let a=null,b=null,p=hauteurSoleil(j0,lieu.lat,lieu.lon)>-.833;
+ for(let m=1;m<1440;m++){const h=hauteurSoleil(j0+m*MIN,lieu.lat,lieu.lon)>-.833;if(h&&!p)a=j0+m*MIN;if(!h&&p)b=j0+m*MIN;p=h}return[a,b]}
+
+/* ---------- données ---------- */
+let W=null, demande=0;
+const kPos=()=>lieu.lat.toFixed(3)+','+lieu.lon.toFixed(3);
+async function json(u,ms=15000){const c=new AbortController(),x=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(x)}}
+
+function lireMet(j){
+ const s=j.properties.timeseries,o=[];
+ for(let i=0;i<s.length;i++){const d=s[i].data.instant.details,t=Date.parse(s[i].time),suiv=s[i+1]?Date.parse(s[i+1].time):t+H;
+  const p1=s[i].data.next_1_hours?.details?.precipitation_amount,p6=s[i].data.next_6_hours?.details?.precipitation_amount;
+  if(typeof d.wind_speed!=='number'||t>Date.now()+4*864e5)continue;
+  o.push({t,vent:d.wind_speed*3.6,dir:d.wind_from_direction??null,temp:d.air_temperature??null,nuages:d.cloud_area_fraction??null,brouillard:d.fog_area_fraction??null,pluie:p1??(p6!=null?p6/6:null),pas:suiv-t});}
+ if(!o.length)throw Error('vide');return o}
+function lireStation(j){const s=j.sources[0];return{nom:s.station_name,km:Math.round(s.distance/1000),
+ l:j.weather.map(w=>({t:Date.parse(w.timestamp),raf:w.wind_gust_speed??null,visi:w.visibility==null?null:w.visibility/1000}))}}
+function lireKp(j){return j.map(r=>Array.isArray(r)?{t:r[0],kp:r[1]}:{t:r.time_tag,kp:r.kp})
+ .map(r=>({t:Date.parse(String(r.t).replace(' ','T').replace(/Z?$/,'Z')),kp:Number(r.kp)})).filter(r=>r.t>Date.now()-864e5&&isFinite(r.kp))}
+
+function donneesDemo(){const t0=Math.floor(Date.now()/H)*H,h=[],l=[],kp=[];
+ for(let i=0;i<96;i++){const t=t0+i*H,s=Math.sin(i/24*6.283);h.push({t,vent:16+10*Math.sin(i/9),dir:(200+i*3)%360,temp:12+5*s,nuages:50+45*Math.sin(i/7),brouillard:0,pluie:i%31>27?.8:0,pas:H});
+  l.push({t,raf:25+15*Math.sin(i/9),visi:12});if(i%3===0)kp.push({t,kp:2+Math.sin(i)})}
+ return{mode:'demo',a:Date.now(),h,st:{nom:'fictive',km:0,l},kp}}
+
+async function charger(force){
+ const n=++demande,cle=kPos(),cache=lire('meteo',null),bon=cache&&cache.cle===cle;
+ if(bon&&!force&&Date.now()-cache.a<30*MIN&&cache.st&&cache.kp){W={...cache,mode:'direct'};afficher();return}
+ if(!W||W.cle!==cle){W=null;$('vTitre').textContent='Chargement…';$('vRaisons').replaceChildren();$('verdict').dataset.s='';$('mesures').replaceChildren()}
+ const q=`lat=${lieu.lat.toFixed(3)}&lon=${lieu.lon.toFixed(3)}`,d0=new Date(Math.floor(Date.now()/H)*H),d1=new Date(+d0+80*H);
+ const[m,s,k]=await Promise.allSettled([
+  json('https://api.met.no/weatherapi/locationforecast/2.0/complete?'+q).then(lireMet),
+  json(`https://api.brightsky.dev/weather?${q}&max_dist=100000&date=${d0.toISOString()}&last_date=${d1.toISOString()}`).then(lireStation),
+  json('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json').then(lireKp)]);
+ if(n!==demande)return;
+ if(m.status==='fulfilled'){
+  const c=bon&&Date.now()-cache.a<6*H?cache:{};
+  W={cle,a:Date.now(),h:m.value,st:s.value||c.st||null,kp:k.value||c.kp||null,mode:'direct'};ecrire('meteo',W);
+ }else if(bon&&Date.now()-cache.a<12*H)W={...cache,mode:'cache'};
+ else W={...donneesDemo(),cle};
+ afficher();
+}
+
+/* ---------- interpolation à la minute ---------- */
+function cadre(l,t){if(!l||!l.length||t<l[0].t)return null;let i=0;while(i<l.length-1&&l[i+1].t<=t)i++;const a=l[i],b=l[i+1];
+ if(!b)return t-a.t<H?[a,a,0]:null;return[a,b,(t-a.t)/(b.t-a.t)]}
+const mix=(c,k)=>!c?null:c[0][k]==null?null:c[1][k]==null?c[0][k]:c[0][k]+(c[1][k]-c[0][k])*c[2];
+function mixDir(c){if(!c||c[0].dir==null)return null;const e=((c[1].dir??c[0].dir)-c[0].dir+540)%360-180;return(c[0].dir+e*c[2]+360)%360}
+const ventA=(v10,z)=>z<=10?v10:v10*Math.pow(z/10,.25);
+const ROSE=['N','NE','E','SE','S','SO','O','NO'];
+
+/* statut : 0 correct, 1 proche de la limite, 2 dépassé, null inconnu */
+const maxi=(x,l)=>x==null?null:x>l?2:x>.8*l?1:0;
+function mesurer(t){
+ const p=P(),c=cadre(W.h,t),s=W.st&&cadre(W.st.l,t),v=mix(c,'vent'),r=[];
+ const haut=Math.max(10,p.haut);
+ for(const z of[10,80,120]){const x=v==null?null:ventA(v,z);r.push({id:'v'+z,n:'Vent à '+U.hs(z),x,s:maxi(x,p.vent),compte:z<=haut,dir:z===10?mixDir(c):null,
+  d:z===10?'limite '+U.vs(p.vent):'estimation'+(z>haut?', au-dessus de votre hauteur de vol':''),u:'v',r:`vent ${z===10?'':'estimé '}à ${U.hs(z)}`})}
+ if(haut!==10&&haut!==80&&haut!==120&&v!=null)r.push({cache:1,compte:1,s:maxi(ventA(v,haut),p.vent),r:`vent estimé à ${U.hs(haut)}`});
+ const rs=mix(s,'raf'),rl=v==null?null:v*1.5,raf=rs==null?rl:rl==null?rs:Math.max(rs,rl),station=W.st&&raf===rs&&rs!=null;
+ r.push({n:'Rafales',x:raf,s:maxi(raf,p.raf),compte:1,u:'v',d:(station?`${W.st.nom}, à ${W.st.km} km`:'estimation locale')+', limite '+U.vs(p.raf),r:'rafales'});
+ const T=mix(c,'temp');
+ r.push({n:'Température',x:T,u:'t',s:T==null?null:T<p.tmin||T>p.tmax?2:T<p.tmin+3||T>p.tmax-3?1:0,compte:1,d:`de ${U.ts(p.tmin)} à ${U.ts(p.tmax)}`,r:'température'});
+ const pl=c?c[0].pluie:null;
+ r.push({n:'Pluie',x:pl,brut:pl==null?null:[pl.toFixed(1).replace('.',','),'mm/h'],s:pl==null?null:pl>p.pluie?2:0,compte:1,d:'limite '+String(p.pluie).replace('.',',')+' mm/h',r:'pluie'});
+ const nu=mix(c,'nuages');
+ r.push({n:'Nuages',x:nu,brut:nu==null?null:[Math.round(nu),'%'],s:nu==null?null:nu>p.nuages?2:0,compte:1,d:'couverture du ciel',r:'nuages'});
+ const vi=mix(s,'visi'),br=mix(c,'brouillard'),sb=br==null?null:br>=50?2:br>=10?1:0,sv=vi==null?null:vi<p.visi?2:vi<1.5*p.visi?1:0;
+ const pire=sb==null&&sv==null?null:Math.max(sb??0,sv??0);
+ r.push({n:'Visibilité',x:vi,u:'d',s:sv==null&&pire===0?null:pire,compte:1,vide:br!=null&&br>=10?'Brouillard':null,
+  d:(br!=null&&br>=10?`brouillard local ${Math.round(br)} %, `:'')+(vi!=null?`${W.st.nom}, à ${W.st.km} km`:'station indisponible'),r:sb===2?'brouillard':'visibilité'});
+ const ck=cadre(W.kp,t),kp=ck?ck[0].kp:null;
+ r.push({n:'Indice Kp',x:kp,brut:kp==null?null:[kp.toFixed(1).replace('.',','),''],s:kp==null?null:kp>=p.kp?2:kp>=p.kp-1?1:0,compte:1,d:'perturbation GPS, limite '+p.kp,r:'indice Kp'});
+ const h=hauteurSoleil(t,lieu.lat,lieu.lon),jour=h>-.833,nuit=h<=-6;
+ r.push({id:'soleil',n:'Soleil',x:h,brut:[jour?'Jour':nuit?'Nuit':'Crépuscule',''],s:jour?0:nuit?(nuitOk?1:2):1,compte:1,d:'',r:nuit?'vol de nuit':'crépuscule'});
+ return r}
+function verdict(r){const k=r.filter(x=>x.compte),m=Math.max(...k.map(x=>x.s??1)),manque=k.filter(x=>x.s==null);
+ return{s:m,causes:k.filter(x=>x.s===m&&m>0).map(x=>x.r),manque:manque.map(x=>x.r)}}
+
+/* ---------- affichage du vol ---------- */
+let jour=0,minute=0,suivre=true;
+const j0=n=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n).getTime()};
+const instant=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+jour,0,minute).getTime()};
+const hm=t=>t==null?'--:--':new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const maMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function borner(){if(jour===0)minute=Math.max(minute,maMin());minute=Math.max(0,Math.min(1439,minute))}
+
+function dessinerJours(){$('jours').replaceChildren(...[0,1,2].map(n=>{const b=el('button',{textContent:n===0?"Aujourd'hui":n===1?'Demain':new Date(j0(2)+H*12).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})});
+ b.setAttribute('aria-pressed',n===jour);b.onclick=()=>{jour=n;suivre=false;borner();afficher()};return b}))}
+let soleil={};
+function dessinerRuban(){const base=j0(jour),mn=maMin();soleil=(([a,b])=>({a,b}))(leverCoucher(base));
+ $('ruban').replaceChildren(...Array.from({length:144},(_,i)=>{const e=el('i');if(!(jour===0&&i*10+10<=mn)){const t=base+Math.max(i*10,jour===0?mn:0)*MIN;const c=cadre(W.h,t);e.dataset.s=c?verdict(mesurer(t)).s:'n'}return e}))}
+function afficher(){if(!W)return;if(suivre){jour=0;minute=maMin()}borner();dessinerJours();dessinerRuban();
+ $('demo').hidden=W.mode!=='demo';
+ const i=W.mode==='cache'?`Hors ligne : météo reçue à ${hm(W.a)}. Reconnectez-vous avant de voler.`:'';$('info').textContent=i;$('info').hidden=!i;
+ afficherInstant()}
+function afficherInstant(){if(!W)return;
+ const t=instant(),c=cadre(W.h,t),r=mesurer(t),v=verdict(r);
+ $('curseur').value=minute;$('curseur').setAttribute('aria-valuetext',hm(t));$('hTxt').textContent=hm(t);$('maintenant').hidden=suivre;
+ const V=$('verdict');const interdit=$('zone').dataset.s==='2';V.dataset.s=c?(interdit?Math.max(v.s,1):v.s):'';
+ $('vTitre').textContent=(W.mode==='demo'?'DÉMO : ':'')+(!c?'Pas de prévision':['Météo favorable','Prudence','Vol déconseillé'][v.s]+(interdit&&v.s<2?', zone interdite *':''));
+ const maj=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ const li=[];if(c){if(v.s===0)li.push('Toutes les mesures sont dans vos limites.');else if(v.causes.length)li.push((v.s===2?'Hors limites : ':'À surveiller : ')+v.causes.join(', ')+'.');if(v.manque.length)li.push('Donnée manquante : '+v.manque.join(', ')+'.')}else li.push('Choisissez une autre heure.');
+ $('vRaisons').replaceChildren(...li.map(x=>el('li',{textContent:maj(x)})));
+ $('mesures').replaceChildren(...r.filter(x=>!x.cache).map(x=>{
+  const f=x.brut||(x.x==null?null:U[x.u](x.x)),val=el('div',{className:'v num'});
+  if(x.dir!=null){val.append(fleche(x.dir))}
+  if(f)val.append(String(f[0]).replace('.',','),' ',el('small',{textContent:f[1]}));else val.append(x.vide||'–');
+  if(x.id==='soleil')x.d=`lever ${hm(soleil.a)}, coucher ${hm(soleil.b)}`;
+  if(x.dir!=null)x.d=`vient du ${ROSE[Math.round(x.dir/45)%8]}, `+x.d;
+  return el('li',{data:{s:x.s??'n'}},el('div',{className:'n',textContent:x.n}),val,el('div',{className:'d',textContent:maj(x.d)}),el('div',{className:'e',textContent:x.s==null?'Indisponible':['Correct','À surveiller','Hors limite'][x.s]}))}));
+ $('noteMeteo').textContent=`Profil : ${P().nom}. Vol prévu jusqu'à ${U.hs(P().haut)}. `+(W.mode==='demo'?'Données fictives.':`Météo reçue à ${hm(W.a)}.`)+(c&&c[0].pas>H?' Prévision toutes les 6 heures seulement à cette échéance : précision réduite.':'')}
+function fleche(d){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','fleche');s.style.transform=`rotate(${d+180}deg)`;s.setAttribute('aria-hidden','true');
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M12 21V3M5 10l7-7 7 7');s.append(p);return s}
+
+$('curseur').oninput=e=>{suivre=false;minute=+e.target.value;borner();afficherInstant()};
+const pas=n=>()=>{suivre=false;minute+=n;if(minute>1439&&jour<2){jour++;minute=0;afficher()}else if(minute<0&&jour>0){jour--;minute=1439;afficher()}else{borner();afficherInstant()}};
+$('moins').onclick=pas(-1);$('plus').onclick=pas(1);
+$('maintenant').onclick=()=>{suivre=true;afficher()};
+$('reessayer').onclick=()=>charger(true);
+
+/* ---------- restrictions ---------- */
+async function regle(lat,lon){
+ const f=encodeURIComponent(`INTERSECTS(geom,POINT(${lat.toFixed(6)} ${lon.toFixed(6)}))`);
+ const[z,a]=await Promise.allSettled([
+  json(`https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=TRANSPORTS.DRONES.RESTRICTIONS:carte_restriction_drones_lf&OUTPUTFORMAT=application/json&PROPERTYNAME=limite,remarque&CQL_FILTER=${f}`),
+  json(`https://data.geopf.fr/geocodage/reverse?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&index=address&limit=1`)]);
+ const ad=a.status==='fulfilled'?a.value.features?.[0]:null,commune=ad?.properties?.city||ad?.properties?.name||null;
+ if(z.status!=='fulfilled'||!Array.isArray(z.value.features))return{s:null,titre:'Règle indisponible',txt:['La carte officielle ne répond pas. Réessayez dans un instant.'],commune};
+ const l=z.value.features.map(x=>x.properties||{}),rang=x=>/interdit/i.test(x)?0:+(x.match(/(\d+)\s*m/)||[])[1]||999;
+ l.sort((x,y)=>rang(x.limite||'')-rang(y.limite||''));
+ const rem=[...new Set(l.map(x=>x.remarque).filter(Boolean))];
+ if(l.length){const li=(l[0].limite||'').trim(),n=rang(li);
+  return{s:n===0?2:1,titre:n===0?'Vol interdit *':li||'Zone avec condition particulière',txt:[...rem,li.includes('*')?'* Sauf conditions particulières ou autorisation prévues par la réglementation.':null].filter(Boolean),commune}}
+ if(a.status==='fulfilled'&&!ad)return{s:null,titre:'Hors zone couverte',txt:["Ce point semble en mer ou hors de France. La carte officielle ne permet pas de conclure."],commune};
+ return{s:0,titre:'Pas de restriction permanente affichée',txt:[`Hauteur maximale de ${U.hs(120)} en catégorie ouverte. En agglomération, l'espace public reste interdit au survol en catégorie ouverte.`],commune}}
+let nZone=0;
+async function zoneDuLieu(){const n=++nZone;$('zone').dataset.s='';$('zoneTxt').textContent='Zone : vérification…';const r=await regle(lieu.lat,lieu.lon);if(n!==nZone)return;
+ $('zone').dataset.s=r.s??'';$('zoneTxt').textContent='Zone : '+r.titre.charAt(0).toLowerCase()+r.titre.slice(1)+'. Vérifiez les NOTAM.';afficherInstant()}
+$('zone').onclick=()=>{page('pCarte');toucher(lieu.lat,lieu.lon)};
+
+/* ---------- carte ---------- */
+let map,cZones,cPlan,cPhoto,repere,nFiche=0;
+const wmts=(c,f)=>`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${c}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/${f}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`;
+function ouvrirCarte(){
+ if(!window.L){$('fiche').replaceChildren(el('b',{textContent:'Carte indisponible'}),el('p',{textContent:'Vérifiez votre connexion, puis rouvrez l’appli.'}));return}
+ if(!map){map=L.map('carte',{zoomControl:false,maxZoom:18,minZoom:5}).setView([lieu.lat,lieu.lon],12);
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  cPlan=L.tileLayer(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','png'),{maxZoom:18,attribution:'© IGN, DGAC'}).addTo(map);
+  cPhoto=L.tileLayer(wmts('ORTHOIMAGERY.ORTHOPHOTOS','jpeg'),{maxZoom:18,attribution:'© IGN'});
+  cZones=L.tileLayer(wmts('TRANSPORTS.DRONES.RESTRICTIONS','png'),{maxZoom:18,maxNativeZoom:15,opacity:.6,zIndex:5}).addTo(map);
+  repere=L.circleMarker([lieu.lat,lieu.lon],{radius:10,color:'#fff',weight:4,fillColor:'#7b10d8',fillOpacity:1}).addTo(map);
+  map.on('click',e=>toucher(e.latlng.lat,e.latlng.lng))}
+ setTimeout(()=>map.invalidateSize(),0)}
+async function toucher(lat,lon){if(!map)return;const n=++nFiche,F=$('fiche');repere.setLatLng([lat,lon]);F.dataset.s='';F.replaceChildren(el('b',{textContent:'Recherche de la règle…'}));
+ const r=await regle(lat,lon);if(n!==nFiche)return;F.dataset.s=r.s??'';const nom=r.commune||`${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+ const go=el('button',{className:'btn',textContent:'Voir la météo ici'});go.onclick=()=>{changerLieu({nom,lat,lon});page('pVol')};
+ F.replaceChildren(el('b',{textContent:r.titre}),el('p',{textContent:nom}),...r.txt.map(x=>el('p',{textContent:x})),el('p',{textContent:'Restrictions temporaires (NOTAM) non affichées.'}),el('div',{className:'actions'},go))}
+$('tZones').onclick=e=>{if(!map)return;const on=!map.hasLayer(cZones);on?cZones.addTo(map):cZones.remove();e.currentTarget.setAttribute('aria-pressed',on)};
+$('tPhoto').onclick=e=>{if(!map)return;const on=!map.hasLayer(cPhoto);if(on){cPhoto.addTo(map);cPlan.remove()}else{cPlan.addTo(map);cPhoto.remove()}e.currentTarget.setAttribute('aria-pressed',on)};
+
+/* ---------- lieux ---------- */
+function changerLieu(l){lieu={nom:l.nom,lat:+l.lat,lon:+l.lon};ecrire('lieu',lieu);nomLieu();if($('dLieux').open)$('dLieux').close();
+ if(map){map.setView([lieu.lat,lieu.lon],Math.max(map.getZoom(),12));repere.setLatLng([lieu.lat,lieu.lon])}charger();zoneDuLieu()}
+function nomLieu(){$('lieuNom').textContent=lieu.nom}
+function message(t){$('info').textContent=t;$('info').hidden=false;page('pVol')}
+function maPosition(){
+ if(!navigator.geolocation)return message("Ce navigateur ne donne pas accès à la position.");
+ const b=[$('btnPos'),$('dPos')];b.forEach(x=>x.disabled=true);$('lieuSous').textContent='Recherche de votre position…';
+ const fin=()=>{b.forEach(x=>x.disabled=false);$('lieuSous').textContent='Changer de lieu'};
+ navigator.geolocation.getCurrentPosition(async p=>{const{latitude:lat,longitude:lon}=p.coords;let nom='Ma position';
+   try{const j=await json(`https://data.geopf.fr/geocodage/reverse?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&index=address&limit=1`,6000);const q=j.features?.[0]?.properties;if(q?.city)nom=q.city+' (ma position)'}catch{}
+   fin();changerLieu({nom,lat,lon})},
+  e=>{fin();if($('dLieux').open)$('dLieux').close();message(e.code===1?"Position refusée. Autorisez-la dans les réglages du téléphone, puis touchez à nouveau la cible.":"Position introuvable. Activez la localisation ou cherchez une ville.")},
+  {enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+$('btnPos').onclick=$('dPos').onclick=maPosition;
+$('btnLieu').onclick=()=>{$('rech').value='';$('resultats').replaceChildren();dessinerFavoris();$('dLieux').showModal()};
+$('dFermer').onclick=()=>$('dLieux').close();
+$('dLieux').onclick=e=>{if(e.target===$('dLieux'))$('dLieux').close()};
+const meme=(a,b)=>Math.abs(a.lat-b.lat)<1e-4&&Math.abs(a.lon-b.lon)<1e-4;
+$('dSauver').onclick=()=>{if(!favoris.some(f=>meme(f,lieu)))favoris.push({...lieu});ecrire('favoris',favoris);dessinerFavoris()};
+function ligne(l,sous,suppr){const b=el('button',{},l.nom,sous?el('small',{textContent:sous}):null);b.onclick=()=>changerLieu(l);const li=el('li',{},b);
+ if(suppr){const x=el('button',{className:'suppr',textContent:'×'});x.setAttribute('aria-label','Supprimer '+l.nom);x.onclick=suppr;li.append(x)}return li}
+function dessinerFavoris(){$('dSauver').disabled=favoris.some(f=>meme(f,lieu));$('dSauver').textContent=$('dSauver').disabled?'Lieu enregistré':'Enregistrer ce lieu';
+ $('favoris').replaceChildren(...favoris.map((f,i)=>ligne(f,'Lieu enregistré',()=>{favoris.splice(i,1);ecrire('favoris',favoris);dessinerFavoris()})))}
+let tR,nR=0;$('rech').oninput=()=>{clearTimeout(tR);const q=$('rech').value.trim(),n=++nR;if(q.length<3){$('resultats').replaceChildren();return}
+ tR=setTimeout(async()=>{let l;try{const j=await json('https://data.geopf.fr/geocodage/search?index=address&limit=6&q='+encodeURIComponent(q));
+   l=(j.features||[]).map(f=>ligne({nom:f.properties.label,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]},f.properties.context));if(!l.length)l=[el('li',{textContent:'Aucun lieu trouvé en France.'})]}
+  catch{l=[el('li',{textContent:'Recherche indisponible. Vérifiez votre connexion.'})]}
+  if(n===nR)$('resultats').replaceChildren(...l)},350)};
+
+/* ---------- réglages ---------- */
+const CHAMPS=[['haut','Hauteur de vol prévue','m',10,120],['vent','Vent maximal','km/h',1,100],['raf','Rafales maximales','km/h',1,120],['tmin','Température minimale','°C',-40,30],['tmax','Température maximale','°C',0,60],['pluie','Pluie maximale','mm/h',0,20],['nuages','Nuages maximum','%',0,100],['visi','Visibilité minimale','km',0,30],['kp','Indice Kp maximal','',1,9]];
+// conversion entre valeur stockée et valeur affichée
+function conv(u){if(u==='km/h'){const[k,n]=U.vent[unites.vent];return[k,0,n]}if(u==='°C'&&unites.temp==='f')return[1.8,32,'°F'];if(u==='m'&&unites.dist==='ft')return[3.28084,0,'ft'];if(u==='km'&&unites.dist==='ft')return[.621371,0,'mi'];return[1,0,u]}
+function dessinerProfils(){
+ $('selProfil').replaceChildren(...profils.map((p,i)=>el('option',{value:i,textContent:p.nom,selected:i===iProfil})));$('supProfil').hidden=profils.length<2;
+ const nom=el('input',{type:'text',id:'c_nom',value:P().nom,maxLength:40});nom.onchange=()=>{P().nom=nom.value.trim()||'Mon drone';majProfils()};
+ $('champsProfil').replaceChildren(el('div',{className:'champ'},el('label',{htmlFor:'c_nom',textContent:'Nom'}),nom),...CHAMPS.map(([k,n,u,a,b])=>{const[f,o,lu]=conv(u);
+  const i=el('input',{type:'number',id:'c_'+k,inputMode:k==='tmin'?'text':'decimal',step:'any',value:Math.round((P()[k]*f+o)*10)/10});
+  i.onchange=()=>{const x=parseFloat(i.value);if(isFinite(x))P()[k]=Math.min(b,Math.max(a,Math.round((x-o)/f*100)/100));majProfils()};
+  return el('div',{className:'champ'},el('label',{htmlFor:'c_'+k,textContent:n}),i,el('em',{textContent:lu}))}))}
+function majProfils(){ecrire('profils',profils);ecrire('iProfil',iProfil);dessinerProfils();afficher()}
+$('selProfil').onchange=e=>{iProfil=+e.target.value;majProfils()};
+$('nvProfil').onclick=()=>{profils.push({...P(),nom:'Nouveau drone'});iProfil=profils.length-1;majProfils();$('c_nom').focus();$('c_nom').select()};
+$('supProfil').onclick=()=>{if(confirm(`Supprimer le profil « ${P().nom} » ?`)){profils.splice(iProfil,1);iProfil=0;majProfils()}};
+for(const[i,k]of[['uVent','vent'],['uTemp','temp'],['uDist','dist']]){$(i).value=unites[k];$(i).onchange=e=>{unites[k]=e.target.value;ecrire('unites',unites);dessinerProfils();afficher()}}
+$('nuitOk').checked=nuitOk;$('nuitOk').onchange=e=>{nuitOk=e.target.checked;ecrire('nuitOk',nuitOk);afficher()};
+
+/* ---------- navigation ---------- */
+function page(p){for(const x of['pVol','pCarte','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ scrollTo(0,0);if(p==='pCarte')ouvrirCarte()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W){if(Date.now()-W.a>30*MIN||W.mode!=='direct')charger();else afficher()}});
+setInterval(()=>{if(!document.hidden&&W&&suivre)afficher()},MIN);
+addEventListener('online',()=>{if(!W||W.mode!=='direct')charger(true);zoneDuLieu()});
+
+if(!profils.length)profils=PROFILS;if(!profils[iProfil])iProfil=0;
+nomLieu();dessinerProfils();minute=maMin();dessinerJours();charger();zoneDuLieu();
+</script>
+</body>
+</html>
