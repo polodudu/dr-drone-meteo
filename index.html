@@ -163,16 +163,20 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .compte output{min-width:46px;text-align:center;font:600 30px/1 var(--titre)}
 
 .achats{margin-top:28px}
-#fAchat{display:flex;gap:8px}
-#fAchat .txt{flex:1;min-width:0;width:auto;background:var(--carte)}
-#lAchats{list-style:none;padding:0;margin-top:10px;display:grid;gap:8px}
-#lAchats li{display:flex;align-items:center;background:var(--carte);border-radius:24px;padding-left:16px}
-#lAchats label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 0;overflow-wrap:anywhere;cursor:pointer}
-#lAchats label span{min-width:0}
-#lAchats input{flex:none;width:24px;height:24px;accent-color:var(--magenta)}
-#lAchats li.pris span{text-decoration:line-through;color:var(--doux)}
-#lAchats button{flex:none;width:50px;height:50px;border:0;background:none;color:var(--doux);font-size:22px}
+.saisie{display:flex;gap:8px}
+.saisie .txt{flex:1;min-width:0;width:auto;background:var(--carte)}
+.aCocher{list-style:none;padding:0;margin-top:10px;display:grid;gap:8px}
+.aCocher li{display:flex;align-items:center;background:var(--carte);border-radius:24px;padding-left:16px}
+.aCocher label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 0;overflow-wrap:anywhere;cursor:pointer}
+.aCocher label span{min-width:0}
+.aCocher input{flex:none;width:24px;height:24px;accent-color:var(--magenta)}
+.aCocher li.pris span{text-decoration:line-through;color:var(--doux)}
+.aCocher button{flex:none;width:50px;height:50px;border:0;background:none;color:var(--doux);font-size:22px}
 #videAchats{display:block;margin:14px auto 0}
+#pChoix{width:100%;min-height:50px;border-radius:25px;border:1px solid var(--trait);background:var(--carte);padding:0 16px;font-size:16px;margin-bottom:10px;text-overflow:ellipsis}
+#pInfo{margin:0 4px 12px;font-size:14px;color:var(--doux);overflow-wrap:anywhere}
+#pInfo b{display:block;color:#fff;font-size:16px}
+#pCompte{font-weight:700}#pCompte[data-s="0"]{color:var(--ok)}#pCompte[data-s="1"]{color:var(--moyen)}
 
 /* réglages et formulaires */
 h2{font:600 24px/1.2 var(--titre);margin:28px 0 8px}
@@ -260,10 +264,21 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <p class="note">Touchez un bidon pour saisir la quantité, la contenance ou le seuil de rachat. L'inventaire est enregistré uniquement sur ce téléphone.</p>
   <section class="achats" aria-labelledby="aTitre">
     <h2 id="aTitre">Matériel à acheter</h2>
-    <form id="fAchat"><input class="txt" type="text" id="aTxt" maxlength="120" placeholder="Gants, buses, tuyau…" aria-label="Élément à acheter" autocomplete="off" enterkeyhint="done"><button class="pilule" type="submit">Ajouter</button></form>
-    <ul id="lAchats"></ul>
+    <form id="fAchat" class="saisie"><input class="txt" type="text" id="aTxt" maxlength="120" placeholder="Gants, buses, tuyau…" aria-label="Élément à acheter" autocomplete="off" enterkeyhint="done"><button class="pilule" type="submit">Ajouter</button></form>
+    <ul id="lAchats" class="aCocher"></ul>
     <p class="note" id="aVide">La liste est vide. Ajoutez un premier élément.</p>
     <button class="pilule sec" id="videAchats" hidden>Retirer les achats cochés</button>
+  </section>
+  <section class="achats" aria-labelledby="prTitre">
+    <h2 id="prTitre">Préparation de chantier</h2>
+    <div id="pSans" hidden><p class="note" style="margin-top:0">Aucun chantier à venir. Ajoutez-en un dans le planning pour préparer sa liste.</p><button class="pilule" id="pOuvrir" style="margin-top:12px">Ouvrir le planning</button></div>
+    <div id="pAvec">
+      <select id="pChoix" aria-label="Chantier à préparer"></select>
+      <div id="pInfo"></div>
+      <form id="fPrepa" class="saisie"><input class="txt" type="text" id="pTxt" maxlength="120" placeholder="Matériel à prendre" aria-label="Matériel à prendre" autocomplete="off" enterkeyhint="done"><button class="pilule" type="submit">Ajouter</button></form>
+      <ul id="lPrepa" class="aCocher"></ul>
+      <div id="pCopie" hidden><label class="lab" for="pSource">Reprendre la liste d'un autre chantier</label><select id="pSource" class="txt" style="background:var(--carte)"></select></div>
+    </div>
   </section>
 </main>
 
@@ -293,7 +308,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Rafales selon la hauteur :</b> estimées à partir des rafales à 10 m (exposant 0,11), avec un minimum de 1,25 fois le vent estimé à cette hauteur.</p>
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
-    <p><b>Vie privée :</b> planning, inventaire, liste d'achats, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux et chantiers affichés à MET Norway, Bright Sky et l'IGN.</p>
+    <p><b>Vie privée :</b> planning, inventaire, listes de matériel, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux et chantiers affichés à MET Norway, Bright Sky et l'IGN.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
   </div>
 </main>
@@ -618,7 +633,7 @@ $('fJob').onsubmit=async e=>{e.preventDefault();const date=$('jDate').value,heur
  // adresse tapée sans choisir de proposition : on la situe si l'IGN la reconnaît bien
  if(!choix){try{const a=(await chercher(adresse,1))[0];if(a&&a.score>.7&&c.adresse===adresse&&chantiers.includes(c)){c.lat=a.lat;c.lon=a.lon;ecrire('chantiers',chantiers);dessinerPlanning()}}catch{}}};
 function semaineDe(date){const d=new Date(date+'T12:00'),l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7,12),n=new Date(),l0=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7,12);return Math.round((l-l0)/(7*864e5))}
-$('jSuppr').onclick=()=>{if(edite&&confirm(`Supprimer le chantier « ${edite.mission} » ?`)){chantiers=chantiers.filter(c=>c!==edite);ecrire('chantiers',chantiers);$('dJob').close();dessinerPlanning()}};
+$('jSuppr').onclick=()=>{if(edite&&confirm(`Supprimer le chantier « ${edite.mission} » ?`)){chantiers=chantiers.filter(c=>c!==edite);ecrire('chantiers',chantiers);delete prepa[edite.id];ecrire('prepa',prepa);$('dJob').close();dessinerPlanning()}};
 
 /* ---------- réglages ---------- */
 const CHAMPS=[['vent','Vent maximal','km/h',1,100],['raf','Rafales maximales','km/h',1,120],['tmin','Température minimale','°C',-40,30],['tmax','Température maximale','°C',0,60],['pluie','Pluie maximale','mm/h',0,20],['nuages','Nuages maximum','%',0,100],['visi','Visibilité minimale','km',0,30],['kp','Indice Kp maximal','',1,9]];
@@ -672,18 +687,41 @@ $('fStock').onsubmit=e=>{e.preventDefault();const v=i=>{const t=$(i).value.trim(
 
 /* ---------- matériel à acheter ---------- */
 let achats=lire('achats',[]);
+function listeACocher(ul,liste,maj){
+ ul.replaceChildren(...liste.map(a=>{const c=el('input',{type:'checkbox',checked:!!a.pris}),x=el('button',{type:'button',textContent:'×'});
+  c.onchange=()=>{a.pris=c.checked;maj(liste)};x.setAttribute('aria-label','Supprimer '+a.nom);x.onclick=()=>maj(liste.filter(b=>b!==a));
+  return el('li',{className:a.pris?'pris':''},el('label',{},c,el('span',{textContent:a.nom})),x)}))}
 function garderAchats(){ecrire('achats',achats);navigator.storage?.persist?.().catch(()=>{});dessinerAchats()}
 function dessinerAchats(){
- $('lAchats').replaceChildren(...achats.map(a=>{const c=el('input',{type:'checkbox',checked:!!a.pris}),x=el('button',{type:'button',textContent:'×'});
-  c.onchange=()=>{a.pris=c.checked;garderAchats()};x.setAttribute('aria-label','Supprimer '+a.nom);x.onclick=()=>{achats=achats.filter(b=>b!==a);garderAchats()};
-  return el('li',{className:a.pris?'pris':''},el('label',{},c,el('span',{textContent:a.nom})),x)}));
+ listeACocher($('lAchats'),achats,l=>{achats=l;garderAchats()});
  $('aVide').hidden=achats.length>0;$('videAchats').hidden=!achats.some(a=>a.pris)}
 $('fAchat').onsubmit=e=>{e.preventDefault();const nom=$('aTxt').value.trim();if(nom){achats.push({nom,pris:false});garderAchats()}$('aTxt').value='';$('aTxt').focus()};
 $('videAchats').onclick=()=>{achats=achats.filter(a=>!a.pris);garderAchats()};
 
+/* ---------- préparation de chantier : une liste par chantier du planning ---------- */
+let prepa=lire('prepa',{}), pId=null;
+const nomJob=c=>{const d=new Date(quandJob(c));return `${maj(d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''))}, ${c.heure.replace(':',' h ')} : ${c.mission}`};
+function dessinerPrepa(){
+ const l=new Date(),debut=iso(new Date(l.getFullYear(),l.getMonth(),l.getDate()-(l.getDay()+6)%7)),fin=iso(new Date(l.getFullYear(),l.getMonth(),l.getDate()-(l.getDay()+6)%7+6)),auj=iso(l);
+ const tri=chantiers.filter(c=>c.date>=debut).sort((a,b)=>quandJob(a)-quandJob(b)),sem=tri.filter(c=>c.date<=fin),tard=tri.filter(c=>c.date>fin);
+ $('pSans').hidden=tri.length>0;$('pAvec').hidden=!tri.length;if(!tri.length)return;
+ if(!tri.some(c=>c.id===pId))pId=(tri.find(c=>c.date>=auj)||tri[tri.length-1]).id;
+ const opt=c=>el('option',{value:c.id,textContent:nomJob(c),selected:c.id===pId}),groupe=(n,x)=>x.length?[el('optgroup',{label:n},...x.map(opt))]:[];
+ $('pChoix').replaceChildren(...groupe('Cette semaine',sem),...groupe('Plus tard',tard));
+ const c=tri.find(x=>x.id===pId),liste=prepa[pId]||[],ok=liste.filter(a=>a.pris).length,n=el('span',{id:'pCompte',textContent:!liste.length?'Liste vide':ok===liste.length?'Tout est prêt':`${ok} sur ${liste.length} prêt${ok>1?'s':''}`});
+ n.dataset.s=!liste.length?'':ok===liste.length?0:1;$('pInfo').replaceChildren(el('b',{textContent:c.mission}),el('div',{textContent:c.adresse}),n);
+ listeACocher($('lPrepa'),liste,garderPrepa);
+ const autres=chantiers.filter(x=>x.id!==pId&&prepa[x.id]?.length).sort((a,b)=>quandJob(b)-quandJob(a));$('pCopie').hidden=liste.length>0||!autres.length;
+ $('pSource').replaceChildren(el('option',{value:'',textContent:'Choisir un chantier'}),...autres.map(x=>el('option',{value:x.id,textContent:nomJob(x)})))}
+function garderPrepa(l){if(l.length)prepa[pId]=l;else delete prepa[pId];ecrire('prepa',prepa);navigator.storage?.persist?.().catch(()=>{});dessinerPrepa()}
+$('pChoix').onchange=e=>{pId=e.target.value;$('pTxt').value='';dessinerPrepa()};
+$('fPrepa').onsubmit=e=>{e.preventDefault();const nom=$('pTxt').value.trim();if(nom)garderPrepa([...(prepa[pId]||[]),{nom,pris:false}]);$('pTxt').value='';$('pTxt').focus()};
+$('pSource').onchange=e=>{const l=prepa[e.target.value];if(l)garderPrepa(l.map(a=>({nom:a.nom,pris:false})))};
+$('pOuvrir').onclick=()=>page('pPlanning');
+
 /* ---------- navigation ---------- */
 function page(p){for(const x of['pVol','pPlanning','pInventaire','pCarte','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pInventaire'){dessinerStock();dessinerAchats()}if(p==='pVol'&&W)afficher()}
+ scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pInventaire'){dessinerStock();dessinerAchats();dessinerPrepa()}if(p==='pVol'&&W)afficher()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W){if(Date.now()-W.a>30*MIN||W.mode!=='direct')charger();else afficher()}});
 setInterval(()=>{if(!document.hidden&&W&&suivre)afficher()},MIN);
