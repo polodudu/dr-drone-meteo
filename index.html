@@ -42,6 +42,8 @@ header{position:sticky;top:0;z-index:20;padding:calc(var(--haut) + 8px) 10px 8px
 .rond{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--violet);display:grid;place-items:center}
 .rond svg{width:22px;height:22px}
 .rond[disabled]{opacity:.5}
+#btnReg{margin-left:-6px;background:none;border:1px solid var(--trait)}
+#btnReg[aria-current=page]{background:var(--violet);border-color:var(--violet)}
 
 main{max-width:640px;margin:0 auto;padding:4px 10px calc(var(--nav) + var(--bas) + 24px)}
 .bandeau{border-radius:20px;padding:12px 18px;margin-bottom:10px;font-size:14px}
@@ -243,6 +245,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <img src="logo.png" alt="Dr. Drone">
   <button id="btnLieu" aria-haspopup="dialog"><b id="lieuNom">…</b><span id="lieuSous">Changer de lieu</span></button>
   <button class="rond" id="btnPos" aria-label="Utiliser ma position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button class="rond" id="btnReg" data-p="pReglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 3h3.400l.5 2.500 1.700 1 2.400-.9 1.700 3-1.900 1.600v2l1.900 1.600-1.700 3-2.400-.9-1.700 1-.5 2.500h-3.400l-.5-2.500-1.700-1-2.400.9-1.700-3 1.900-1.600v-2L4 8.600l1.700-3 2.400.9 1.700-1z"/></svg></button>
 </div></header>
 
 <main id="pVol">
@@ -352,7 +355,6 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <button data-p="pInventaire"><svg viewBox="0 0 24 24"><path d="M4 3v18M20 3v18M4 11h16M4 19h16M7 11V6h4v5M14 11V7h3v4M8 19v-4h5v4"/></svg>Inventaire</button>
   <button data-p="pCarte"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.500v13L9 17l6 3 6-2.500v-13L15 7zM9 4v13M15 7v13"/></svg>Carte</button>
   <button data-p="pContacts"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3"/></svg>Contacts</button>
-  <button data-p="pReglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Réglages</button>
 </nav>
 
 <dialog id="dLieux" aria-labelledby="dTitre">
@@ -801,9 +803,9 @@ $('svFichier').onchange=async e=>{const f=e.target.files[0];if(!f)return;let j;t
 svDate();
 
 /* ---------- navigation ---------- */
-function page(p){for(const x of['pVol','pPlanning','pInventaire','pCarte','pContacts','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+function page(p){for(const x of['pVol','pPlanning','pInventaire','pCarte','pContacts','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('[data-p]').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pInventaire'){dessinerStock();dessinerAchats();dessinerPrepa()}if(p==='pVol'&&W)afficher()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>page(b.dataset.p));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W){if(Date.now()-W.a>30*MIN||W.mode!=='direct')charger();else afficher()}});
 setInterval(()=>{if(!document.hidden&&W&&suivre)afficher()},MIN);
 addEventListener('online',()=>{if(!W||W.mode!=='direct')charger(true);zoneDuLieu()});
