@@ -663,11 +663,16 @@ let chantiers=lire('chantiers',[]), decal=0, edite=null, adrChoisie=null, nPlan=
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const lundi=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7+decal*7)};
 const quandJob=c=>new Date(c.date+'T'+c.heure).getTime();
+// samedi et dimanche ne s'affichent que s'ils ont un chantier ; le week-end, on ouvre sur la semaine à venir
+const weekend=()=>[0,6].includes(new Date().getDay());
+function semaineOuverte(){const d=new Date(),n=(d.getDay()+6)%7;if(!weekend())return 0;for(let i=n;i<7;i++)if(chantiers.some(c=>c.date===iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n+i))))return 0;return 1}
+let decalPret=false;
 function dessinerPlanning(){
- const n=++nPlan,l=lundi(),fin=new Date(l.getFullYear(),l.getMonth(),l.getDate()+6),mois=d=>d.toLocaleDateString('fr-FR',{month:'long'});
- $('sTitre').textContent=`${l.getDate()}${l.getMonth()!==fin.getMonth()?' '+mois(l):''} au ${fin.getDate()} ${mois(fin)}`;$('sAuj').hidden=decal===0;
+ if(!decalPret){decalPret=true;decal=semaineOuverte()}
+ const n=++nPlan,l=lundi(),jours=[0,1,2,3,4,5,6].filter(i=>i<5||chantiers.some(c=>c.date===iso(new Date(l.getFullYear(),l.getMonth(),l.getDate()+i)))),fin=new Date(l.getFullYear(),l.getMonth(),l.getDate()+jours[jours.length-1]),mois=d=>d.toLocaleDateString('fr-FR',{month:'long'});
+ $('sTitre').textContent=`${l.getDate()}${l.getMonth()!==fin.getMonth()?' '+mois(l):''} au ${fin.getDate()} ${mois(fin)}`;$('sAuj').hidden=decal===semaineOuverte();$('sAuj').textContent=semaineOuverte()?'Semaine à venir':'Cette semaine';
  const file=[];
- $('sJours').replaceChildren(...Array.from({length:7},(_,i)=>{const d=new Date(l.getFullYear(),l.getMonth(),l.getDate()+i),k=iso(d);
+ $('sJours').replaceChildren(...jours.map(i=>{const d=new Date(l.getFullYear(),l.getMonth(),l.getDate()+i),k=iso(d);
   const jobs=chantiers.filter(c=>c.date===k).sort((a,b)=>a.heure.localeCompare(b.heure)).map(c=>{
    const e=el('button',{className:'edit'},el('div',{className:'h num',textContent:c.heure.replace(':',' h ')}),el('div',{className:'m',textContent:c.mission}),c.adresse?el('div',{className:'a',textContent:c.adresse}):null,c.client?el('div',{className:'a',textContent:'Client : '+c.client}):null);
    e.setAttribute('aria-label',`Modifier le chantier de ${c.heure}, ${c.mission}`);e.onclick=()=>ouvrirJob(c);
@@ -701,7 +706,7 @@ function apercuSemaine(){const vrai=W&&W.mode!=='demo';$('sLieu').textContent=!W
   b.disabled=false;b.setAttribute('aria-label',`${nomJour(n,true)} : ${p?p[0]:'météo inconnue'}${o.tmax!=null?', maximum '+U.ts(o.tmax):''}, ${o.kp==null?'indice Kp pas encore prévu':'indice Kp '+o.kp.toFixed(1).replace('.',',')}. Voir le détail`);
   b.onclick=()=>{jour=n;minute=720;suivre=false;page('pVol')}}}
 function voirMeteo(c){const t=quandJob(c),d=new Date(t);jour=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-j0(0))/864e5);minute=d.getHours()*60+d.getMinutes();suivre=false;changerLieu({nom:c.adresse,lat:c.lat,lon:c.lon});page('pVol')}
-$('sAvant').onclick=()=>{decal--;dessinerPlanning()};$('sApres').onclick=()=>{decal++;dessinerPlanning()};$('sAuj').onclick=()=>{decal=0;dessinerPlanning()};
+$('sAvant').onclick=()=>{decal--;dessinerPlanning()};$('sApres').onclick=()=>{decal++;dessinerPlanning()};$('sAuj').onclick=()=>{decal=semaineOuverte();dessinerPlanning()};
 function ouvrirJob(c,date){edite=c;adrChoisie=c&&c.lat!=null?{nom:c.adresse,lat:c.lat,lon:c.lon}:null;$('jTitre').textContent=c?'Modifier le chantier':'Nouveau chantier';
  $('jDate').value=c?c.date:date;$('jHeure').value=c?c.heure:'09:00';$('jMission').value=c?c.mission:'';$('jAdr').value=c?c.adresse:'';$('jClient').value=c?.client||'';$('jTel').value=c?.tel||'';$('jSug').replaceChildren();$('jErr').hidden=true;$('jSuppr').hidden=!c;$('dJob').showModal()}
 $('jFermer').onclick=()=>$('dJob').close();
@@ -713,7 +718,7 @@ $('fJob').onsubmit=async e=>{e.preventDefault();const date=$('jDate').value,heur
  clearTimeout(tA);nA++;const cible=edite,choix=adrChoisie,c=cible||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
  Object.assign(c,{date,heure,mission,adresse,client,tel,lat:choix?choix.lat:null,lon:choix?choix.lon:null});if(!cible)chantiers.push(c);
  ecrire('chantiers',chantiers);navigator.storage?.persist?.().catch(()=>{});
- decal=semaineDe(date);$('dJob').close();dessinerPlanning();
+ decalPret=true;decal=semaineDe(date);$('dJob').close();dessinerPlanning();
  // adresse tapée sans choisir de proposition : on la situe si l'IGN la reconnaît bien
  if(!choix){try{const a=(await chercher(adresse,1))[0];if(a&&a.score>.7&&c.adresse===adresse&&chantiers.includes(c)){c.lat=a.lat;c.lon=a.lon;ecrire('chantiers',chantiers);dessinerPlanning()}}catch{}}};
 function semaineDe(date){const d=new Date(date+'T12:00'),l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7,12),n=new Date(),l0=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7,12);return Math.round((l-l0)/(7*864e5))}
