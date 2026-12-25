@@ -8,11 +8,11 @@ Application web mobile (iPhone et Android) : météo de vol à la minute sur 3 j
 - `logo.png` : logo affiché en haut de l'appli
 - `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable.png` : icônes d'écran d'accueil
 - `manifest.webmanifest` : nom, couleurs et icônes pour l'installation
-- `_headers` : consigne « ne pas référencer » envoyée par Netlify
+- `.nojekyll` : demande à GitHub Pages de publier les fichiers tels quels
 
 ## Mise en ligne
 
-Netlify, relié à ce dépôt : aucune commande de construction, dossier publié `/` (racine).
+GitHub Pages, branche `main`, dossier `/` (racine). Chaque modification envoyée sur `main` met l'appli à jour.
 
 ## Sources
 
