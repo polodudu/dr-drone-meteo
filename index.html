@@ -61,13 +61,14 @@ main{max-width:640px;margin:0 auto;padding:4px 10px calc(var(--nav) + var(--bas)
 [data-s="0"]>i{background:var(--ok)!important}[data-s="1"]>i{background:var(--moyen)!important}[data-s="2"]>i{background:var(--non)!important}
 
 /* temps */
-#jours{display:flex;gap:8px;margin:20px -10px 12px;padding:3px 10px;overflow-x:auto;scrollbar-width:none}
+#jours{display:flex;gap:6px;margin:16px -10px 8px;padding:3px 10px;overflow-x:auto;scrollbar-width:none}
 #jours::-webkit-scrollbar{display:none}
-#jours button{flex:none;min-height:46px;border-radius:23px;border:1px solid var(--trait);background:none;font-size:15px;font-weight:500;padding:0 18px}
+#jours button{flex:none;min-height:38px;border-radius:19px;border:1px solid var(--trait);background:none;font-size:13px;font-weight:500;padding:0 13px}
 #jours button[aria-pressed=true]{background:var(--violet);border-color:var(--violet)}
-.heure{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px}
+.heure{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px}
+.heure .pm{width:44px;height:44px}
 .pm{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--trait);background:none;font-size:24px;line-height:1}
-#hTxt{font:600 48px/1 var(--titre);min-width:142px;text-align:center}
+#hTxt{font:600 30px/1 var(--titre);min-width:92px;text-align:center}
 #ruban{display:flex;height:18px;margin:0 8px;border-radius:9px;overflow:hidden;background:var(--carte)}
 #ruban i{flex:1}
 #ruban i[data-s="0"]{background:var(--ok)}#ruban i[data-s="1"]{background:var(--moyen)}#ruban i[data-s="2"]{background:var(--non)}#ruban i[data-s="n"]{background:var(--trait)}
@@ -105,6 +106,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #mesures .v{font:600 29px/1.15 var(--titre)}
 #mesures .v small{font-size:16px}
 #mesures .d{flex:1;margin:4px 0 6px}
+#mesures .v.dir{font-size:22px;line-height:1.5;white-space:nowrap}
+.sats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .note{font-size:13px;color:var(--doux);margin:14px 8px 0}
 .note a,.credits a{color:#e6a8ff}
 
@@ -274,7 +277,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div id="ruban" aria-hidden="true"></div>
   <input type="range" id="curseur" min="0" max="1439" step="1" aria-label="Heure du vol">
   <div class="graduations num" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
-  <p class="d" style="text-align:center;margin-top:8px">Vert : correct. Orange : à surveiller. Rouge : hors limites.</p>
+  <p class="d" style="text-align:center;margin-top:8px"><b id="nuit" style="color:#fff" hidden></b>Vert : correct. Orange : à surveiller. Rouge : hors limites.</p>
   <button class="pilule sec" id="maintenant" hidden>Revenir à maintenant</button>
 
   <section class="carte vent" id="cVent">
@@ -360,10 +363,11 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="credits">
     <h2>D'où viennent les données</h2>
     <p><b>Vent à 10 m, température, pluie, nuages, brouillard :</b> <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Valeurs interpolées. Au-delà de 2 à 3 jours, la prévision est donnée toutes les 6 heures : c'est une tendance.</p>
-    <p><b>Rafales, visibilité et heures passées :</b> Deutscher Wetterdienst via <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>, à la station la plus proche, qui peut être éloignée. Si la rafale annoncée manque ou est plus faible, l'appli retient 1,5 fois le vent local.</p>
+    <p><b>Rafales, visibilité, risque de pluie et heures passées :</b> Deutscher Wetterdienst via <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>, à la station la plus proche, qui peut être éloignée. Si la rafale annoncée manque ou est plus faible, l'appli retient 1,5 fois le vent local.</p>
     <p><b>Vent selon la hauteur :</b> estimé à partir du vent à 10 m (loi de puissance, exposant 0,25). Sous 10 m, l'appli garde par prudence le vent à 10 m. Le vent réel peut être plus fort, surtout la nuit, en relief ou près des bâtiments.</p>
     <p><b>Rafales selon la hauteur :</b> estimées à partir des rafales à 10 m (exposant 0,11), avec un minimum de 1,25 fois le vent estimé à cette hauteur.</p>
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
+    <p><b>Satellites :</b> positions calculées dans l'appli à partir des orbites publiées par <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Visibles : au-dessus de l'horizon. Verrouillés : estimation, à plus de 15° de hauteur. Les bâtiments, les arbres et le récepteur du drone peuvent réduire ce nombre.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
     <p><b>Vie privée :</b> planning, coordonnées des clients, inventaire, listes de matériel, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux et chantiers affichés à MET Norway, Bright Sky et l'IGN.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
@@ -451,8 +455,28 @@ function hauteurSoleil(t,lat,lon){
  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L)),lst=((18.697374558+24.06570982441908*d)*15+lon)*rad;
  return Math.asin(Math.sin(lat*rad)*Math.sin(dec)+Math.cos(lat*rad)*Math.cos(dec)*Math.cos(lst-ra))/rad;
 }
-function leverCoucher(j0){let a=null,b=null,p=hauteurSoleil(j0,lieu.lat,lieu.lon)>-.833;
- for(let m=1;m<1440;m++){const h=hauteurSoleil(j0+m*MIN,lieu.lat,lieu.lon)>-.833;if(h&&!p)a=j0+m*MIN;if(!h&&p)b=j0+m*MIN;p=h}return{a,b}}
+
+/* ---------- satellites : position calculée depuis les orbites publiques (CelesTrak) ---------- */
+let sats=lire('sats',null), satsEssai=0;
+function lireSats(txt){const l=txt.trim().split(/\r?\n/).map(x=>x.split(',')),k=l.shift(),i=n=>k.indexOf(n);
+ const C=['EPOCH','MEAN_MOTION','ECCENTRICITY','INCLINATION','RA_OF_ASC_NODE','ARG_OF_PERICENTER','MEAN_ANOMALY'].map(i),N=i('OBJECT_NAME');
+ // GPS, Galileo, GLONASS et BeiDou ; Galileo 5 et 6 sont sur une orbite inutilisable
+ const o=l.filter(x=>/^(GPS|GSAT0(?!20[12]\b)\d+|COSMOS|BEIDOU)/.test(x[N]||'')).map(x=>[Date.parse(x[C[0]].replace(/(\.\d{3})\d*/,'$1')+'Z'),...C.slice(1).map(c=>+x[c])]).filter(x=>x.every(isFinite));
+ if(o.length<20)throw Error('orbites');return o}
+async function chargerSats(){
+ if(sats&&Date.now()-sats.a<24*H||Date.now()-satsEssai<H)return;satsEssai=Date.now();
+ const c=new AbortController(),x=setTimeout(()=>c.abort(),15000);
+ try{const q=await fetch('https://celestrak.org/NORAD/elements/gp.php?GROUP=gnss&FORMAT=csv',{signal:c.signal});if(!q.ok)throw Error('HTTP '+q.status);
+  sats={a:Date.now(),l:lireSats(await q.text())};ecrire('sats',sats);afficherInstant()}catch{}finally{clearTimeout(x)}}
+function hauteurSat(o,t,lat,lon){
+ const[ep,n,e,i0,om0,w0,m0]=o,dj=(t-ep)/864e5,i=i0*rad,nr=n*2*Math.PI/86400,a=Math.cbrt(398600.4418/nr/nr),q=1.0826e-3*1.5*(6378.137/(a*(1-e*e)))**2*n*2*Math.PI*dj;
+ const om=om0*rad-q*Math.cos(i),w=w0*rad+q*(2-2.5*Math.sin(i)**2),M=m0*rad+n*2*Math.PI*dj;let E=M;for(let k=0;k<8;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+ const u=w+Math.atan2(Math.sqrt(1-e*e)*Math.sin(E),Math.cos(E)-e),R=a*(1-e*Math.cos(E)),gm=(18.697374558+24.06570982441908*(t/864e5-10957.5))*15*rad,L=om-gm;
+ const x=R*(Math.cos(L)*Math.cos(u)-Math.sin(L)*Math.sin(u)*Math.cos(i)),y=R*(Math.sin(L)*Math.cos(u)+Math.cos(L)*Math.sin(u)*Math.cos(i)),z=R*Math.sin(u)*Math.sin(i);
+ const f=lat*rad,g=lon*rad,N=6378.137/Math.sqrt(1-.00669438*Math.sin(f)**2),h=[Math.cos(f)*Math.cos(g),Math.cos(f)*Math.sin(g),Math.sin(f)],d=[x-N*h[0],y-N*h[1],z-N*.99330562*h[2]];
+ return Math.asin((d[0]*h[0]+d[1]*h[1]+d[2]*h[2])/Math.hypot(...d))/rad}
+// visibles : au-dessus de l'horizon ; verrouillés : estimation, à plus de 15° de hauteur
+function compterSats(t){if(!sats||Math.abs(t-sats.a)>60*24*H)return null;const h=sats.l.map(o=>hauteurSat(o,t,lieu.lat,lieu.lon));return{v:h.filter(x=>x>0).length,k:h.filter(x=>x>15).length}}
 
 /* ---------- données ---------- */
 let W=null, demande=0;
@@ -469,13 +493,13 @@ function lireMet(j){
   o.push({t,vent:d.wind_speed*3.6,dir:d.wind_from_direction??null,temp:d.air_temperature??null,nuages:d.cloud_area_fraction??null,brouillard:d.fog_area_fraction??null,pluie:p1??(p6!=null?p6/6:null),pas:suiv-t});}
  if(!o.length)throw Error('vide');return o}
 function lireStation(j){const noms=j.sources.map(s=>({nom:s.station_name,km:Math.round(s.distance/1000)})),i=Object.fromEntries(j.sources.map((s,k)=>[s.id,k]));
- return{noms,brut:j.weather.map(w=>({t:Date.parse(w.timestamp),n:i[w.source_id]??0,raf:w.wind_gust_speed??null,visi:w.visibility==null?null:w.visibility/1000,vent:w.wind_speed??null,dir:w.wind_direction??null,temp:w.temperature??null,nuages:w.cloud_cover??null,pluie:w.precipitation??null}))}}
+ return{noms,brut:j.weather.map(w=>({t:Date.parse(w.timestamp),n:i[w.source_id]??0,raf:w.wind_gust_speed??null,visi:w.visibility==null?null:w.visibility/1000,pop:w.precipitation_probability??null,vent:w.wind_speed??null,dir:w.wind_direction??null,temp:w.temperature??null,nuages:w.cloud_cover??null,pluie:w.precipitation??null}))}}
 function lireKp(j){return j.map(r=>Array.isArray(r)?{t:r[0],kp:r[1]}:{t:r.time_tag,kp:r.kp})
  .map(r=>({t:Date.parse(String(r.t).replace(' ','T').replace(/Z?$/,'Z')),kp:Number(r.kp)})).filter(r=>r.t>j0(J_MIN)-4*H&&isFinite(r.kp))}
 
 function donneesDemo(){const t0=j0(J_MIN),h=[],l=[],kp=[];
  for(let i=0;i<=24*(J_MAX+2);i++){const t=t0+i*H,s=Math.sin(i/24*6.283);h.push({t,vent:16+10*Math.sin(i/9),dir:(200+i*3)%360,temp:12+5*s,nuages:50+45*Math.sin(i/7),brouillard:0,pluie:i%31>27?.8:0,pas:H});
-  l.push({t,n:0,raf:25+15*Math.sin(i/9),visi:12});if(i%3===0&&i<96)kp.push({t,kp:2+Math.sin(i)})}
+  l.push({t,n:0,raf:25+15*Math.sin(i/9),visi:12,pop:i%31>27?80:10});if(i%3===0&&i<96)kp.push({t,kp:2+Math.sin(i)})}
  return{mode:'demo',a:Date.now(),h,st:{noms:[{nom:'Station fictive',km:0}],l},kp}}
 
 /* une météo par lieu, gardée sur le téléphone */
@@ -496,10 +520,11 @@ async function recuperer(l,cle,force){
  const garde=(cache?.h||[]).filter(x=>x.t<t1&&x.t>=hier-3*H&&(!x.obs||!S));
  const obs=(S?.brut||[]).filter(x=>x.t<t1&&x.vent!=null&&!garde.some(g=>Math.abs(g.t-x.t)<90*MIN)).map(x=>({t:x.t,vent:x.vent,dir:x.dir,temp:x.temp,nuages:x.nuages,brouillard:null,pluie:x.pluie,pas:H,obs:1,n:x.n}));
  const d={a:Date.now(),h:[...garde,...obs,...m.value].sort((x,y)=>x.t-y.t),
-  st:S?{noms:S.noms,l:S.brut.map(({t,n,raf,visi})=>({t,n,raf,visi}))}:recent.st||null,kp:k.value||recent.kp||null};
+  st:S?{noms:S.noms,l:S.brut.map(({t,n,raf,visi,pop})=>({t,n,raf,visi,pop}))}:recent.st||null,kp:k.value||recent.kp||null};
  reserve[cle]=d;const c=Object.keys(reserve).sort((x,y)=>reserve[y].a-reserve[x].a);for(const x of c.slice(12))delete reserve[x];
  ecrire('meteo2',reserve);return{...d,cle,mode:'direct'}}
 async function charger(force){
+ chargerSats();
  const n=++demande;
  if(!W||W.cle!==cleDe(lieu)){W=null;$('info').textContent='Chargement de la météo…';$('info').hidden=false;$('mesures').replaceChildren()}
  const d=await obtenir(lieu,force);if(n!==demande)return;
@@ -513,7 +538,7 @@ function mixDir(c){if(!c||c[0].dir==null)return null;const e=((c[1].dir??c[0].di
 const ventA=(v10,z)=>z<=10?v10:v10*Math.pow(z/10,.25);
 // rafales : elles augmentent moins vite que le vent moyen, mais restent au moins 1,25 fois plus fortes que lui
 const rafaleA=(g,v10,z)=>g==null?null:z<=10?g:Math.max(g*Math.pow(z/10,.11),v10==null?0:ventA(v10,z)*1.25);
-const ROSE=['N','NE','E','SE','S','SO','O','NO'];
+const ROSE=['Nord','Nord-est','Est','Sud-est','Sud','Sud-ouest','Ouest','Nord-ouest'], rose=d=>ROSE[Math.round(d/45)%8];
 
 /* statut : 0 correct, 1 proche de la limite, 2 dépassé, null inconnu */
 const maxi=(x,l)=>x==null?null:x>l?2:x>.8*l?1:0;
@@ -522,13 +547,16 @@ function mesurer(t,D=W,L=lieu){
  const p=P(),c=cadre(D.h,t),s=D.st&&cadre(D.st.l,t),v=mix(c,'vent'),r=[],z=p.haut,vz=v==null?null:ventA(v,z);
  const sta=s&&D.st.noms[s[0].n],ou=sta?`${sta.nom}, à ${sta.km} km`:'station indisponible';
  const dir=mixDir(c),so=c&&c[0].obs?D.st?.noms[c[0].n]:null,est=z=>z>10?'estimation':z<10?'valeur à 10 m retenue':null,phrase=(...a)=>a.filter(Boolean).join(', ');
- r.push({id:'vent',x:vz,s:maxi(vz,p.vent),dir,r:'vent à '+U.hs(z),d:phrase(dir!=null&&`vient du ${ROSE[Math.round(dir/45)%8]}`,'limite '+U.vs(p.vent),so&&`relevé de ${so.nom}, à ${so.km} km`,est(z))});
+ r.push({id:'vent',x:vz,s:maxi(vz,p.vent),dir,r:'vent à '+U.hs(z),d:phrase('limite '+U.vs(p.vent),so&&`relevé de ${so.nom}, à ${so.km} km`,est(z))});
  const zr=p.hautRaf??z,rs=mix(s,'raf'),rl=v==null?null:v*1.5,raf=rs==null?rl:rl==null?rs:Math.max(rs,rl),rz=rafaleA(raf,v,zr);
  r.push({id:'raf',x:rz,s:maxi(rz,p.raf),r:'rafales à '+U.hs(zr),d:phrase('limite '+U.vs(p.raf),raf!=null&&(raf===rs?'d’après '+ou:'d’après le vent local'),est(zr))});
  const T=mix(c,'temp');
  r.push({i:'temp',n:'Température',x:T,u:'t',s:T==null?null:T<p.tmin||T>p.tmax?2:T<p.tmin+3||T>p.tmax-3?1:0,d:`limites ${U.ts(p.tmin)} à ${U.ts(p.tmax)}`,r:'température'});
  const pl=c?c[0].pluie:null;
- r.push({i:'pluie',n:'Pluie',x:pl,brut:pl==null?null:[pl>0&&pl<.05?'< 0,1':pl.toFixed(1),'mm/h'],s:pl==null?null:pl>p.pluie?2:0,d:'limite '+String(p.pluie).replace('.',',')+' mm/h',r:'pluie'});
+ // risque : probabilité sur l'heure en cours (chaque valeur couvre l'heure qui la précède) ; une pluie prévue sur place compte aussi
+ const po=!s||passe(t)||c&&c[0].obs?null:s[2]?s[1].pop??null:s[0].pop??null,lp=p.pop??50,sq=pl==null?null:pl>p.pluie?2:0,sp=po==null?null:po>=lp?2:po>=.6*lp?1:0;
+ r.push({i:'pluie',n:po==null?'Pluie':'Risque de pluie',x:po??pl,brut:po!=null?[Math.round(po),'%']:pl==null?null:[pl>0?'Pluie':'Sec',''],s:sp==null&&sq==null?null:Math.max(sp??0,sq??0),
+  d:(sq===2&&!(c&&c[0].obs)?'pluie prévue sur place, ':'')+(po!=null?`limite ${lp} %`:passe(t)?'à cette heure-là':'pourcentage indisponible'),r:'pluie'});
  const nu=mix(c,'nuages');
  r.push({i:'nuages',n:'Nuages',x:nu,brut:nu==null?null:[Math.round(nu),'%'],s:nu==null?null:nu>p.nuages?2:0,d:'couverture du ciel',r:'nuages'});
  const vi=mix(s,'visi'),br=mix(c,'brouillard'),sb=br==null?null:br>=50?2:br>=10?1:0,sv=vi==null?null:vi<p.visi?2:vi<1.5*p.visi?1:0;
@@ -539,9 +567,10 @@ function mesurer(t,D=W,L=lieu){
  r.push({i:'kp',n:'Indice Kp',x:kp,brut:kp==null?null:[kp.toFixed(1),''],s:kp==null?null:kp>=p.kp?2:kp>=p.kp-1?1:0,d:kp==null&&lointain(t)?'pas encore prévu à cette date':'perturbation GPS, limite '+p.kp,r:'indice Kp'});
  const h=hauteurSoleil(t,L.lat,L.lon),jour=h>-.833,nuit=h<=-6;
  r.push({i:'soleil',n:'Soleil',x:h,brut:[jour?'Jour':nuit?'Nuit':'Crépuscule',''],s:jour?0:nuit?(nuitOk?1:2):1,d:'',r:nuit?'vol de nuit':'crépuscule'});
+ r.push({i:'dir',info:1,n:'Direction du vent',x:dir,brut:dir==null?null:[rose(dir),''],s:null,d:dir==null?'':`${Math.round(dir)%360}°, souffle vers le ${rose(dir+180).toLowerCase()}`.replace(/le (est|ouest)$/,"l’$1")});
  return r}
 // une donnée absente appelle la prudence, sauf si elle ne peut pas exister (passé, échéance lointaine) ; le vent compte toujours
-function verdict(r,t){const libre=passe(t)||lointain(t),k=r.filter(x=>x.s!=null||x.id==='vent'||!libre),m=Math.max(...k.map(x=>x.s??1));
+function verdict(r,t){r=r.filter(x=>!x.info);const libre=passe(t)||lointain(t),k=r.filter(x=>x.s!=null||x.id==='vent'||!libre),m=Math.max(...k.map(x=>x.s??1));
  return{s:m,causes:k.filter(x=>x.s===m&&m>0).map(x=>x.r),manque:r.filter(x=>x.s==null).map(x=>x.r)}}
 
 /* ---------- affichage du vol ---------- */
@@ -554,16 +583,18 @@ const nomJour=(n,long)=>n===-1?'Hier':n===0?"Aujourd'hui":n===1?'Demain':maj(new
 
 function dessinerJours(){const a=[];for(let n=J_MIN;n<=J_MAX;n++){const b=el('button',{textContent:nomJour(n)});b.setAttribute('aria-pressed',n===jour);b.onclick=()=>{jour=n;suivre=false;afficher()};a.push(b)}
  $('jours').replaceChildren(...a);const b=a[jour-J_MIN],z=$('jours');z.scrollLeft=b.offsetLeft-z.offsetLeft-(z.clientWidth-b.offsetWidth)/2}
-let soleil={};
 function dessinerRuban(){const base=j0(jour);
  $('ruban').replaceChildren(...Array.from({length:144},(_,i)=>{const t=base+i*10*MIN,e=el('i');e.dataset.s=cadre(W.h,t)?verdict(mesurer(t),t).s:'n';if(t+10*MIN<Date.now())e.className='p';return e}))}
-function afficher(){if(!W)return;if(suivre){jour=0;minute=maMin()}dessinerJours();soleil=leverCoucher(j0(jour));dessinerRuban();
+function afficher(){if(!W)return;if(suivre){jour=0;minute=maMin()}dessinerJours();dessinerRuban();
  $('demo').hidden=W.mode!=='demo';
  afficherInstant()}
-const ICO={temp:'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0M12 11v6',pluie:'M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11',nuages:'M7 18h10a4 4 0 0 0 .5-7.970A6 6 0 0 0 6 9.500 4.300 4.300 0 0 0 7 18',visi:'M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',kp:'M6 6a8.500 8.500 0 0 0 0 12M18 6a8.500 8.500 0 0 1 0 12M9 9a4.200 4.200 0 0 0 0 6M15 9a4.200 4.200 0 0 1 0 6M12 12v.01',soleil:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19'};
+const ICO={temp:'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0M12 11v6',pluie:'M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11',nuages:'M7 18h10a4 4 0 0 0 .5-7.970A6 6 0 0 0 6 9.500 4.300 4.300 0 0 0 7 18',visi:'M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',kp:'M6 6a8.500 8.500 0 0 0 0 12M18 6a8.500 8.500 0 0 1 0 12M9 9a4.200 4.200 0 0 0 0 6M15 9a4.200 4.200 0 0 1 0 6M12 12v.01',dir:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M15.500 8.500l-2 5-5 2 2-5z',sat:'M9.500 9.500l5 5M12 7l5 5-5 5-5-5zM5 5l4 4M3 7l4-4 3.500 3.500-4 4zM17 21l4-4-3.500-3.500-4 4zM4 16a5 5 0 0 0 4 4'};
 function trace(d,cl){const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');if(cl)s.setAttribute('class',cl);p.setAttribute('d',d);s.append(p);return s}
 function fleche(d){const s=trace('M12 21V3M5 10l7-7 7 7','fleche');s.style.transform=`rotate(${d+180}deg)`;return s}
 const ETAT=x=>x==null?'Indisponible':['Correct','À surveiller','Hors limite'][x];
+function caseSats(t){const k=compterSats(t),c=(n,v)=>el('div',{},el('div',{className:'n',textContent:n}),el('div',{className:'v num',textContent:v??'–'}));
+ return el('li',{data:{s:'n'}},el('div',{className:'ico'},trace(ICO.sat)),el('div',{className:'sats'},c('Satellites visibles',k?.v),c('Verrouillés (estimés)',k?.k)),
+  el('div',{className:'d',textContent:k?'GPS, Galileo, GLONASS et BeiDou, ciel dégagé. Le vrai nombre verrouillé se lit sur la radiocommande du drone.':'Positions des satellites indisponibles pour le moment.'}))}
 function afficherInstant(){if(!W)return;
  const t=instant(),c=cadre(W.h,t),r=mesurer(t),p=P();
  $('curseur').value=minute;$('curseur').setAttribute('aria-valuetext',hm(t));$('hTxt').textContent=hm(t);$('maintenant').hidden=suivre;
@@ -572,11 +603,12 @@ function afficherInstant(){if(!W)return;
  for(const x of r.slice(0,2)){const k=CV[x.id],q=s=>$(k.carte).querySelector(s),z=k.lire(),f=x.x==null?null:U.v(x.x);$(k.carte).dataset.s=x.s??'n';
   q('input').value=z;q('input').setAttribute('aria-valuetext',U.hs(z));q('.haut').textContent=U.hs(z);q('.e').textContent=ETAT(x.s);q('.det').textContent=maj(x.d);
   q('.val').replaceChildren(...(f?[...(x.dir!=null?[fleche(x.dir)]:[]),String(f[0]).replace('.',',')+' ',el('small',{textContent:f[1]})]:['–']))}
- $('mesures').replaceChildren(...r.slice(2).map(x=>{
+ const so=r.find(x=>x.i==='soleil');$('nuit').hidden=so.s===0;$('nuit').textContent=(so.r==='vol de nuit'?'Il fait nuit'+(nuitOk?'. ':' : vol hors limite. '):'Crépuscule : à surveiller. ');
+ $('mesures').replaceChildren(...r.slice(2).filter(x=>x.i!=='soleil').map(x=>{
   const f=x.brut||(x.x==null?null:U[x.u](x.x)),val=el('div',{className:'v num'});
+  if(x.i==='dir'&&f){val.classList.add('dir');val.append(fleche(x.x))}
   if(f)val.append(String(f[0]).replace('.',',')+' ',el('small',{textContent:f[1]}));else val.append(x.vide||'–');
-  if(x.i==='soleil')x.d=`lever ${hm(soleil.a)}, coucher ${hm(soleil.b)}`;
-  return el('li',{data:{s:x.s??'n'}},el('div',{className:'ico'},trace(ICO[x.i])),el('div',{className:'n',textContent:x.n}),val,el('div',{className:'d',textContent:maj(x.d)}),el('div',{className:'e',textContent:ETAT(x.s)}))}));
+  return el('li',{data:{s:x.s??'n'}},el('div',{className:'ico'},trace(ICO[x.i])),el('div',{className:'n',textContent:x.n}),val,el('div',{className:'d',textContent:maj(x.d)}),el('div',{className:'e',textContent:x.info?'':ETAT(x.s)}))}),caseSats(t));
  $('noteMeteo').textContent=`Profil : ${p.nom}. `+(W.mode==='demo'?'Données fictives.':`Météo reçue à ${hm(W.a)}.`)+(c&&!c[0].obs&&c[0].pas>H?' À cette échéance, la prévision est donnée toutes les 6 heures : c’est une tendance, à revérifier la veille.':'')}
 
 $('curseur').oninput=e=>{suivre=false;minute=+e.target.value;afficherInstant()};
@@ -734,14 +766,14 @@ function semaineDe(date){const d=new Date(date+'T12:00'),l=new Date(d.getFullYea
 $('jSuppr').onclick=()=>{if(edite&&confirm(`Supprimer le chantier « ${edite.mission} » ?`)){chantiers=chantiers.filter(c=>c!==edite);ecrire('chantiers',chantiers);delete prepa[edite.id];ecrire('prepa',prepa);$('dJob').close();dessinerPlanning()}};
 
 /* ---------- réglages ---------- */
-const CHAMPS=[['vent','Vent maximal','km/h',1,100],['raf','Rafales maximales','km/h',1,120],['tmin','Température minimale','°C',-40,30],['tmax','Température maximale','°C',0,60],['pluie','Pluie maximale','mm/h',0,20],['nuages','Nuages maximum','%',0,100],['visi','Visibilité minimale','km',0,30],['kp','Indice Kp maximal','',1,9]];
+const CHAMPS=[['vent','Vent maximal','km/h',1,100],['raf','Rafales maximales','km/h',1,120],['tmin','Température minimale','°C',-40,30],['tmax','Température maximale','°C',0,60],['pop','Risque de pluie maximal','%',1,100],['pluie','Pluie prévue maximale','mm/h',0,20],['nuages','Nuages maximum','%',0,100],['visi','Visibilité minimale','km',0,30],['kp','Indice Kp maximal','',1,9]];
 // conversion entre valeur stockée et valeur affichée
 function conv(u){if(u==='km/h'){const[k,n]=U.vent[unites.vent];return[k,0,n]}if(u==='°C'&&unites.temp==='f')return[1.8,32,'°F'];if(u==='m'&&unites.dist==='ft')return[3.28084,0,'ft'];if(u==='km'&&unites.dist==='ft')return[.621371,0,'mi'];return[1,0,u]}
 function dessinerProfils(){
  $('selProfil').replaceChildren(...profils.map((p,i)=>el('option',{value:i,textContent:p.nom,selected:i===iProfil})));$('supProfil').hidden=profils.length<2;
  const nom=el('input',{type:'text',id:'c_nom',value:P().nom,maxLength:40});nom.onchange=()=>{P().nom=nom.value.trim()||'Mon drone';majProfils()};
  $('champsProfil').replaceChildren(el('div',{className:'champ'},el('label',{htmlFor:'c_nom',textContent:'Nom'}),nom),...CHAMPS.map(([k,n,u,a,b])=>{const[f,o,lu]=conv(u);
-  const i=el('input',{type:'number',id:'c_'+k,inputMode:k==='tmin'?'text':'decimal',step:'any',value:Math.round((P()[k]*f+o)*10)/10});
+  const i=el('input',{type:'number',id:'c_'+k,inputMode:k==='tmin'?'text':'decimal',step:'any',value:Math.round(((P()[k]??50)*f+o)*10)/10});
   i.onchange=()=>{const x=parseFloat(i.value);if(isFinite(x))P()[k]=Math.min(b,Math.max(a,Math.round((x-o)/f*100)/100));majProfils()};
   return el('div',{className:'champ'},el('label',{htmlFor:'c_'+k,textContent:n}),i,el('em',{textContent:lu}))}))}
 function majProfils(){ecrire('profils',profils);ecrire('iProfil',iProfil);dessinerProfils();afficher()}
@@ -822,7 +854,7 @@ const objet=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), txt=x=>typeof x
 const estLieu=x=>objet(x)&&txt(x.nom)&&num(x.lat)&&num(x.lon), estListe=x=>Array.isArray(x)&&x.every(a=>objet(a)&&txt(a.nom)), tousLes=f=>x=>objet(x)&&Object.values(x).every(f);
 const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.lat,num)&&facult(c.lon,num)),
  prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,
- profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)),iProfil:num,
+ profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)&&facult(p.pop,num)),iProfil:num,
  unites:x=>objet(x)&&['kmh','ms','kt'].includes(x.vent)&&['c','f'].includes(x.temp)&&['m','ft'].includes(x.dist),nuitOk:x=>typeof x==='boolean'};
 const svDire=t=>{$('svMsg').textContent=t;$('svMsg').hidden=!t};
 function svDate(){const d=lire('sauveLe',null);$('svDate').textContent=d?'Dernière sauvegarde : '+new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' à '+hm(d):'Aucune sauvegarde pour le moment.'}
