@@ -198,9 +198,32 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .contact .appel{background:var(--violet);border:0;justify-content:center;padding:6px 10px;white-space:nowrap}
 .contact .appel svg{color:#fff}
 
+/* mes drones */
+.drone{background:var(--carte);border-radius:28px;overflow:hidden;margin-top:14px}
+.scene{position:relative;height:290px;background:radial-gradient(circle at 50% 42%,#b78ae6,#7a45bd 62%,#5a2a9c);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;display:block}
+.scene img{position:absolute;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain}
+.scene.photo canvas,.scene.v3d img{visibility:hidden}
+.bascule{position:absolute;right:12px;top:12px;z-index:2;display:flex;background:var(--fond);border-radius:20px;padding:3px}
+.bascule button{min-width:52px;min-height:38px;border:0;border-radius:18px;background:none;font-size:13px;font-weight:600;padding:0 10px}
+.bascule button[aria-pressed=true]{background:var(--violet)}
+.dTexte{padding:16px 18px 18px}
+.dTexte h2{margin:0;font-size:25px}
+.dTexte p{font-size:14px;color:var(--doux);margin:2px 0 12px}
+.cles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;padding:0;list-style:none}
+.cles li{font-size:12px;color:var(--doux);line-height:1.3}
+.cles b{display:block;font:600 21px/1.2 var(--titre);color:#fff}
+.dTexte .pilule{width:100%}
+#dDrone h3{font:600 19px/1.2 var(--titre);margin:20px 0 4px}
+#dDrone dl>div{display:grid;grid-template-columns:42% 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--trait);font-size:15px}
+#dDrone dt{color:var(--doux)}#dDrone dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+#dDrone .nc dd{color:var(--inconnu);font-weight:400}
+#dDrone .avis{margin-top:14px;padding:12px 16px;border-radius:18px;background:var(--fond);font-size:14px}
+#dDrone .note{margin-left:0;margin-right:0}
+
 /* réglages et formulaires */
 h2{font:600 24px/1.2 var(--titre);margin:28px 0 8px}
-#pReglages,#pPlanning,#pInventaire,#pContacts{padding-left:16px;padding-right:16px}
+#pReglages,#pPlanning,#pInventaire,#pContacts,#pDrones{padding-left:16px;padding-right:16px}
 #pReglages h2:first-child{margin-top:8px}
 .champ{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;border-top:1px solid var(--trait);padding:6px 0}
 .champ label{flex:1}
@@ -312,6 +335,12 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <p class="note">Touchez un numéro pour appeler.</p>
 </main>
 
+<main id="pDrones" hidden>
+  <div class="titreI" style="margin-bottom:0"><h1>Mes drones</h1></div>
+  <div id="lDrones"></div>
+  <p class="note">Glissez le doigt sur un drone pour le faire tourner. Les modèles 3D sont des représentations simplifiées, dessinées d'après photo.</p>
+</main>
+
 <section id="pCarte" hidden>
   <div id="carte"></div>
   <div class="outils"><button id="tZones" aria-pressed="true">Zones drones</button><button id="tPhoto" aria-pressed="false">Vue aérienne</button></div>
@@ -354,6 +383,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <button data-p="pPlanning"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M8 14h3M8 17h6"/></svg>Planning</button>
   <button data-p="pInventaire"><svg viewBox="0 0 24 24"><path d="M4 3v18M20 3v18M4 11h16M4 19h16M7 11V6h4v5M14 11V7h3v4M8 19v-4h5v4"/></svg>Inventaire</button>
   <button data-p="pCarte"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.500v13L9 17l6 3 6-2.500v-13L15 7zM9 4v13M15 7v13"/></svg>Carte</button>
+  <button data-p="pDrones"><svg viewBox="0 0 24 24"><path d="M9.500 10h5v4h-5zM9.500 10.500 6 7M14.500 10.500 18 7M9.500 13.500 6 17M14.500 13.500 18 17M3 7h6M15 7h6M3 17h6M15 17h6"/></svg>Drones</button>
   <button data-p="pContacts"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3"/></svg>Contacts</button>
 </nav>
 
@@ -373,6 +403,11 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p class="err" id="stErr" role="alert" hidden></p>
     <div class="actions"><button class="pilule" type="submit">Enregistrer</button></div>
   </form>
+</dialog>
+
+<dialog id="dDrone" aria-labelledby="drTitre">
+  <div class="tete"><h2 id="drTitre"></h2><button class="pilule sec" id="drFermer">Fermer</button></div>
+  <div id="drCorps"></div>
 </dialog>
 
 <dialog id="dJob" aria-labelledby="jTitre">
@@ -802,9 +837,52 @@ $('svFichier').onchange=async e=>{const f=e.target.files[0];if(!f)return;let j;t
  location.reload()};
 svDate();
 
+/* ---------- mes drones : données relevées chez les fabricants le 25 décembre 2026 ---------- */
+const NC='Non indiqué par le fabricant';
+const DRONES=[
+ {id:'surveyor',nom:'Surveyor',par:'Innovadrone, drone polyvalent',cles:[['8 kg','masse max au décollage'],['3,5 kg','charge utile max'],['67 min','de vol à vide']],
+  avis:"Surveyor existe en plusieurs versions, dont une captive pour la pulvérisation. Ces données sont celles du modèle standard : comparez-les avec le manuel du vôtre.",
+  sections:[
+   ['Poids et charge',[['Masse max au décollage','8 kg'],['Charge utile max','3,5 kg'],['Poids à vide','4,5 kg avec une batterie']]],
+   ['Autonomie',[['À vide','jusqu’à 67 min'],['Avec 1 kg','48 min'],['Avec 2 kg','39 min'],['Avec 3,5 kg','28 min']]],
+   ['Limites de vol',[['Vent','stable jusqu’à 15 m/s constants (54 km/h)'],['Protection','moteurs et capot IP54'],['Température',NC],['Vitesse max',NC],['Sans GPS','modes ALTI et LAND seulement']]],
+   ['Dimensions',[['Entre moteurs','100 cm, hors hélices'],['Plié','20 × 65 × 45 cm'],['Montage','moins de 2 min'],['Valise','B&W 6700, 60,9 × 42,8 × 26,3 cm']]],
+   ['Motorisation et batterie',[['Moteurs','4, poussée max 5 kg chacun'],['Hélices','carbone, 21 pouces'],['Batterie','Li-ion 7S, 16 Ah, 1,8 kg']]],
+   ['Navigation et liaison',[['Contrôleur de vol','CUAV X7 (ArduPilot)'],['GPS','RTK u-blox F9P'],['Portée radio','5 km en vue directe, 2,4 GHz'],['Chiffrement','AES-256'],['Télécommande','tablette tactique 7 pouces, 6 h d’autonomie'],['Caméra','caméra pilote Full HD']]],
+   ['Sécurité',[['Coupure moteurs (FTS)','indépendante, 868 MHz, portée 10 km'],['Perte de liaison ou batterie faible','retour automatique'],['Parachute','3,5 m², en option'],['Boîte noire','sur carte SD'],['Feux','visibles jusqu’à 500 m']]],
+   ['Réglementation et garantie',[['Annoncé par le fabricant','homologation S1, S2, S3 (avec parachute en option)'],['À vérifier','les scénarios nationaux S1 à S3 ont laissé place aux scénarios européens STS : confirmez le cadre applicable auprès d’Innovadrone ou de la DGAC'],['Garantie','2 ans']]]],
+  liens:[['Fiche Innovadrone','https://innovadrone.com/drone-polyvalent-surveyor/']]},
+ {id:'ad405-pro',nom:'AD405 Pro',par:'Artechdrone, nettoyage de façades et toitures',cles:[['5 kg','charge utile max'],['15 min','de vol max'],['1,40 m','d’empattement']],
+  avis:"Artechdrone ne publie pas de limite de vent ni de température pour ce modèle. Demandez-les ou cherchez-les dans le manuel avant de régler votre profil.",
+  sections:[
+   ['Poids et charge',[['Charge utile max','5 kg'],['Masse max au décollage',NC],['Poids à vide',NC]]],
+   ['Autonomie et énergie',[['Temps de vol max','15 min'],['Batterie','6S, 30 000 mAh'],['Alimentation par câble','station filaire en option, pour les longues missions']]],
+   ['Limites de vol',[['Vent',NC],['Température',NC],['Protection contre l’eau',NC],['Vitesse max',NC]]],
+   ['Dimensions et motorisation',[['Empattement','1 400 mm'],['Type','quadricoptère, plateforme REEPER AD405'],['Moteurs','4, à haut rendement'],['Hélices','silencieuses']]],
+   ['Nettoyage',[['Utilisations','basse pression, haute pression, mousse 3D'],['En option','kit basse pression, kit mousse 3D, perche carbone, lance motorisée, tuyau de 8 mm, électrovanne à distance']]],
+   ['Navigation et liaison',[['Contrôleur de vol','protocole ATD, triple redondance'],['GPS','haute précision, RTK en option'],['Portée de contrôle','5 à 10 km'],['Caméra','FPV HD, 2 axes']]],
+   ['Sécurité',[['Obstacles','radar à l’avant'],['Suivi de terrain','lidar intégré']]],
+   ['Réglementation et service',[['Classe annoncée','C5 captif : drone relié au sol par un câble'],['Garantie','1 an'],['Service après-vente','Bétheny (51)']]]],
+  liens:[['Fiche Artechdrone','https://www.artechdrone.fr/nos-drones/drone-nettoyage-facade-toiture-ad405-pro/']]}];
+function dessinerDrones(){
+ const z=$('lDrones');if(z.children.length)return;
+ for(const d of DRONES){
+  const sc=el('div',{className:'scene photo',tabIndex:0},el('img',{src:`drones/${d.id}.webp`,alt:'Photo du '+d.nom,draggable:false})),b3=el('button',{textContent:'3D',disabled:true}),bp=el('button',{textContent:'Photo'});
+  sc.setAttribute('role','group');sc.setAttribute('aria-label',`${d.nom} en 3D. Flèches du clavier pour le faire tourner.`);
+  const mode=v=>{sc.classList.toggle('v3d',v);sc.classList.toggle('photo',!v);b3.setAttribute('aria-pressed',v);bp.setAttribute('aria-pressed',!v)};b3.onclick=()=>mode(true);bp.onclick=()=>mode(false);mode(false);
+  sc.append(el('div',{className:'bascule'},b3,bp));const b=el('button',{className:'pilule',textContent:'Caractéristiques'});b.setAttribute('aria-label','Caractéristiques du '+d.nom);b.onclick=()=>ficheDrone(d);
+  z.append(el('article',{className:'drone'},sc,el('div',{className:'dTexte'},el('h2',{textContent:d.nom}),el('p',{textContent:d.par}),el('ul',{className:'cles'},...d.cles.map(([v,n])=>el('li',{},el('b',{textContent:v}),n))),b)));
+  // si la 3D n'est pas disponible, la photo reste affichée
+  import('./drones/modeles.js').then(m=>{m.afficher(sc,d.id);b3.disabled=false;mode(true)}).catch(()=>{b3.parentNode.hidden=true})}}
+function ficheDrone(d){$('drTitre').textContent=d.nom;
+ $('drCorps').replaceChildren(el('p',{className:'avis',textContent:d.avis}),...d.sections.flatMap(([t,l])=>[el('h3',{textContent:t}),el('dl',{},...l.map(([a,v])=>el('div',{className:v===NC?'nc':''},el('dt',{textContent:a}),el('dd',{textContent:v}))))]),
+  el('p',{className:'note'},'Données publiées par le fabricant, relevées le 25 décembre 2026. Le manuel de votre appareil fait foi. ',...d.liens.map(([t,u])=>el('a',{href:u,target:'_blank',rel:'noopener',textContent:t}))));
+ $('dDrone').showModal();$('dDrone').scrollTop=0}
+$('drFermer').onclick=()=>$('dDrone').close();$('dDrone').onclick=e=>{if(e.target===$('dDrone'))$('dDrone').close()};
+
 /* ---------- navigation ---------- */
-function page(p){for(const x of['pVol','pPlanning','pInventaire','pCarte','pContacts','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('[data-p]').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pInventaire'){dessinerStock();dessinerAchats();dessinerPrepa()}if(p==='pVol'&&W)afficher()}
+function page(p){for(const x of['pVol','pPlanning','pInventaire','pCarte','pDrones','pContacts','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('[data-p]').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pDrones')dessinerDrones();if(p==='pInventaire'){dessinerStock();dessinerAchats();dessinerPrepa()}if(p==='pVol'&&W)afficher()}
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>page(b.dataset.p));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W){if(Date.now()-W.a>30*MIN||W.mode!=='direct')charger();else afficher()}});
 setInterval(()=>{if(!document.hidden&&W&&suivre)afficher()},MIN);
