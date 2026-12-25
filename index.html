@@ -210,9 +210,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .dTexte{padding:16px 18px 18px}
 .dTexte h2{margin:0;font-size:25px}
 .dTexte p{font-size:14px;color:var(--doux);margin:2px 0 12px}
-.cles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;padding:0;list-style:none}
-.cles li{font-size:12px;color:var(--doux);line-height:1.3}
-.cles b{display:block;font:600 21px/1.2 var(--titre);color:#fff}
 .dTexte .pilule{width:100%}
 #dDrone h3{font:600 19px/1.2 var(--titre);margin:20px 0 4px}
 #dDrone dl>div{display:grid;grid-template-columns:42% 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--trait);font-size:15px}
@@ -840,7 +837,7 @@ svDate();
 /* ---------- mes drones : données relevées chez les fabricants le 25 décembre 2026 ---------- */
 const NC='Non indiqué par le fabricant';
 const DRONES=[
- {id:'surveyor',nom:'Surveyor',par:'Innovadrone, drone polyvalent',cles:[['8 kg','masse max au décollage'],['3,5 kg','charge utile max'],['67 min','de vol à vide']],
+ {id:'surveyor',nom:'Surveyor',par:'Innovadrone, drone polyvalent',
   avis:"Surveyor existe en plusieurs versions, dont une captive pour la pulvérisation. Ces données sont celles du modèle standard : comparez-les avec le manuel du vôtre.",
   sections:[
    ['Poids et charge',[['Masse max au décollage','8 kg'],['Charge utile max','3,5 kg'],['Poids à vide','4,5 kg avec une batterie']]],
@@ -852,7 +849,7 @@ const DRONES=[
    ['Sécurité',[['Coupure moteurs (FTS)','indépendante, 868 MHz, portée 10 km'],['Perte de liaison ou batterie faible','retour automatique'],['Parachute','3,5 m², en option'],['Boîte noire','sur carte SD'],['Feux','visibles jusqu’à 500 m']]],
    ['Réglementation et garantie',[['Annoncé par le fabricant','homologation S1, S2, S3 (avec parachute en option)'],['À vérifier','les scénarios nationaux S1 à S3 ont laissé place aux scénarios européens STS : confirmez le cadre applicable auprès d’Innovadrone ou de la DGAC'],['Garantie','2 ans']]]],
   liens:[['Fiche Innovadrone','https://innovadrone.com/drone-polyvalent-surveyor/']]},
- {id:'ad405-pro',nom:'AD405 Pro',par:'Artechdrone, nettoyage de façades et toitures',cles:[['5 kg','charge utile max'],['15 min','de vol max'],['1,40 m','d’empattement']],
+ {id:'ad405-pro',nom:'AD405 Pro',par:'Artechdrone, nettoyage de façades et toitures',
   avis:"Artechdrone ne publie pas de limite de vent ni de température pour ce modèle. Demandez-les ou cherchez-les dans le manuel avant de régler votre profil.",
   sections:[
    ['Poids et charge',[['Charge utile max','5 kg'],['Masse max au décollage',NC],['Poids à vide',NC]]],
@@ -871,7 +868,7 @@ function dessinerDrones(){
   sc.setAttribute('role','group');sc.setAttribute('aria-label',`${d.nom} en 3D. Flèches du clavier pour le faire tourner.`);
   const mode=v=>{sc.classList.toggle('v3d',v);sc.classList.toggle('photo',!v);b3.setAttribute('aria-pressed',v);bp.setAttribute('aria-pressed',!v)};b3.onclick=()=>mode(true);bp.onclick=()=>mode(false);mode(false);
   sc.append(el('div',{className:'bascule'},b3,bp));const b=el('button',{className:'pilule',textContent:'Caractéristiques'});b.setAttribute('aria-label','Caractéristiques du '+d.nom);b.onclick=()=>ficheDrone(d);
-  z.append(el('article',{className:'drone'},sc,el('div',{className:'dTexte'},el('h2',{textContent:d.nom}),el('p',{textContent:d.par}),el('ul',{className:'cles'},...d.cles.map(([v,n])=>el('li',{},el('b',{textContent:v}),n))),b)));
+  z.append(el('article',{className:'drone'},sc,el('div',{className:'dTexte'},el('h2',{textContent:d.nom}),el('p',{textContent:d.par}),b)));
   // si la 3D n'est pas disponible, la photo reste affichée
   import('./drones/modeles.js').then(m=>{m.afficher(sc,d.id);b3.disabled=false;mode(true)}).catch(()=>{b3.parentNode.hidden=true})}}
 function ficheDrone(d){$('drTitre').textContent=d.nom;
