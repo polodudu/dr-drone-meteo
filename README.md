@@ -7,6 +7,7 @@ Application web mobile (iPhone et Android) : météo de vol à la minute (d'hier
 - `index.html` : toute l'application
 - `fonts/` : polices Gabarito et DM Sans (licence libre OFL)
 - `produits/` : photos détourées des produits de l'inventaire
+- `contacts/` : logos des entreprises de l'onglet Contacts
 - `logo.png` : logo affiché en haut de l'appli
 - `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable.png` : icônes d'écran d'accueil
 - `manifest.webmanifest` : nom, couleurs et icônes pour l'installation
