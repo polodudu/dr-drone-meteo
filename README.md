@@ -1,11 +1,12 @@
 # Dr. Drone Météo
 
-Application web mobile (iPhone et Android) : météo de vol à la minute (d'hier à 7 jours à l'avance), planning de chantiers et carte des restrictions drones en France. Une seule page HTML/CSS/JavaScript, sans serveur ni clé d'API.
+Application web mobile (iPhone et Android) : météo de vol à la minute (d'hier à 7 jours à l'avance), planning de chantiers, inventaire de produits et carte des restrictions drones en France. Une seule page HTML/CSS/JavaScript, sans serveur ni clé d'API.
 
 ## Fichiers
 
 - `index.html` : toute l'application
 - `fonts/` : polices Gabarito et DM Sans (licence libre OFL)
+- `produits/` : photos détourées des produits de l'inventaire
 - `logo.png` : logo affiché en haut de l'appli
 - `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable.png` : icônes d'écran d'accueil
 - `manifest.webmanifest` : nom, couleurs et icônes pour l'installation

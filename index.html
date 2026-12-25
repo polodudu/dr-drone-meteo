@@ -139,9 +139,32 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .meteoJ i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--inconnu)}
 .ajout{min-height:46px;border-radius:23px;border:1px dashed var(--trait);background:none;color:var(--doux);font-size:14px;width:100%}
 
+/* inventaire */
+.titreI{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}
+.titreI h1{font:600 26px/1.2 var(--titre)}
+#iEtat{font-size:14px;font-weight:600;padding:8px 14px;border-radius:18px;background:var(--carte2)}
+#iEtat[data-s="0"]{color:var(--ok)}#iEtat[data-s="1"]{color:var(--moyen)}
+.etagere{position:relative;overflow:hidden;border-radius:28px;padding:0 0 14px;background:linear-gradient(#1f0541,#2d0b5a);border:1px solid var(--trait)}
+.etagere::before{content:"";position:absolute;top:0;right:0;width:118px;height:118px;background:repeating-linear-gradient(45deg,var(--violet) 0 9px,transparent 9px 21px);opacity:.75}
+.rang{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:0 10px}
+.rang::before{content:"";position:absolute;left:0;right:0;top:182px;height:16px;background:linear-gradient(#a03cf0,var(--violet) 40%,#4a0a86);box-shadow:0 10px 16px rgba(8,0,18,.55)}
+.prod{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;padding:0 4px 18px}
+.bidon{display:flex;align-items:flex-end;justify-content:center;width:100%;height:186px;padding:20px 0 0;border:0;background:none;position:relative}
+.bidon::after{content:"";position:absolute;bottom:-1px;width:112px;height:9px;border-radius:50%;background:rgba(10,0,25,.6);filter:blur(4px)}
+.bidon img{position:relative;z-index:1;max-width:100%;height:160px;width:auto;object-fit:contain}
+.bidon.petit img{height:128px}
+[data-s="2"]>.bidon img{filter:grayscale(.85) brightness(.6)}
+.etiq{margin-top:24px;width:100%;text-align:center}
+.etiq b{display:block;font:600 17px/1.15 var(--titre);min-height:2.3em;display:grid;place-items:center}
+.etiq span{display:block;font-size:13px;font-weight:600;color:var(--doux)}
+[data-s="0"]>.etiq span{color:var(--ok)}[data-s="1"]>.etiq span{color:var(--moyen)}[data-s="2"]>.etiq span{color:var(--non)}
+.compte{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px}
+.compte .pm{width:44px;height:44px;background:var(--carte2)}
+.compte output{min-width:46px;text-align:center;font:600 30px/1 var(--titre)}
+
 /* réglages et formulaires */
 h2{font:600 24px/1.2 var(--titre);margin:28px 0 8px}
-#pReglages,#pPlanning{padding-left:16px;padding-right:16px}
+#pReglages,#pPlanning,#pInventaire{padding-left:16px;padding-right:16px}
 #pReglages h2:first-child{margin-top:8px}
 .champ{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;border-top:1px solid var(--trait);padding:6px 0}
 .champ label{flex:1}
@@ -219,6 +242,12 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <p class="note">Le planning est enregistré uniquement sur ce téléphone. La météo d'un chantier s'affiche jusqu'à 7 jours à l'avance.</p>
 </main>
 
+<main id="pInventaire" hidden>
+  <div class="titreI"><h1>Inventaire</h1><span id="iEtat" role="status"></span></div>
+  <div class="etagere" id="etagere"></div>
+  <p class="note">Touchez un bidon pour saisir la quantité, la contenance ou le seuil de rachat. L'inventaire est enregistré uniquement sur ce téléphone.</p>
+</main>
+
 <section id="pCarte" hidden>
   <div id="carte"></div>
   <div class="outils"><button id="tZones" aria-pressed="true">Zones drones</button><button id="tPhoto" aria-pressed="false">Vue aérienne</button></div>
@@ -245,7 +274,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Rafales selon la hauteur :</b> estimées à partir des rafales à 10 m (exposant 0,11), avec un minimum de 1,25 fois le vent estimé à cette hauteur.</p>
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
-    <p><b>Vie privée :</b> planning, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux et chantiers affichés à MET Norway, Bright Sky et l'IGN.</p>
+    <p><b>Vie privée :</b> planning, inventaire, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux et chantiers affichés à MET Norway, Bright Sky et l'IGN.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
   </div>
 </main>
@@ -253,6 +282,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
 <nav>
   <button data-p="pVol" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.500 2.500 0 1 1-2.500 2.500"/></svg>Vol</button>
   <button data-p="pPlanning"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M8 14h3M8 17h6"/></svg>Planning</button>
+  <button data-p="pInventaire"><svg viewBox="0 0 24 24"><path d="M4 3v18M20 3v18M4 11h16M4 19h16M7 11V6h4v5M14 11V7h3v4M8 19v-4h5v4"/></svg>Inventaire</button>
   <button data-p="pCarte"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.500v13L9 17l6 3 6-2.500v-13L15 7zM9 4v13M15 7v13"/></svg>Carte</button>
   <button data-p="pReglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Réglages</button>
 </nav>
@@ -263,6 +293,16 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <ul class="liste" id="resultats"></ul>
   <div class="actions"><button class="pilule" id="dPos">Ma position</button><button class="pilule sec" id="dSauver">Enregistrer ce lieu</button></div>
   <ul class="liste" id="favoris"></ul>
+</dialog>
+
+<dialog id="dStock" aria-labelledby="stTitre">
+  <form id="fStock" novalidate>
+    <div class="tete"><h2 id="stTitre"></h2><button type="button" class="pilule sec" id="stFermer">Fermer</button></div>
+    <label class="lab" for="stQ">Bidons en stock (0,5 pour un bidon à moitié plein)</label><input class="txt" type="text" inputmode="decimal" id="stQ" autocomplete="off">
+    <div class="duo" style="grid-template-columns:1fr 1fr"><div><label class="lab" for="stL">Contenance (litres)</label><input class="txt" type="text" inputmode="decimal" id="stL" autocomplete="off"></div><div><label class="lab" for="stM">À racheter dès</label><input class="txt" type="text" inputmode="decimal" id="stM" autocomplete="off"></div></div>
+    <p class="err" id="stErr" role="alert" hidden></p>
+    <div class="actions"><button class="pilule" type="submit">Enregistrer</button></div>
+  </form>
 </dialog>
 
 <dialog id="dJob" aria-labelledby="jTitre">
@@ -579,9 +619,39 @@ $('supProfil').onclick=()=>{if(confirm(`Supprimer le profil « ${P().nom} » ?`)
 for(const[i,k]of[['uVent','vent'],['uTemp','temp'],['uDist','dist']]){$(i).value=unites[k];$(i).onchange=e=>{unites[k]=e.target.value;ecrire('unites',unites);dessinerProfils();afficher()}}
 $('nuitOk').checked=nuitOk;$('nuitOk').onchange=e=>{nuitOk=e.target.checked;ecrire('nuitOk',nuitOk);afficher()};
 
+/* ---------- inventaire ---------- */
+// l = contenance lue sur l'étiquette, en litres
+const PRODUITS=[
+ {id:'renov-express',nom:"Scalp Renov'Express",l:20},{id:'scalpfuge-35',nom:'Scalpfuge 35',l:20},
+ {id:'anti-m-3100',nom:'Scalp Anti-M 3100',l:20},{id:'batinet-m-3100',nom:"Bati'Net M 3100",l:5},
+ {id:'nettoyant-facade',nom:'Starc Nettoyant Façade',l:20},{id:'decrassnet',nom:"Décrass'Net",l:5}];
+let stock=lire('stock',{}), stEdite=null;
+const fiche=p=>({q:null,min:1,l:p.l,...stock[p.id]}), nb=x=>String(Math.round(x*100)/100).replace('.',',');
+const etatStock=f=>f.q==null?null:f.q<=0?2:f.q<=f.min?1:0;
+function garder(p,m){stock[p.id]={...fiche(p),...m};ecrire('stock',stock);navigator.storage?.persist?.().catch(()=>{});dessinerStock()}
+const cases={};
+function dessinerStock(){
+ const z=$('etagere');
+ if(!z.children.length)for(let i=0;i<PRODUITS.length;i+=2)z.append(el('div',{className:'rang'},...PRODUITS.slice(i,i+2).map(p=>{
+  const b=el('button',{className:'bidon'},el('img',{src:`produits/${p.id}.webp`,alt:'',decoding:'async'})),etat=el('span'),n=el('output',{className:'num'}),
+   mo=el('button',{className:'pm',textContent:'−'}),pl=el('button',{className:'pm',textContent:'+'});
+  b.setAttribute('aria-label','Modifier '+p.nom);mo.setAttribute('aria-label','Retirer un bidon de '+p.nom);pl.setAttribute('aria-label','Ajouter un bidon de '+p.nom);
+  b.onclick=()=>ouvrirStock(p);mo.onclick=()=>garder(p,{q:Math.max(0,(fiche(p).q||0)-1)});pl.onclick=()=>garder(p,{q:(fiche(p).q||0)+1});
+  const c=el('div',{className:'prod'},b,el('div',{className:'etiq'},el('b',{textContent:p.nom}),etat),el('div',{className:'compte'},mo,n,pl));cases[p.id]={c,b,etat,n,mo};return c})));
+ let bas=0,vus=0;
+ for(const p of PRODUITS){const f=fiche(p),e=etatStock(f),k=cases[p.id];if(e!=null)vus++;if(e>0)bas++;
+  k.c.dataset.s=e??'n';k.b.classList.toggle('petit',f.l<=10);k.n.textContent=f.q==null?'–':nb(f.q);k.mo.disabled=!f.q;k.mo.style.opacity=f.q?1:.4;
+  k.etat.textContent=e==null?`Bidon de ${nb(f.l)} L`:e===2?'Épuisé':`${nb(f.q*f.l)} L`+(e===1?', à racheter':' en stock')}
+ $('iEtat').dataset.s=vus?bas?1:0:'';$('iEtat').textContent=!vus?'À remplir':bas?`${bas} à racheter`:'Stock correct'}
+function ouvrirStock(p){stEdite=p;const f=fiche(p);$('stTitre').textContent=p.nom;$('stQ').value=f.q==null?'':nb(f.q);$('stL').value=nb(f.l);$('stM').value=nb(f.min);$('stErr').hidden=true;$('dStock').showModal()}
+$('stFermer').onclick=()=>$('dStock').close();
+$('fStock').onsubmit=e=>{e.preventDefault();const v=i=>{const t=$(i).value.trim().replace(',','.');return /^\d+(\.\d+)?$/.test(t)?+t:NaN},q=v('stQ'),l=v('stL'),min=v('stM');
+ const err=!(q<=9999)?'Indiquez le nombre de bidons, par exemple 3 ou 1,5.':!(l>0&&l<=9999)?'Indiquez la contenance en litres.':!(min<=9999)?'Indiquez le seuil de rachat, par exemple 1.':'';
+ if(err){$('stErr').textContent=err;$('stErr').hidden=false;return}garder(stEdite,{q,l,min});$('dStock').close()};
+
 /* ---------- navigation ---------- */
-function page(p){for(const x of['pVol','pPlanning','pCarte','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pVol'&&W)afficher()}
+function page(p){for(const x of['pVol','pPlanning','pInventaire','pCarte','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pInventaire')dessinerStock();if(p==='pVol'&&W)afficher()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W){if(Date.now()-W.a>30*MIN||W.mode!=='direct')charger();else afficher()}});
 setInterval(()=>{if(!document.hidden&&W&&suivre)afficher()},MIN);
