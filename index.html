@@ -136,6 +136,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .apercu b{font:600 17px/1.1 var(--titre)}
 .apercu .kp{display:flex;align-items:center;gap:3px;margin-top:4px;padding:2px 7px;border-radius:11px;background:var(--carte2);font-size:12px;font-weight:700;white-space:nowrap;color:var(--inconnu)}
 .apercu .kp[data-s="0"]{color:var(--ok)}.apercu .kp[data-s="1"]{color:var(--moyen)}.apercu .kp[data-s="2"]{color:var(--non)}
+.apercu .ou{max-width:64px;margin-top:3px;font-size:11px;line-height:1.2;color:var(--doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .apercu[disabled]{cursor:default}
 #sLieu{text-align:center;font-size:13px;color:var(--doux);margin:-6px 0 12px}
 .jobs{display:grid;gap:8px;min-width:0}
@@ -687,24 +688,32 @@ function dessinerPlanning(){
   if(!D||!cadre(D.h,t)){s.textContent='Météo indisponible';continue}
   const r=mesurer(t,D,c),v=verdict(r,t);m.dataset.s=v.s;
   s.textContent=(lointain(t)?'Tendance : ':'')+['favorable','à surveiller','déconseillé'][v.s]+(v.s?` (${v.causes.join(', ')})`:'')+`. Vent ${U.vs(r[0].x)} à ${U.hs(P().haut)}`+(r[1].x!=null?`, rafales ${U.vs(r[1].x)} à ${U.hs(P().hautRaf??P().haut)}`:'')+(D.mode==='cache'?`. Hors ligne, météo de ${hm(D.a)}`:'');s.textContent=maj(s.textContent)}})()}
-/* aperçu de la semaine : météo de 7 h à 19 h au lieu affiché en haut, et Kp le plus fort sur ces heures */
+/* aperçu de la semaine, de 7 h à 19 h : lieu du premier chantier du jour, sinon lieu affiché en haut ; Kp le plus fort sur ces heures */
 const SOLEIL='<circle cx="12" cy="12" r="4.500" fill="#ffc53d" stroke="none"/><path stroke="#ffc53d" d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>',
  NUAGE=(y,c)=>`<path stroke="none" fill="${c}" transform="translate(0 ${y})" d="M7 18h10a4 4 0 0 0 .5-7.970A6 6 0 0 0 6 9.500 4.300 4.300 0 0 0 7 18"/>`,
  PICTO={soleil:['Ensoleillé',SOLEIL],voile:['Éclaircies',`<g transform="translate(5 -3) scale(.8)">${SOLEIL}</g>`+NUAGE(2,'#e6d9f5')],nuage:['Nuageux',NUAGE(0,'#d3c0ea')],
  pluie:['Pluie',NUAGE(-4,'#d3c0ea')+'<path stroke="#6fc8ff" d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>'],neige:['Neige',NUAGE(-4,'#d3c0ea')+'<path stroke="#fff" stroke-width="2.600" d="M8 18v.01M12 20.500v.01M16 18v.01"/>'],brume:['Brouillard','<path stroke="#d3c0ea" d="M5 7h12M3 11h18M6 15h14M4 19h11"/>']},
  dessin=(x,t)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${x}</svg>${t||''}`;
-function resumeJour(n){const d=new Date(j0(n)),h=[];let kp=null,mk=null;
+function resumeJour(n,W){const d=new Date(j0(n)),h=[];let kp=null,mk=null;
  for(let x=7;x<=19;x++){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),x).getTime(),c=cadre(W.h,t);if(c)h.push({temp:mix(c,'temp'),nu:mix(c,'nuages'),br:mix(c,'brouillard'),pl:c[0].pluie});
   for(const k of W.kp||[])if(k.t<=t&&t<k.t+3*H&&(kp==null||k.kp>kp))kp=k.kp}
  if(kp!=null)mk=kp>=P().kp?2:kp>=P().kp-1?1:0;if(h.length<4)return{kp,mk};
  const v=k=>h.map(x=>x[k]).filter(x=>x!=null),moy=l=>l.length?l.reduce((a,b)=>a+b)/l.length:null,T=v('temp'),nu=moy(v('nu')),br=v('br').filter(x=>x>=50).length,pl=v('pl').some(x=>x>=.1);
  return{kp,mk,tmax:T.length?Math.max(...T):null,type:pl?(T.length&&Math.max(...T)<=1?'neige':'pluie'):br>h.length/2?'brume':nu==null?null:nu<30?'soleil':nu<70?'voile':'nuage'}}
-function apercuSemaine(){const vrai=W&&W.mode!=='demo';$('sLieu').textContent=!W?'Chargement de la météo…':vrai?`Météo et Kp de 7 h à 19 h : ${lieu.nom}`+(W.mode==='cache'?` (hors ligne, reçue à ${hm(W.a)})`:''):'Météo indisponible pour le moment';
- for(const b of document.querySelectorAll('.apercu')){const n=+b.dataset.j,o=vrai&&n>=J_MIN&&n<=J_MAX?resumeJour(n):null;b.replaceChildren();b.disabled=true;b.removeAttribute('aria-label');if(!o)continue;
-  const p=PICTO[o.type];if(p)b.insertAdjacentHTML('beforeend',dessin(p[1]));if(o.tmax!=null)b.append(el('b',{className:'num',textContent:U.t(o.tmax)[0]+'°'}));
-  const k=el('span',{className:'kp num'});k.dataset.s=o.mk??'';k.textContent='Kp '+(o.kp==null?'–':o.kp.toFixed(1).replace('.',','));b.append(k);
-  b.disabled=false;b.setAttribute('aria-label',`${nomJour(n,true)} : ${p?p[0]:'météo inconnue'}${o.tmax!=null?', maximum '+U.ts(o.tmax):''}, ${o.kp==null?'indice Kp pas encore prévu':'indice Kp '+o.kp.toFixed(1).replace('.',',')}. Voir le détail`);
-  b.onclick=()=>{jour=n;minute=720;suivre=false;page('pVol')}}}
+const ville=c=>((c.adresse||'').match(/\b\d{5}\s+(.+)$/)||[])[1]||(c.adresse||'').split(',').pop().trim();
+let nApercu=0;
+async function apercuSemaine(){const tour=++nApercu,sur=W&&W.mode!=='demo'?W:null;
+ $('sLieu').textContent=!W?'Chargement de la météo…':sur?`Météo de 7 h à 19 h : lieu du chantier, sinon ${lieu.nom}`+(W.mode==='cache'?` (hors ligne, reçue à ${hm(W.a)})`:''):'Météo indisponible pour le moment';
+ const suite=[];
+ for(const b of document.querySelectorAll('.apercu')){const n=+b.dataset.j;b.replaceChildren();b.disabled=true;b.removeAttribute('aria-label');if(n<J_MIN||n>J_MAX)continue;
+  const d=iso(new Date(j0(n)+12*H)),c=chantiers.filter(x=>x.date===d&&x.lat!=null).sort((x,y)=>x.heure.localeCompare(y.heure))[0];
+  if(c)suite.push([b,n,c]);else if(sur)dessinerApercu(b,n,sur,null)}
+ for(const[b,n,c]of suite){const D=await obtenir({lat:c.lat,lon:c.lon});if(tour!==nApercu)return;if(D)dessinerApercu(b,n,D,c)}}
+function dessinerApercu(b,n,D,c){const o=resumeJour(n,D),p=PICTO[o.type],kp=o.kp==null?'–':o.kp.toFixed(1).replace('.',',');
+ b.replaceChildren();if(p)b.insertAdjacentHTML('beforeend',dessin(p[1]));if(o.tmax!=null)b.append(el('b',{className:'num',textContent:U.t(o.tmax)[0]+'°'}));
+ const k=el('span',{className:'kp num',textContent:'Kp '+kp});k.dataset.s=o.mk??'';b.append(k);if(c)b.append(el('span',{className:'ou',textContent:ville(c)}));
+ b.disabled=false;b.setAttribute('aria-label',`${nomJour(n,true)}${c?', '+ville(c):''} : ${p?p[0]:'météo inconnue'}${o.tmax!=null?', maximum '+U.ts(o.tmax):''}, ${o.kp==null?'indice Kp pas encore prévu':'indice Kp '+kp}. Voir le détail`);
+ b.onclick=()=>{jour=n;minute=720;suivre=false;if(c)changerLieu({nom:c.adresse,lat:c.lat,lon:c.lon});page('pVol')}}
 function voirMeteo(c){const t=quandJob(c),d=new Date(t);jour=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-j0(0))/864e5);minute=d.getHours()*60+d.getMinutes();suivre=false;changerLieu({nom:c.adresse,lat:c.lat,lon:c.lon});page('pVol')}
 $('sAvant').onclick=()=>{decal--;dessinerPlanning()};$('sApres').onclick=()=>{decal++;dessinerPlanning()};$('sAuj').onclick=()=>{decal=semaineOuverte();dessinerPlanning()};
 function ouvrirJob(c,date){edite=c;adrChoisie=c&&c.lat!=null?{nom:c.adresse,lat:c.lat,lon:c.lon}:null;$('jTitre').textContent=c?'Modifier le chantier':'Nouveau chantier';
