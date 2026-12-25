@@ -275,13 +275,13 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <button class="pilule sec" id="sAuj" style="display:block;margin:0 auto 14px" hidden>Cette semaine</button>
   <p id="sLieu"></p>
   <div id="sJours"></div>
-  <p class="note">Le planning est enregistré uniquement sur ce téléphone. La météo s'affiche jusqu'à 7 jours à l'avance, l'indice Kp environ 3 jours. Touchez un pictogramme pour voir le détail de la journée.</p>
+  <p class="note">Le planning est enregistré uniquement sur ce téléphone. Pensez à le sauvegarder dans Réglages. La météo s'affiche jusqu'à 7 jours à l'avance, l'indice Kp environ 3 jours. Touchez un pictogramme pour voir le détail de la journée.</p>
 </main>
 
 <main id="pInventaire" hidden>
   <div class="titreI"><h1>Inventaire</h1><span id="iEtat" role="status"></span></div>
   <div class="etagere" id="etagere"></div>
-  <p class="note">Touchez un bidon pour saisir la quantité, la contenance ou le seuil de rachat. L'inventaire est enregistré uniquement sur ce téléphone.</p>
+  <p class="note">Touchez un bidon pour saisir la quantité, la contenance ou le seuil de rachat. L'inventaire est enregistré uniquement sur ce téléphone. Pensez à le sauvegarder dans Réglages.</p>
   <section class="achats" aria-labelledby="aTitre">
     <h2 id="aTitre">Matériel à acheter</h2>
     <form id="fAchat" class="saisie"><input class="txt" type="text" id="aTxt" maxlength="120" placeholder="Gants, buses, tuyau…" aria-label="Élément à acheter" autocomplete="off" enterkeyhint="done"><button class="pilule" type="submit">Ajouter</button></form>
@@ -327,6 +327,12 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="champ"><label for="uDist">Hauteur et visibilité</label><select id="uDist"><option value="m">m / km</option><option value="ft">ft / miles</option></select></div>
   <h2>Vol de nuit</h2>
   <div class="champ"><label for="nuitOk">J'ai une autorisation de vol de nuit</label><input type="checkbox" id="nuitOk"></div>
+  <h2>Sauvegarde</h2>
+  <p class="d" id="svDate"></p>
+  <div class="actions"><button class="pilule" id="svFaire">Sauvegarder</button><button class="pilule sec" id="svRemettre">Restaurer</button></div>
+  <input type="file" id="svFichier" hidden>
+  <p class="note" id="svMsg" role="status" hidden style="color:#fff"></p>
+  <p class="note">Le fichier contient le planning, les coordonnées des clients, l'inventaire, les listes, les lieux et les réglages. Il n'est pas protégé : gardez-le dans un endroit sûr.</p>
   <div class="credits">
     <h2>D'où viennent les données</h2>
     <p><b>Vent à 10 m, température, pluie, nuages, brouillard :</b> <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Valeurs interpolées. Au-delà de 2 à 3 jours, la prévision est donnée toutes les 6 heures : c'est une tendance.</p>
@@ -768,6 +774,31 @@ $('pChoix').onchange=e=>{pId=e.target.value;$('pTxt').value='';dessinerPrepa()};
 $('fPrepa').onsubmit=e=>{e.preventDefault();const nom=$('pTxt').value.trim();if(nom)garderPrepa([...(prepa[pId]||[]),{nom,pris:false}]);$('pTxt').value='';$('pTxt').focus()};
 $('pSource').onchange=e=>{const l=prepa[e.target.value];if(l)garderPrepa(l.map(a=>({nom:a.nom,pris:false})))};
 $('pOuvrir').onclick=()=>page('pPlanning');
+
+/* ---------- sauvegarde ---------- */
+const objet=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), txt=x=>typeof x==='string', facult=(x,f)=>x==null||f(x), num=x=>typeof x==='number'&&isFinite(x);
+const estLieu=x=>objet(x)&&txt(x.nom)&&num(x.lat)&&num(x.lon), estListe=x=>Array.isArray(x)&&x.every(a=>objet(a)&&txt(a.nom)), tousLes=f=>x=>objet(x)&&Object.values(x).every(f);
+const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.lat,num)&&facult(c.lon,num)),
+ prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,
+ profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)),iProfil:num,
+ unites:x=>objet(x)&&['kmh','ms','kt'].includes(x.vent)&&['c','f'].includes(x.temp)&&['m','ft'].includes(x.dist),nuitOk:x=>typeof x==='boolean'};
+const svDire=t=>{$('svMsg').textContent=t;$('svMsg').hidden=!t};
+function svDate(){const d=lire('sauveLe',null);$('svDate').textContent=d?'Dernière sauvegarde : '+new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' à '+hm(d):'Aucune sauvegarde pour le moment.'}
+$('svFaire').onclick=async()=>{svDire('');const donnees={};for(const k in SAUVE){const v=lire(k,null);if(v!==null)donnees[k]=v}
+ const nom=`dr-drone-sauvegarde-${iso(new Date())}.json`,f=new File([JSON.stringify({appli:'dr-drone-meteo',version:1,date:new Date().toISOString(),donnees},null,1)],nom,{type:'application/json'});
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')svDire('La sauvegarde a échoué. Réessayez.');return}}
+ else{const u=URL.createObjectURL(f),a=el('a',{href:u,download:nom});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+ ecrire('sauveLe',Date.now());svDate();svDire(ios?'Fichier transmis. Vérifiez qu’il est bien là où vous l’avez enregistré.':'Fichier envoyé dans les téléchargements du téléphone. Copiez-le ailleurs pour le garder en sécurité.')};
+$('svRemettre').onclick=()=>{svDire('');$('svFichier').value='';$('svFichier').click()};
+$('svFichier').onchange=async e=>{const f=e.target.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{}
+ if(!objet(j)||j.appli!=='dr-drone-meteo'||!objet(j.donnees)||!Object.keys(SAUVE).every(k=>!(k in j.donnees)||SAUVE[k](j.donnees[k])))return svDire("Ce fichier n'est pas une sauvegarde valide de Dr. Drone. Rien n'a été modifié.");
+ const D=j.donnees,n=(D.chantiers||[]).length,q=new Date(j.date),le=isNaN(q)?'':' du '+q.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+ if(!confirm(`Restaurer la sauvegarde${le} (${n} chantier${n>1?'s':''}) ? Elle remplacera toutes les données actuelles de ce téléphone.`))return;
+ const avant={};try{for(const k in SAUVE)avant[k]=localStorage.getItem('drd.'+k);for(const k in SAUVE)k in D?localStorage.setItem('drd.'+k,JSON.stringify(D[k])):localStorage.removeItem('drd.'+k)}
+ catch{for(const k in avant)try{avant[k]===null?localStorage.removeItem('drd.'+k):localStorage.setItem('drd.'+k,avant[k])}catch{}return svDire("La restauration a échoué. Vos données d'avant ont été gardées.")}
+ location.reload()};
+svDate();
 
 /* ---------- navigation ---------- */
 function page(p){for(const x of['pVol','pPlanning','pInventaire','pCarte','pContacts','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
