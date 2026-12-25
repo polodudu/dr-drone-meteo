@@ -858,7 +858,7 @@ const DRONES=[
 function dessinerDrones(){
  const z=$('lDrones');if(z.children.length)return;
  for(const d of DRONES){
-  const sc=el('div',{className:'scene'},el('img',{src:`drones/${d.id}.webp?v=2`,alt:'Photo du drone '+d.nom,draggable:false}));
+  const sc=el('div',{className:'scene'},el('img',{src:`drones/${d.id}.webp?v=3`,alt:'Photo du drone '+d.nom,draggable:false}));
   const b=el('button',{className:'pilule',textContent:'Caractéristiques'});b.setAttribute('aria-label','Caractéristiques du '+d.nom);b.onclick=()=>ficheDrone(d);
   z.append(el('article',{className:'drone'},sc,el('div',{className:'dTexte'},el('h2',{textContent:d.nom}),el('p',{textContent:d.par}),b)));}}
 function ficheDrone(d){$('drTitre').textContent=d.nom;
