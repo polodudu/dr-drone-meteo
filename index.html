@@ -125,10 +125,17 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 /* planning */
 .semaine{display:flex;align-items:center;gap:8px;margin:8px 0 14px}
 .semaine h1{flex:1;text-align:center;font:600 22px/1.2 var(--titre)}
-.jourP{display:grid;grid-template-columns:50px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--trait)}
+.jourP{display:grid;grid-template-columns:44px 1fr 60px;gap:8px;align-items:start;padding:12px 0;border-top:1px solid var(--trait)}
 .jourP>div:first-child{text-align:center;font-size:13px;color:var(--doux);text-transform:uppercase}
 .jourP>div:first-child b{display:grid;place-items:center;width:42px;height:42px;margin:2px auto 0;border-radius:50%;font:600 21px/1 var(--titre);color:#fff}
 .jourP.auj>div:first-child b{background:var(--violet)}
+.apercu{display:grid;justify-items:center;gap:1px;width:60px;min-height:46px;padding:0;border:0;background:none;font-size:13px;line-height:1.25}
+.apercu svg{width:38px;height:34px}
+.apercu b{font:600 17px/1.1 var(--titre)}
+.apercu .kp{display:flex;align-items:center;gap:3px;margin-top:4px;padding:2px 7px;border-radius:11px;background:var(--carte2);font-size:12px;font-weight:700;white-space:nowrap;color:var(--inconnu)}
+.apercu .kp[data-s="0"]{color:var(--ok)}.apercu .kp[data-s="1"]{color:var(--moyen)}.apercu .kp[data-s="2"]{color:var(--non)}
+.apercu[disabled]{cursor:default}
+#sLieu{text-align:center;font-size:13px;color:var(--doux);margin:-6px 0 12px}
 .jobs{display:grid;gap:8px;min-width:0}
 .job{background:var(--carte);border-radius:22px;padding:14px 16px}
 .job .edit{display:block;width:100%;text-align:left;background:none;border:0;padding:0}
@@ -266,8 +273,9 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
 <main id="pPlanning" hidden>
   <div class="semaine"><button class="pm" id="sAvant" aria-label="Semaine précédente">‹</button><h1 id="sTitre"></h1><button class="pm" id="sApres" aria-label="Semaine suivante">›</button></div>
   <button class="pilule sec" id="sAuj" style="display:block;margin:0 auto 14px" hidden>Cette semaine</button>
+  <p id="sLieu"></p>
   <div id="sJours"></div>
-  <p class="note">Le planning est enregistré uniquement sur ce téléphone. La météo d'un chantier s'affiche jusqu'à 7 jours à l'avance.</p>
+  <p class="note">Le planning est enregistré uniquement sur ce téléphone. La météo s'affiche jusqu'à 7 jours à l'avance, l'indice Kp environ 3 jours. Touchez un pictogramme pour voir le détail de la journée.</p>
 </main>
 
 <main id="pInventaire" hidden>
@@ -460,7 +468,7 @@ async function charger(force){
  const n=++demande;
  if(!W||W.cle!==cleDe(lieu)){W=null;$('info').textContent='Chargement de la météo…';$('info').hidden=false;$('mesures').replaceChildren()}
  const d=await obtenir(lieu,force);if(n!==demande)return;
- W=d||{...donneesDemo(),cle:cleDe(lieu)};afficher()}
+ W=d||{...donneesDemo(),cle:cleDe(lieu)};afficher();if(!$('pPlanning').hidden)apercuSemaine()}
 
 /* ---------- interpolation à la minute ---------- */
 function cadre(l,t){if(!l||!l.length||t<l[0].t)return null;let i=0;while(i<l.length-1&&l[i+1].t<=t)i++;const a=l[i],b=l[i+1];
@@ -634,11 +642,30 @@ function dessinerPlanning(){
    if(c.lat!=null&&t>=j0(0)&&t<j0(J_MAX+1)){const m=el('button',{className:'meteoJ'},el('i'),el('span',{textContent:'Météo du chantier…'}));m.onclick=()=>voirMeteo(c);carte.append(m);file.push([c,t,m])}
    return carte});
   const plus=el('button',{className:'ajout',textContent:'+ Ajouter un chantier'});plus.setAttribute('aria-label','Ajouter un chantier le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));plus.onclick=()=>ouvrirJob(null,k);
-  return el('div',{className:'jourP'+(k===iso(new Date())?' auj':'')},el('div',{},d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''),el('b',{className:'num',textContent:d.getDate()})),el('div',{className:'jobs'},...jobs,plus))}));
+  return el('div',{className:'jourP'+(k===iso(new Date())?' auj':'')},el('div',{},d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''),el('b',{className:'num',textContent:d.getDate()})),el('div',{className:'jobs'},...jobs,plus),el('button',{className:'apercu',disabled:true,data:{j:Math.round((d.getTime()+12*H-(j0(0)+12*H))/864e5)}}))}));
+ apercuSemaine();
  (async()=>{for(const[c,t,m]of file){const D=await obtenir({lat:c.lat,lon:c.lon});if(n!==nPlan)return;const s=m.lastChild;
   if(!D||!cadre(D.h,t)){s.textContent='Météo indisponible';continue}
   const r=mesurer(t,D,c),v=verdict(r,t);m.dataset.s=v.s;
   s.textContent=(lointain(t)?'Tendance : ':'')+['favorable','à surveiller','déconseillé'][v.s]+(v.s?` (${v.causes.join(', ')})`:'')+`. Vent ${U.vs(r[0].x)} à ${U.hs(P().haut)}`+(r[1].x!=null?`, rafales ${U.vs(r[1].x)} à ${U.hs(P().hautRaf??P().haut)}`:'')+(D.mode==='cache'?`. Hors ligne, météo de ${hm(D.a)}`:'');s.textContent=maj(s.textContent)}})()}
+/* aperçu de la semaine : météo de 7 h à 19 h au lieu affiché en haut, et Kp le plus fort sur ces heures */
+const SOLEIL='<circle cx="12" cy="12" r="4.500" fill="#ffc53d" stroke="none"/><path stroke="#ffc53d" d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>',
+ NUAGE=(y,c)=>`<path stroke="none" fill="${c}" transform="translate(0 ${y})" d="M7 18h10a4 4 0 0 0 .5-7.970A6 6 0 0 0 6 9.500 4.300 4.300 0 0 0 7 18"/>`,
+ PICTO={soleil:['Ensoleillé',SOLEIL],voile:['Éclaircies',`<g transform="translate(5 -3) scale(.8)">${SOLEIL}</g>`+NUAGE(2,'#e6d9f5')],nuage:['Nuageux',NUAGE(0,'#d3c0ea')],
+ pluie:['Pluie',NUAGE(-4,'#d3c0ea')+'<path stroke="#6fc8ff" d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>'],neige:['Neige',NUAGE(-4,'#d3c0ea')+'<path stroke="#fff" stroke-width="2.600" d="M8 18v.01M12 20.500v.01M16 18v.01"/>'],brume:['Brouillard','<path stroke="#d3c0ea" d="M5 7h12M3 11h18M6 15h14M4 19h11"/>']},
+ dessin=(x,t)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${x}</svg>${t||''}`;
+function resumeJour(n){const d=new Date(j0(n)),h=[];let kp=null,mk=null;
+ for(let x=7;x<=19;x++){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),x).getTime(),c=cadre(W.h,t);if(c)h.push({temp:mix(c,'temp'),nu:mix(c,'nuages'),br:mix(c,'brouillard'),pl:c[0].pluie});
+  for(const k of W.kp||[])if(k.t<=t&&t<k.t+3*H&&(kp==null||k.kp>kp))kp=k.kp}
+ if(kp!=null)mk=kp>=P().kp?2:kp>=P().kp-1?1:0;if(h.length<4)return{kp,mk};
+ const v=k=>h.map(x=>x[k]).filter(x=>x!=null),moy=l=>l.length?l.reduce((a,b)=>a+b)/l.length:null,T=v('temp'),nu=moy(v('nu')),br=v('br').filter(x=>x>=50).length,pl=v('pl').some(x=>x>=.1);
+ return{kp,mk,tmax:T.length?Math.max(...T):null,type:pl?(T.length&&Math.max(...T)<=1?'neige':'pluie'):br>h.length/2?'brume':nu==null?null:nu<30?'soleil':nu<70?'voile':'nuage'}}
+function apercuSemaine(){const vrai=W&&W.mode!=='demo';$('sLieu').textContent=!W?'Chargement de la météo…':vrai?`Météo et Kp de 7 h à 19 h : ${lieu.nom}`+(W.mode==='cache'?` (hors ligne, reçue à ${hm(W.a)})`:''):'Météo indisponible pour le moment';
+ for(const b of document.querySelectorAll('.apercu')){const n=+b.dataset.j,o=vrai&&n>=J_MIN&&n<=J_MAX?resumeJour(n):null;b.replaceChildren();b.disabled=true;b.removeAttribute('aria-label');if(!o)continue;
+  const p=PICTO[o.type];if(p)b.insertAdjacentHTML('beforeend',dessin(p[1]));if(o.tmax!=null)b.append(el('b',{className:'num',textContent:U.t(o.tmax)[0]+'°'}));
+  const k=el('span',{className:'kp num'});k.dataset.s=o.mk??'';k.textContent='Kp '+(o.kp==null?'–':o.kp.toFixed(1).replace('.',','));b.append(k);
+  b.disabled=false;b.setAttribute('aria-label',`${nomJour(n,true)} : ${p?p[0]:'météo inconnue'}${o.tmax!=null?', maximum '+U.ts(o.tmax):''}, ${o.kp==null?'indice Kp pas encore prévu':'indice Kp '+o.kp.toFixed(1).replace('.',',')}. Voir le détail`);
+  b.onclick=()=>{jour=n;minute=720;suivre=false;page('pVol')}}}
 function voirMeteo(c){const t=quandJob(c),d=new Date(t);jour=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-j0(0))/864e5);minute=d.getHours()*60+d.getMinutes();suivre=false;changerLieu({nom:c.adresse,lat:c.lat,lon:c.lon});page('pVol')}
 $('sAvant').onclick=()=>{decal--;dessinerPlanning()};$('sApres').onclick=()=>{decal++;dessinerPlanning()};$('sAuj').onclick=()=>{decal=0;dessinerPlanning()};
 function ouvrirJob(c,date){edite=c;adrChoisie=c&&c.lat!=null?{nom:c.adresse,lat:c.lat,lon:c.lon}:null;$('jTitre').textContent=c?'Modifier le chantier':'Nouveau chantier';
