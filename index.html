@@ -135,6 +135,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .job .h{font:600 25px/1.1 var(--titre)}
 .job .m{font-weight:600;margin-top:4px;overflow-wrap:anywhere}
 .job .a{font-size:14px;color:var(--doux);overflow-wrap:anywhere}
+.appel{display:flex;align-items:center;gap:10px;min-height:46px;margin-top:10px;padding:6px 14px;border-radius:23px;border:1px solid var(--trait);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
+.appel svg{flex:none;width:19px;height:19px;color:var(--magenta)}
 .meteoJ{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:10px;padding:6px 14px;text-align:left;border:0;border-radius:23px;background:var(--carte2);font-size:14px;line-height:1.3}
 .meteoJ i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--inconnu)}
 .ajout{min-height:46px;border-radius:23px;border:1px dashed var(--trait);background:none;color:var(--doux);font-size:14px;width:100%}
@@ -308,7 +310,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Rafales selon la hauteur :</b> estimées à partir des rafales à 10 m (exposant 0,11), avec un minimum de 1,25 fois le vent estimé à cette hauteur.</p>
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
-    <p><b>Vie privée :</b> planning, inventaire, listes de matériel, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux et chantiers affichés à MET Norway, Bright Sky et l'IGN.</p>
+    <p><b>Vie privée :</b> planning, coordonnées des clients, inventaire, listes de matériel, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux et chantiers affichés à MET Norway, Bright Sky et l'IGN.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
   </div>
 </main>
@@ -346,6 +348,8 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <label class="lab" for="jMission">Mission à effectuer</label><input class="txt" type="text" id="jMission" maxlength="200" placeholder="Démoussage toiture ardoise" autocomplete="off">
     <label class="lab" for="jAdr">Adresse du chantier</label><input class="txt" type="text" id="jAdr" maxlength="200" placeholder="12 rue de la Gare, Niort" autocomplete="off">
     <ul class="liste" id="jSug"></ul>
+    <label class="lab" for="jClient">Nom du client (facultatif)</label><input class="txt" type="text" id="jClient" maxlength="100" autocomplete="off">
+    <label class="lab" for="jTel">Téléphone du client (facultatif)</label><input class="txt" type="tel" id="jTel" maxlength="30" placeholder="06 12 34 56 78" autocomplete="off">
     <p class="err" id="jErr" role="alert" hidden></p>
     <div class="actions"><button class="pilule" type="submit">Enregistrer</button><button type="button" class="pilule dang" id="jSuppr">Supprimer</button></div>
   </form>
@@ -605,9 +609,10 @@ function dessinerPlanning(){
  const file=[];
  $('sJours').replaceChildren(...Array.from({length:7},(_,i)=>{const d=new Date(l.getFullYear(),l.getMonth(),l.getDate()+i),k=iso(d);
   const jobs=chantiers.filter(c=>c.date===k).sort((a,b)=>a.heure.localeCompare(b.heure)).map(c=>{
-   const e=el('button',{className:'edit'},el('div',{className:'h num',textContent:c.heure.replace(':',' h ')}),el('div',{className:'m',textContent:c.mission}),c.adresse?el('div',{className:'a',textContent:c.adresse}):null);
+   const e=el('button',{className:'edit'},el('div',{className:'h num',textContent:c.heure.replace(':',' h ')}),el('div',{className:'m',textContent:c.mission}),c.adresse?el('div',{className:'a',textContent:c.adresse}):null,c.client?el('div',{className:'a',textContent:'Client : '+c.client}):null);
    e.setAttribute('aria-label',`Modifier le chantier de ${c.heure}, ${c.mission}`);e.onclick=()=>ouvrirJob(c);
    const carte=el('div',{className:'job'},e),t=quandJob(c);
+   if(c.tel){const a=el('a',{className:'appel num',href:'tel:'+c.tel.replace(/[^\d+]/g,'')},trace('M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3'),c.tel);a.setAttribute('aria-label',`Appeler ${c.client||'le client'}, ${c.tel}`);carte.append(a)}
    if(c.lat!=null&&t>=j0(0)&&t<j0(J_MAX+1)){const m=el('button',{className:'meteoJ'},el('i'),el('span',{textContent:'Météo du chantier…'}));m.onclick=()=>voirMeteo(c);carte.append(m);file.push([c,t,m])}
    return carte});
   const plus=el('button',{className:'ajout',textContent:'+ Ajouter un chantier'});plus.setAttribute('aria-label','Ajouter un chantier le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));plus.onclick=()=>ouvrirJob(null,k);
@@ -619,15 +624,15 @@ function dessinerPlanning(){
 function voirMeteo(c){const t=quandJob(c),d=new Date(t);jour=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-j0(0))/864e5);minute=d.getHours()*60+d.getMinutes();suivre=false;changerLieu({nom:c.adresse,lat:c.lat,lon:c.lon});page('pVol')}
 $('sAvant').onclick=()=>{decal--;dessinerPlanning()};$('sApres').onclick=()=>{decal++;dessinerPlanning()};$('sAuj').onclick=()=>{decal=0;dessinerPlanning()};
 function ouvrirJob(c,date){edite=c;adrChoisie=c&&c.lat!=null?{nom:c.adresse,lat:c.lat,lon:c.lon}:null;$('jTitre').textContent=c?'Modifier le chantier':'Nouveau chantier';
- $('jDate').value=c?c.date:date;$('jHeure').value=c?c.heure:'09:00';$('jMission').value=c?c.mission:'';$('jAdr').value=c?c.adresse:'';$('jSug').replaceChildren();$('jErr').hidden=true;$('jSuppr').hidden=!c;$('dJob').showModal()}
+ $('jDate').value=c?c.date:date;$('jHeure').value=c?c.heure:'09:00';$('jMission').value=c?c.mission:'';$('jAdr').value=c?c.adresse:'';$('jClient').value=c?.client||'';$('jTel').value=c?.tel||'';$('jSug').replaceChildren();$('jErr').hidden=true;$('jSuppr').hidden=!c;$('dJob').showModal()}
 $('jFermer').onclick=()=>$('dJob').close();
 let tA,nA=0;$('jAdr').oninput=()=>{adrChoisie=null;clearTimeout(tA);const q=$('jAdr').value.trim(),n=++nA;if(q.length<4){$('jSug').replaceChildren();return}
  tA=setTimeout(async()=>{let l=[];try{l=await chercher(q,4)}catch{}if(n!==nA)return;
   $('jSug').replaceChildren(...l.map(a=>{const b=el('button',{type:'button'},a.nom,el('small',{textContent:a.sous}));b.onclick=()=>{nA++;adrChoisie=a;$('jAdr').value=a.nom;$('jSug').replaceChildren()};return el('li',{},b)}))},350)};
-$('fJob').onsubmit=async e=>{e.preventDefault();const date=$('jDate').value,heure=$('jHeure').value,mission=$('jMission').value.trim(),adresse=$('jAdr').value.trim();
- const err=!date?'Choisissez une date.':!heure?'Choisissez une heure.':!mission?'Indiquez la mission à effectuer.':!adresse?"Indiquez l'adresse du chantier.":'';if(err){$('jErr').textContent=err;$('jErr').hidden=false;return}
+$('fJob').onsubmit=async e=>{e.preventDefault();const date=$('jDate').value,heure=$('jHeure').value,mission=$('jMission').value.trim(),adresse=$('jAdr').value.trim(),client=$('jClient').value.trim(),tel=$('jTel').value.trim();
+ const err=!date?'Choisissez une date.':!heure?'Choisissez une heure.':!mission?'Indiquez la mission à effectuer.':!adresse?"Indiquez l'adresse du chantier.":tel&&(tel.replace(/\D/g,'').length<6||/[^\d\s+().\/-]/.test(tel))?'Vérifiez le numéro de téléphone.':'';if(err){$('jErr').textContent=err;$('jErr').hidden=false;return}
  clearTimeout(tA);nA++;const cible=edite,choix=adrChoisie,c=cible||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
- Object.assign(c,{date,heure,mission,adresse,lat:choix?choix.lat:null,lon:choix?choix.lon:null});if(!cible)chantiers.push(c);
+ Object.assign(c,{date,heure,mission,adresse,client,tel,lat:choix?choix.lat:null,lon:choix?choix.lon:null});if(!cible)chantiers.push(c);
  ecrire('chantiers',chantiers);navigator.storage?.persist?.().catch(()=>{});
  decal=semaineDe(date);$('dJob').close();dessinerPlanning();
  // adresse tapée sans choisir de proposition : on la situe si l'IGN la reconnaît bien
