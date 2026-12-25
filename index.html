@@ -53,16 +53,7 @@ main{max-width:640px;margin:0 auto;padding:4px 10px calc(var(--nav) + var(--bas)
 .pilule[disabled]{opacity:.55}
 #demo .pilule{display:block;margin-top:10px;background:#241a00;color:#fff}
 
-/* verdict */
-#verdict{--c:var(--inconnu);position:relative;overflow:hidden;border-radius:28px;background:var(--carte);padding:18px 18px 20px;isolation:isolate}
-#verdict[data-s="0"]{--c:var(--ok)}#verdict[data-s="1"]{--c:var(--moyen)}#verdict[data-s="2"]{--c:var(--non)}
-#verdict::before{content:"";position:absolute;z-index:-1;top:0;right:0;width:118px;height:118px;background:repeating-linear-gradient(45deg,var(--violet) 0 9px,transparent 9px 21px)}
-#verdict::after{content:"DR.DRONE";position:absolute;z-index:-2;left:-6px;bottom:-22px;font:800 92px/1 var(--titre);color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.13);transform:rotate(-6deg);white-space:nowrap}
-#quand{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 16px 0 6px;border-radius:18px;background:var(--carte2);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
-#quand i{width:24px;height:24px;border-radius:50%;background:var(--c)}
-#vTitre{margin-top:18px;font:600 35px/1.22 var(--titre);letter-spacing:.01em}
-#vTitre mark{background:var(--c);color:#170030;padding:0 .16em;margin-left:-.04em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#vRaisons{margin-top:12px;padding:0;list-style:none;font-size:15px}
+/* zone */
 #zone{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;text-align:left;margin-top:10px;background:var(--carte);border:0;border-radius:27px;padding:10px 20px;font-size:15px;line-height:1.3}
 #zone i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--inconnu)}
 [data-s="0"]>i{background:var(--ok)!important}[data-s="1"]>i{background:var(--moyen)!important}[data-s="2"]>i{background:var(--non)!important}
@@ -90,17 +81,18 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 /* mesures */
 .carte{background:var(--carte);border-radius:24px;padding:16px 18px}
-#cVent{margin-top:18px}
-#cVent .ligne{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-#cVent h2{font:600 20px/1.2 var(--titre);margin:0}
-#vVal{font:600 44px/1 var(--titre);white-space:nowrap;text-align:right}
-#vVal small{font-size:18px}
+.vent{margin-top:10px}#cVent{margin-top:18px}
+.vent .ligne{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.vent h2{font:600 20px/1.2 var(--titre);margin:0}
+.vent .val{font:600 44px/1 var(--titre);white-space:nowrap;text-align:right}
+.vent .e{text-align:right}
+.vent .val small{font-size:18px}
 .d{font-size:13px;color:var(--doux);line-height:1.35}
 .e{font-size:13px;font-weight:700;color:var(--inconnu)}
 [data-s="0"]>.e,[data-s="0"] .ligne .e{color:var(--ok)}[data-s="1"]>.e,[data-s="1"] .ligne .e{color:var(--moyen)}[data-s="2"]>.e,[data-s="2"] .ligne .e{color:var(--non)}
 .reglage{display:flex;align-items:center;gap:10px;margin-top:10px}
 .reglage input{flex:1;min-width:0;--piste:var(--magenta)}
-#hautTxt{background:var(--violet);padding:0 .18em}
+.vent .haut{background:var(--violet);padding:0 .18em}
 .fleche{display:inline-block;width:.72em;height:.72em;margin-right:5px;stroke-width:2.6;color:var(--magenta)}
 #mesures{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:0;list-style:none}
 #mesures li{display:flex;flex-direction:column;background:var(--carte);border-radius:24px;padding:14px 16px 15px}
@@ -184,7 +176,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
 .liste button:first-child{flex:1;min-width:0}
 .liste .suppr{width:52px;text-align:center;color:var(--doux);font-size:20px}
 .liste small{display:block;color:var(--doux)}
-@media (max-width:350px){#vTitre{font-size:30px}#mesures .v{font-size:25px}}
+@media (max-width:350px){#mesures .v{font-size:25px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -198,7 +190,6 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
 <main id="pVol">
   <div class="bandeau" id="demo" hidden><b>Mode démo : données fictives.</b> La météo réelle n'a pas pu être chargée. Ne vous y fiez pas pour voler.<button class="pilule" id="reessayer">Réessayer</button></div>
   <div class="bandeau" id="info" role="status" hidden></div>
-  <section id="verdict" aria-live="polite"><div id="quand"><i></i><span id="quandTxt">Météo de vol</span></div><div id="vTitre">Chargement…</div><ul id="vRaisons"></ul></section>
   <button id="zone"><i></i><span id="zoneTxt">Zone : vérification…</span></button>
 
   <div id="jours"></div>
@@ -206,12 +197,16 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div id="ruban" aria-hidden="true"></div>
   <input type="range" id="curseur" min="0" max="1439" step="1" aria-label="Heure du vol">
   <div class="graduations num" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
+  <p class="d" style="text-align:center;margin-top:8px">Vert : correct. Orange : à surveiller. Rouge : hors limites.</p>
   <button class="pilule sec" id="maintenant" hidden>Revenir à maintenant</button>
 
-  <section class="carte" id="cVent">
-    <div class="ligne"><div><h2>Vent à <span id="hautTxt" class="num"></span></h2><div class="d" id="vDet"></div></div><div><div id="vVal" class="num">–</div><div class="e" id="vEtat" style="text-align:right"></div></div></div>
-    <div class="reglage"><button class="pm" id="hMoins" aria-label="Un mètre plus bas">−</button><input type="range" id="hCur" min="5" max="150" step="1" aria-label="Hauteur du vent"><button class="pm" id="hPlus" aria-label="Un mètre plus haut">+</button></div>
-    <div class="d">Glissez pour choisir votre hauteur. Le verdict en tient compte.</div>
+  <section class="carte vent" id="cVent">
+    <div class="ligne"><div><h2>Vent à <span class="haut num"></span></h2><div class="d det"></div></div><div><div class="val num">–</div><div class="e"></div></div></div>
+    <div class="reglage"><button class="pm moins" aria-label="Vent : un mètre plus bas">−</button><input type="range" min="5" max="150" step="1" aria-label="Hauteur du vent"><button class="pm plus" aria-label="Vent : un mètre plus haut">+</button></div>
+  </section>
+  <section class="carte vent" id="cRaf">
+    <div class="ligne"><div><h2>Rafales à <span class="haut num"></span></h2><div class="d det"></div></div><div><div class="val num">–</div><div class="e"></div></div></div>
+    <div class="reglage"><button class="pm moins" aria-label="Rafales : un mètre plus bas">−</button><input type="range" min="5" max="150" step="1" aria-label="Hauteur des rafales"><button class="pm plus" aria-label="Rafales : un mètre plus haut">+</button></div>
   </section>
   <ul id="mesures"></ul>
   <p class="note" id="noteMeteo"></p>
@@ -235,7 +230,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="champ"><label for="selProfil">Profil utilisé</label><select id="selProfil"></select></div>
   <div id="champsProfil"></div>
   <div class="actions"><button class="pilule" id="nvProfil">Nouveau profil</button><button class="pilule dang" id="supProfil">Supprimer</button></div>
-  <p class="note">Les limites de départ sont des repères généraux. Remplacez-les par celles de la notice de votre drone. La hauteur se règle dans l'onglet Vol et reste mémorisée pour chaque profil.</p>
+  <p class="note">Les limites de départ sont des repères généraux. Remplacez-les par celles de la notice de votre drone. Les hauteurs du vent et des rafales se règlent dans l'onglet Vol et restent mémorisées pour chaque profil.</p>
   <h2>Unités</h2>
   <div class="champ"><label for="uVent">Vent</label><select id="uVent"><option value="kmh">km/h</option><option value="ms">m/s</option><option value="kt">nœuds</option></select></div>
   <div class="champ"><label for="uTemp">Température</label><select id="uTemp"><option value="c">°C</option><option value="f">°F</option></select></div>
@@ -247,6 +242,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Vent à 10 m, température, pluie, nuages, brouillard :</b> <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Valeurs interpolées. Au-delà de 2 à 3 jours, la prévision est donnée toutes les 6 heures : c'est une tendance.</p>
     <p><b>Rafales, visibilité et heures passées :</b> Deutscher Wetterdienst via <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>, à la station la plus proche, qui peut être éloignée. Si la rafale annoncée manque ou est plus faible, l'appli retient 1,5 fois le vent local.</p>
     <p><b>Vent selon la hauteur :</b> estimé à partir du vent à 10 m (loi de puissance, exposant 0,25). Sous 10 m, l'appli garde par prudence le vent à 10 m. Le vent réel peut être plus fort, surtout la nuit, en relief ou près des bâtiments.</p>
+    <p><b>Rafales selon la hauteur :</b> estimées à partir des rafales à 10 m (exposant 0,11), avec un minimum de 1,25 fois le vent estimé à cette hauteur.</p>
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
     <p><b>Vie privée :</b> planning, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux et chantiers affichés à MET Norway, Bright Sky et l'IGN.</p>
@@ -366,7 +362,7 @@ async function recuperer(l,cle,force){
  ecrire('meteo2',reserve);return{...d,cle,mode:'direct'}}
 async function charger(force){
  const n=++demande;
- if(!W||W.cle!==cleDe(lieu)){W=null;$('vTitre').textContent='Chargement…';$('vRaisons').replaceChildren();$('verdict').dataset.s='';$('mesures').replaceChildren()}
+ if(!W||W.cle!==cleDe(lieu)){W=null;$('info').textContent='Chargement de la météo…';$('info').hidden=false;$('mesures').replaceChildren()}
  const d=await obtenir(lieu,force);if(n!==demande)return;
  W=d||{...donneesDemo(),cle:cleDe(lieu)};afficher()}
 
@@ -376,6 +372,8 @@ function cadre(l,t){if(!l||!l.length||t<l[0].t)return null;let i=0;while(i<l.len
 const mix=(c,k)=>!c?null:c[0][k]==null?null:c[1][k]==null?c[0][k]:c[0][k]+(c[1][k]-c[0][k])*c[2];
 function mixDir(c){if(!c||c[0].dir==null)return null;const e=((c[1].dir??c[0].dir)-c[0].dir+540)%360-180;return(c[0].dir+e*c[2]+360)%360}
 const ventA=(v10,z)=>z<=10?v10:v10*Math.pow(z/10,.25);
+// rafales : elles augmentent moins vite que le vent moyen, mais restent au moins 1,25 fois plus fortes que lui
+const rafaleA=(g,v10,z)=>g==null?null:z<=10?g:Math.max(g*Math.pow(z/10,.11),v10==null?0:ventA(v10,z)*1.25);
 const ROSE=['N','NE','E','SE','S','SO','O','NO'];
 
 /* statut : 0 correct, 1 proche de la limite, 2 dépassé, null inconnu */
@@ -384,9 +382,10 @@ const lointain=t=>t>Date.now()+60*H, passe=t=>t<Date.now()-2*MIN;
 function mesurer(t,D=W,L=lieu){
  const p=P(),c=cadre(D.h,t),s=D.st&&cadre(D.st.l,t),v=mix(c,'vent'),r=[],z=p.haut,vz=v==null?null:ventA(v,z);
  const sta=s&&D.st.noms[s[0].n],ou=sta?`${sta.nom}, à ${sta.km} km`:'station indisponible';
- r.push({id:'vent',x:vz,s:maxi(vz,p.vent),dir:mixDir(c),obs:c&&c[0].obs?D.st?.noms[c[0].n]:null,r:'vent à '+U.hs(z)});
- const rs=mix(s,'raf'),rl=v==null?null:v*1.5,raf=rs==null?rl:rl==null?rs:Math.max(rs,rl);
- r.push({i:'raf',n:'Rafales',x:raf,s:maxi(raf,p.raf),u:'v',d:(rs!=null&&raf===rs?ou:'estimation locale')+', limite '+U.vs(p.raf),r:'rafales'});
+ const dir=mixDir(c),so=c&&c[0].obs?D.st?.noms[c[0].n]:null,est=z=>z>10?'estimation':z<10?'valeur à 10 m retenue':null,phrase=(...a)=>a.filter(Boolean).join(', ');
+ r.push({id:'vent',x:vz,s:maxi(vz,p.vent),dir,r:'vent à '+U.hs(z),d:phrase(dir!=null&&`vient du ${ROSE[Math.round(dir/45)%8]}`,'limite '+U.vs(p.vent),so&&`relevé de ${so.nom}, à ${so.km} km`,est(z))});
+ const zr=p.hautRaf??z,rs=mix(s,'raf'),rl=v==null?null:v*1.5,raf=rs==null?rl:rl==null?rs:Math.max(rs,rl),rz=rafaleA(raf,v,zr);
+ r.push({id:'raf',x:rz,s:maxi(rz,p.raf),r:'rafales à '+U.hs(zr),d:phrase('limite '+U.vs(p.raf),raf!=null&&(raf===rs?'d’après '+ou:'d’après le vent local'),est(zr))});
  const T=mix(c,'temp');
  r.push({i:'temp',n:'Température',x:T,u:'t',s:T==null?null:T<p.tmin||T>p.tmax?2:T<p.tmin+3||T>p.tmax-3?1:0,d:`limites ${U.ts(p.tmin)} à ${U.ts(p.tmax)}`,r:'température'});
  const pl=c?c[0].pluie:null;
@@ -421,28 +420,20 @@ function dessinerRuban(){const base=j0(jour);
  $('ruban').replaceChildren(...Array.from({length:144},(_,i)=>{const t=base+i*10*MIN,e=el('i');e.dataset.s=cadre(W.h,t)?verdict(mesurer(t),t).s:'n';if(t+10*MIN<Date.now())e.className='p';return e}))}
 function afficher(){if(!W)return;if(suivre){jour=0;minute=maMin()}dessinerJours();soleil=leverCoucher(j0(jour));dessinerRuban();
  $('demo').hidden=W.mode!=='demo';
- const i=W.mode==='cache'?`Hors ligne : météo reçue à ${hm(W.a)}. Reconnectez-vous avant de voler.`:'';$('info').textContent=i;$('info').hidden=!i;
  afficherInstant()}
-const ICO={raf:'M4 9h9a3 3 0 1 0-3-3M4 14h13a3 3 0 1 1-3 3M4 19h5',temp:'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0M12 11v6',pluie:'M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11',nuages:'M7 18h10a4 4 0 0 0 .5-7.970A6 6 0 0 0 6 9.500 4.300 4.300 0 0 0 7 18',visi:'M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',kp:'M6 6a8.500 8.500 0 0 0 0 12M18 6a8.500 8.500 0 0 1 0 12M9 9a4.200 4.200 0 0 0 0 6M15 9a4.200 4.200 0 0 1 0 6M12 12v.01',soleil:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19'};
+const ICO={temp:'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0M12 11v6',pluie:'M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11',nuages:'M7 18h10a4 4 0 0 0 .5-7.970A6 6 0 0 0 6 9.500 4.300 4.300 0 0 0 7 18',visi:'M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',kp:'M6 6a8.500 8.500 0 0 0 0 12M18 6a8.500 8.500 0 0 1 0 12M9 9a4.200 4.200 0 0 0 0 6M15 9a4.200 4.200 0 0 1 0 6M12 12v.01',soleil:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19'};
 function trace(d,cl){const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');if(cl)s.setAttribute('class',cl);p.setAttribute('d',d);s.append(p);return s}
 function fleche(d){const s=trace('M12 21V3M5 10l7-7 7 7','fleche');s.style.transform=`rotate(${d+180}deg)`;return s}
 const ETAT=x=>x==null?'Indisponible':['Correct','À surveiller','Hors limite'][x];
 function afficherInstant(){if(!W)return;
- const t=instant(),c=cadre(W.h,t),r=mesurer(t),v=verdict(r,t),vent=r[0],p=P();
+ const t=instant(),c=cadre(W.h,t),r=mesurer(t),p=P();
  $('curseur').value=minute;$('curseur').setAttribute('aria-valuetext',hm(t));$('hTxt').textContent=hm(t);$('maintenant').hidden=suivre;
- const interdit=$('zone').dataset.s==='2',V=$('verdict');V.dataset.s=c?(interdit?Math.max(v.s,1):v.s):'';
- $('quandTxt').textContent=W.mode==='demo'?'Démo':suivre?'En ce moment':`${passe(t)?'Passé':lointain(t)?'Tendance':'Prévision'} · ${nomJour(jour)}`;
- const[a,b]=!c?['Pas de','données']:[['Météo','favorable'],['Météo','à surveiller'],['Vol','déconseillé']][v.s];
- $('vTitre').replaceChildren(a+' ',el('mark',{textContent:b}),...(c&&interdit?[v.s<2?', zone interdite *':' et zone interdite *']:[]));
- const li=[];if(!c)li.push('Aucune donnée à cette heure. Choisissez un autre moment.');else{if(v.s===0)li.push(v.manque.length?'Les mesures connues sont dans vos limites.':'Toutes les mesures sont dans vos limites.');else if(v.causes.length)li.push((v.s===2?'Hors limites : ':'À surveiller : ')+v.causes.join(', ')+'.');
-  if(v.manque.length)li.push((lointain(t)?'Pas encore prévu : ':'Donnée manquante : ')+v.manque.join(', ')+'.')}
- $('vRaisons').replaceChildren(...li.map(x=>el('li',{textContent:x})));
- // vent à la hauteur choisie
- $('hCur').value=p.haut;$('hautTxt').textContent=U.hs(p.haut);$('hCur').setAttribute('aria-valuetext',U.hs(p.haut));$('cVent').dataset.s=vent.s??'n';
- const f=vent.x==null?null:U.v(vent.x);$('vVal').replaceChildren(...(f?[...(vent.dir!=null?[fleche(vent.dir)]:[]),String(f[0]).replace('.',',')+' ',el('small',{textContent:f[1]})]:['–']));
- $('vEtat').textContent=ETAT(vent.s);
- $('vDet').textContent=[vent.dir!=null?`Vient du ${ROSE[Math.round(vent.dir/45)%8]}`:null,'limite '+U.vs(p.vent),vent.obs?`relevé de ${vent.obs.nom}, à ${vent.obs.km} km`:null,p.haut>10?'estimation':p.haut<10?'vent à 10 m retenu':null].filter(Boolean).join(', ');
- $('mesures').replaceChildren(...r.slice(1).map(x=>{
+ const i=[W.mode==='cache'?`Hors ligne : météo reçue à ${hm(W.a)}. Reconnectez-vous avant de voler.`:'',c?'':'Aucune donnée à cette heure. Choisissez un autre moment.'].filter(Boolean).join(' ');$('info').textContent=i;$('info').hidden=!i;
+ // vent et rafales, chacun à la hauteur choisie
+ for(const x of r.slice(0,2)){const k=CV[x.id],q=s=>$(k.carte).querySelector(s),z=k.lire(),f=x.x==null?null:U.v(x.x);$(k.carte).dataset.s=x.s??'n';
+  q('input').value=z;q('input').setAttribute('aria-valuetext',U.hs(z));q('.haut').textContent=U.hs(z);q('.e').textContent=ETAT(x.s);q('.det').textContent=maj(x.d);
+  q('.val').replaceChildren(...(f?[...(x.dir!=null?[fleche(x.dir)]:[]),String(f[0]).replace('.',',')+' ',el('small',{textContent:f[1]})]:['–']))}
+ $('mesures').replaceChildren(...r.slice(2).map(x=>{
   const f=x.brut||(x.x==null?null:U[x.u](x.x)),val=el('div',{className:'v num'});
   if(f)val.append(String(f[0]).replace('.',',')+' ',el('small',{textContent:f[1]}));else val.append(x.vide||'–');
   if(x.i==='soleil')x.d=`lever ${hm(soleil.a)}, coucher ${hm(soleil.b)}`;
@@ -454,8 +445,9 @@ const pas=n=>()=>{suivre=false;minute+=n;if(minute>1439){if(jour<J_MAX){jour++;m
 $('moins').onclick=pas(-1);$('plus').onclick=pas(1);
 $('maintenant').onclick=()=>{suivre=true;afficher()};
 $('reessayer').onclick=()=>charger(true);
-function hauteur(z){P().haut=Math.max(5,Math.min(150,z));ecrire('profils',profils);if(W){dessinerRuban();afficherInstant()}}
-$('hCur').oninput=e=>hauteur(+e.target.value);$('hMoins').onclick=()=>hauteur(P().haut-1);$('hPlus').onclick=()=>hauteur(P().haut+1);
+const CV={vent:{carte:'cVent',cle:'haut',lire:()=>P().haut},raf:{carte:'cRaf',cle:'hautRaf',lire:()=>P().hautRaf??P().haut}};
+for(const k of Object.values(CV)){const q=s=>$(k.carte).querySelector(s),mettre=z=>{if(k.cle==='haut')P().hautRaf??=P().haut;P()[k.cle]=Math.max(5,Math.min(150,z));ecrire('profils',profils);if(W){dessinerRuban();afficherInstant()}};
+ q('input').oninput=e=>mettre(+e.target.value);q('.moins').onclick=()=>mettre(k.lire()-1);q('.plus').onclick=()=>mettre(k.lire()+1)}
 
 /* ---------- restrictions ---------- */
 async function regle(lat,lon){
@@ -549,7 +541,7 @@ function dessinerPlanning(){
  (async()=>{for(const[c,t,m]of file){const D=await obtenir({lat:c.lat,lon:c.lon});if(n!==nPlan)return;const s=m.lastChild;
   if(!D||!cadre(D.h,t)){s.textContent='Météo indisponible';continue}
   const r=mesurer(t,D,c),v=verdict(r,t);m.dataset.s=v.s;
-  s.textContent=(lointain(t)?'Tendance : ':'')+['favorable','à surveiller','déconseillé'][v.s]+(v.s?` (${v.causes.join(', ')})`:'')+`. Vent ${U.vs(r[0].x)} à ${U.hs(P().haut)}`+(r[1].x!=null?`, rafales ${U.vs(r[1].x)}`:'')+(D.mode==='cache'?`. Hors ligne, météo de ${hm(D.a)}`:'');s.textContent=maj(s.textContent)}})()}
+  s.textContent=(lointain(t)?'Tendance : ':'')+['favorable','à surveiller','déconseillé'][v.s]+(v.s?` (${v.causes.join(', ')})`:'')+`. Vent ${U.vs(r[0].x)} à ${U.hs(P().haut)}`+(r[1].x!=null?`, rafales ${U.vs(r[1].x)} à ${U.hs(P().hautRaf??P().haut)}`:'')+(D.mode==='cache'?`. Hors ligne, météo de ${hm(D.a)}`:'');s.textContent=maj(s.textContent)}})()}
 function voirMeteo(c){const t=quandJob(c),d=new Date(t);jour=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-j0(0))/864e5);minute=d.getHours()*60+d.getMinutes();suivre=false;changerLieu({nom:c.adresse,lat:c.lat,lon:c.lon});page('pVol')}
 $('sAvant').onclick=()=>{decal--;dessinerPlanning()};$('sApres').onclick=()=>{decal++;dessinerPlanning()};$('sAuj').onclick=()=>{decal=0;dessinerPlanning()};
 function ouvrirJob(c,date){edite=c;adrChoisie=c&&c.lat!=null?{nom:c.adresse,lat:c.lat,lon:c.lon}:null;$('jTitre').textContent=c?'Modifier le chantier':'Nouveau chantier';

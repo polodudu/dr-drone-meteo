@@ -21,7 +21,7 @@ GitHub Pages, branche `main`, dossier `/` (racine). Chaque modification envoyée
 |---|---|
 | Vent à 10 m, température, pluie, nuages, brouillard | MET Norway (CC BY 4.0) |
 | Rafales, visibilité, heures passées | DWD via Bright Sky, station la plus proche |
-| Vent à la hauteur choisie (5 à 150 m) | Estimé depuis le vent à 10 m (exposant 0,25) |
+| Vent et rafales à la hauteur choisie (5 à 150 m) | Estimés depuis les valeurs à 10 m |
 | Indice Kp | NOAA SWPC |
 | Carte, zones, recherche de lieux | IGN Géoplateforme, DGAC |
 | Lever, coucher du soleil | Calculé dans l'appli |
