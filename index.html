@@ -162,6 +162,18 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .compte .pm{width:44px;height:44px;background:var(--carte2)}
 .compte output{min-width:46px;text-align:center;font:600 30px/1 var(--titre)}
 
+.achats{margin-top:28px}
+#fAchat{display:flex;gap:8px}
+#fAchat .txt{flex:1;min-width:0;width:auto;background:var(--carte)}
+#lAchats{list-style:none;padding:0;margin-top:10px;display:grid;gap:8px}
+#lAchats li{display:flex;align-items:center;background:var(--carte);border-radius:24px;padding-left:16px}
+#lAchats label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 0;overflow-wrap:anywhere;cursor:pointer}
+#lAchats label span{min-width:0}
+#lAchats input{flex:none;width:24px;height:24px;accent-color:var(--magenta)}
+#lAchats li.pris span{text-decoration:line-through;color:var(--doux)}
+#lAchats button{flex:none;width:50px;height:50px;border:0;background:none;color:var(--doux);font-size:22px}
+#videAchats{display:block;margin:14px auto 0}
+
 /* réglages et formulaires */
 h2{font:600 24px/1.2 var(--titre);margin:28px 0 8px}
 #pReglages,#pPlanning,#pInventaire{padding-left:16px;padding-right:16px}
@@ -246,6 +258,13 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="titreI"><h1>Inventaire</h1><span id="iEtat" role="status"></span></div>
   <div class="etagere" id="etagere"></div>
   <p class="note">Touchez un bidon pour saisir la quantité, la contenance ou le seuil de rachat. L'inventaire est enregistré uniquement sur ce téléphone.</p>
+  <section class="achats" aria-labelledby="aTitre">
+    <h2 id="aTitre">Matériel à acheter</h2>
+    <form id="fAchat"><input class="txt" type="text" id="aTxt" maxlength="120" placeholder="Gants, buses, tuyau…" aria-label="Élément à acheter" autocomplete="off" enterkeyhint="done"><button class="pilule" type="submit">Ajouter</button></form>
+    <ul id="lAchats"></ul>
+    <p class="note" id="aVide">La liste est vide. Ajoutez un premier élément.</p>
+    <button class="pilule sec" id="videAchats" hidden>Retirer les achats cochés</button>
+  </section>
 </main>
 
 <section id="pCarte" hidden>
@@ -274,7 +293,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Rafales selon la hauteur :</b> estimées à partir des rafales à 10 m (exposant 0,11), avec un minimum de 1,25 fois le vent estimé à cette hauteur.</p>
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
-    <p><b>Vie privée :</b> planning, inventaire, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux et chantiers affichés à MET Norway, Bright Sky et l'IGN.</p>
+    <p><b>Vie privée :</b> planning, inventaire, liste d'achats, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux et chantiers affichés à MET Norway, Bright Sky et l'IGN.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
   </div>
 </main>
@@ -651,9 +670,20 @@ $('fStock').onsubmit=e=>{e.preventDefault();const v=i=>{const t=$(i).value.trim(
  const err=!(q<=9999)?'Indiquez le nombre de bidons, par exemple 3 ou 1,5.':!(l>0&&l<=9999)?'Indiquez la contenance en litres.':!(min<=9999)?'Indiquez le seuil de rachat, par exemple 1.':'';
  if(err){$('stErr').textContent=err;$('stErr').hidden=false;return}garder(stEdite,{q,l,min});$('dStock').close()};
 
+/* ---------- matériel à acheter ---------- */
+let achats=lire('achats',[]);
+function garderAchats(){ecrire('achats',achats);navigator.storage?.persist?.().catch(()=>{});dessinerAchats()}
+function dessinerAchats(){
+ $('lAchats').replaceChildren(...achats.map(a=>{const c=el('input',{type:'checkbox',checked:!!a.pris}),x=el('button',{type:'button',textContent:'×'});
+  c.onchange=()=>{a.pris=c.checked;garderAchats()};x.setAttribute('aria-label','Supprimer '+a.nom);x.onclick=()=>{achats=achats.filter(b=>b!==a);garderAchats()};
+  return el('li',{className:a.pris?'pris':''},el('label',{},c,el('span',{textContent:a.nom})),x)}));
+ $('aVide').hidden=achats.length>0;$('videAchats').hidden=!achats.some(a=>a.pris)}
+$('fAchat').onsubmit=e=>{e.preventDefault();const nom=$('aTxt').value.trim();if(nom){achats.push({nom,pris:false});garderAchats()}$('aTxt').value='';$('aTxt').focus()};
+$('videAchats').onclick=()=>{achats=achats.filter(a=>!a.pris);garderAchats()};
+
 /* ---------- navigation ---------- */
 function page(p){for(const x of['pVol','pPlanning','pInventaire','pCarte','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pInventaire')dessinerStock();if(p==='pVol'&&W)afficher()}
+ scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pInventaire'){dessinerStock();dessinerAchats()}if(p==='pVol'&&W)afficher()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W){if(Date.now()-W.a>30*MIN||W.mode!=='direct')charger();else afficher()}});
 setInterval(()=>{if(!document.hidden&&W&&suivre)afficher()},MIN);
