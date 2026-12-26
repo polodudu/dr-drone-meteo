@@ -223,6 +223,25 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .contact .logo img{display:block;max-width:100%;max-height:88px;object-fit:contain}
 .contact>div:last-child{flex:1;min-width:0}
 .contact h2{font-size:21px;margin:0}
+/* chantier : couleurs, note, déplacement */
+.job{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+.job.commence{background:#a85200}.job.termine{background:#a3122f}
+.job:is(.commence,.termine) :is(.a,.noteJ,.dosesJ){color:#fff}
+.job.termine .go,.job.commence .go,.job:is(.commence,.termine) .etats{background:#00000047}
+.job:is(.commence,.termine) .appel{border-color:#ffffff80}.job:is(.commence,.termine) .appel svg{color:#fff}
+.noteJ{margin-top:8px;padding-top:8px;border-top:1px solid #ffffff2e;font-size:14px;color:var(--doux);white-space:pre-line;overflow-wrap:anywhere}
+.etats{display:flex;margin-top:10px;padding:3px;border-radius:21px;background:var(--fond)}
+.etats button{flex:1 1 auto;min-height:40px;padding:0 4px;border:0;border-radius:18px;background:none;font-size:13.5px;color:#fff}
+.etats button[aria-pressed=true]{background:#fff;color:#170030;font-weight:600}
+.dosesJ{white-space:pre-line;display:block;width:100%;min-height:44px;margin-top:10px;padding:9px 14px;text-align:left;border:1px solid #ffffff80;border-radius:18px;background:none;font-size:14px;line-height:1.4}
+.job.source{opacity:.3}
+.job.fantome{position:fixed;z-index:60;left:0;top:0;pointer-events:none;opacity:.94;box-shadow:0 14px 34px #000a;transform-origin:50% 40%}
+.bulle{position:fixed;z-index:61;left:50%;transform:translateX(-50%);padding:9px 18px;border-radius:22px;background:#fff;color:#170030;font-weight:600;font-size:17px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 20px #0008}
+.jourP.cible{background:var(--carte2);border-radius:18px;box-shadow:0 0 0 2px var(--magenta)}
+#annule{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(var(--nav) + var(--bas) + 12px);max-width:616px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 18px;border-radius:26px;background:#fff;color:#170030;font-size:15px;box-shadow:0 8px 26px #0009}
+#annule button{flex:none;min-height:42px;padding:0 16px;border:0;border-radius:21px;background:var(--violet);color:#fff;font-weight:600}
+textarea.txt{min-height:92px;padding:12px 18px;border-radius:22px;resize:vertical;line-height:1.4;font:inherit}
+.dose{display:flex;align-items:center;gap:10px;min-height:58px;border-top:1px solid var(--trait)}.dose label{flex:1;min-width:0}.dose .txt{width:92px;text-align:right}.dose img{width:36px;height:44px;object-fit:contain}
 /* bouton GO : itinéraire Waze vers le chantier */
 .job{position:relative}
 .go{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:5px;min-height:44px;padding:0 15px 0 12px;border-radius:22px;background:var(--violet);color:#fff;text-decoration:none;font-weight:600;font-size:16px}
@@ -327,6 +346,8 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="semaine"><button class="pm" id="sAvant" aria-label="Semaine précédente">‹</button><h1 id="sTitre"></h1><button class="pm" id="sApres" aria-label="Semaine suivante">›</button></div>
   <button class="pilule sec" id="sAuj" style="display:block;margin:0 auto 14px" hidden>Cette semaine</button>
   <div id="sJours"></div>
+  <div id="annule" role="status" hidden><span></span><button>Annuler</button></div>
+  <p class="note"><b style="color:#fff">Déplacer un chantier :</b> gardez le doigt appuyé sur le rectangle, puis glissez vers le haut ou le bas pour changer de jour, vers la gauche ou la droite pour changer l'heure. Restez sur une flèche ‹ › pour changer de semaine.</p>
   <p class="note">Le planning est enregistré uniquement sur ce téléphone. Pensez à le sauvegarder dans Réglages.</p>
 </main>
 
@@ -453,6 +474,17 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <p class="d" id="boNote" role="status"></p>
 </dialog>
 
+<dialog id="dDoses" aria-labelledby="doTitre">
+  <form id="fDoses" novalidate>
+    <div class="tete"><h2 id="doTitre">Produits utilisés</h2><button type="button" class="pilule sec" id="doFermer">Fermer</button></div>
+    <p class="d" id="doJob" style="margin-bottom:10px"></p>
+    <div id="doListe"></div>
+    <p class="err" id="doErr" role="alert" hidden></p>
+    <div class="actions"><button class="pilule" type="submit">Enregistrer</button></div>
+    <p class="note">En litres. Laissez vide les produits non utilisés. L'inventaire n'est pas modifié.</p>
+  </form>
+</dialog>
+
 <dialog id="dJob" aria-labelledby="jTitre">
   <form id="fJob" novalidate>
     <div class="tete"><h2 id="jTitre">Chantier</h2><button type="button" class="pilule sec" id="jFermer">Fermer</button></div>
@@ -462,6 +494,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <ul class="liste" id="jSug"></ul>
     <label class="lab" for="jClient">Nom du client (facultatif)</label><input class="txt" type="text" id="jClient" maxlength="100" autocomplete="off">
     <label class="lab" for="jTel">Téléphone du client (facultatif)</label><input class="txt" type="tel" id="jTel" maxlength="30" placeholder="06 12 34 56 78" autocomplete="off">
+    <label class="lab" for="jNote">Note (facultatif)</label><textarea class="txt" id="jNote" maxlength="1000" rows="3" placeholder="Code du portail, accès, point d'eau…"></textarea>
     <p class="err" id="jErr" role="alert" hidden></p>
     <div class="actions"><button class="pilule" type="submit">Enregistrer</button><button type="button" class="pilule dang" id="jSuppr">Supprimer</button></div>
   </form>
@@ -837,22 +870,64 @@ function dessinerPlanning(){
   const jobs=chantiers.filter(c=>c.date===k).sort((a,b)=>a.heure.localeCompare(b.heure)).map(c=>{
    const e=el('button',{className:'edit'},el('div',{className:'h num',textContent:c.heure.replace(':',' h ')}),el('div',{className:'m',textContent:c.mission}),c.adresse?el('div',{className:'a',textContent:c.adresse}):null,c.client?el('div',{className:'a',textContent:'Client : '+c.client}):null);
    e.setAttribute('aria-label',`Modifier le chantier de ${c.heure}, ${c.mission}`);e.onclick=()=>ouvrirJob(c);
-   const carte=el('div',{className:'job'},e);
+   const carte=el('div',{className:'job '+(c.etat||'')},e);if(c.note)e.append(el('div',{className:'noteJ',textContent:c.note}));
    if(c.adresse){const g=el('a',{className:'go',href:lienWaze(c),target:'_blank',rel:'noopener'},trace('M21 3L3 10.500l7.500 3L13.500 21z'),'GO');g.setAttribute('aria-label',`Itinéraire Waze vers ${c.adresse}`);carte.append(g)}
    if(c.tel){const a=el('a',{className:'appel num',href:'tel:'+c.tel.replace(/[^\d+]/g,'')},trace('M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3'),c.tel);a.setAttribute('aria-label',`Appeler ${c.client||'le client'}, ${c.tel}`);carte.append(a)}
-   return carte});
+   carte.append(el('div',{className:'etats',role:'group'},...ETATS.map(([k,n])=>{const b=el('button',{textContent:n});b.setAttribute('aria-pressed',(c.etat||'')===k);b.onclick=()=>changerEtat(c,k);return b})));
+   const ds=doses(c);if(c.etat==='termine'||ds.length){const b=el('button',{className:'dosesJ',textContent:ds.length?'Produits utilisés\n'+ds.join('\n'):'+ Indiquer les produits utilisés'});b.onclick=()=>ouvrirDoses(c);carte.append(b)}
+   deplacable(carte,c);return carte});
   const plus=el('button',{className:'ajout',textContent:'+ Ajouter un chantier'});plus.setAttribute('aria-label','Ajouter un chantier le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));plus.onclick=()=>ouvrirJob(null,k);
-  return el('div',{className:'jourP'+(k===iso(new Date())?' auj':'')},el('div',{},d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''),el('b',{className:'num',textContent:d.getDate()})),el('div',{className:'jobs'},...jobs,plus))}));}
+  return el('div',{className:'jourP'+(k===iso(new Date())?' auj':''),data:{date:k}},el('div',{},d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''),el('b',{className:'num',textContent:d.getDate()})),el('div',{className:'jobs'},...jobs,plus))}));}
+/* état du chantier et produits utilisés */
+const ETATS=[['','À faire'],['commence','Commencé'],['termine','Terminé']];
+const doses=c=>PRODUITS.filter(p=>c.produits?.[p.id]>0).map(p=>`${p.nom} : ${nb(c.produits[p.id])} L`);
+function changerEtat(c,k){if((c.etat||'')===k)return;c.etat=k;ecrire('chantiers',chantiers);dessinerPlanning();if(k==='termine')ouvrirDoses(c)}
+let doEdite=null;
+function ouvrirDoses(c){doEdite=c;$('doErr').hidden=true;$('doJob').textContent=`${c.mission}, ${c.adresse}`;
+ $('doListe').replaceChildren(...PRODUITS.map(p=>el('div',{className:'dose'},el('img',{src:`produits/${p.id}.webp`,alt:''}),el('label',{htmlFor:'do_'+p.id,textContent:p.nom}),el('input',{className:'txt',type:'text',inputMode:'decimal',id:'do_'+p.id,autocomplete:'off',placeholder:'0',value:c.produits?.[p.id]?nb(c.produits[p.id]):''}),el('span',{textContent:'L'}))));
+ $('dDoses').showModal();$('dDoses').scrollTop=0;document.activeElement?.blur()}
+$('doFermer').onclick=()=>$('dDoses').close();
+$('fDoses').onsubmit=e=>{e.preventDefault();const o={};for(const p of PRODUITS){const t=$('do_'+p.id).value.trim().replace(',','.');if(!t)continue;if(!/^\d+(\.\d+)?$/.test(t)||+t>9999){$('doErr').textContent=`Vérifiez la quantité de ${p.nom}, par exemple 12 ou 2,5.`;$('doErr').hidden=false;$('do_'+p.id).focus();return}if(+t>0)o[p.id]=+t}
+ doEdite.produits=o;ecrire('chantiers',chantiers);$('dDoses').close();dessinerPlanning()};
+
+/* déplacement au doigt : appui long, puis haut/bas pour le jour et gauche/droite pour l'heure (8 px = 15 min) */
+let tAnnule,finGlisse=0;
+const dateCourte=k=>maj(new Date(k+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''));
+function deplacable(carte,c){let g=null,att=0,x0=0,y0=0;
+ const cibler=()=>{const jours=[...document.querySelectorAll('#sJours .jourP')];let j=null;for(const e of jours){const q=e.getBoundingClientRect();if(g.y>=q.top&&g.y<q.bottom)j=e}
+  for(const e of jours)e.classList.toggle('cible',e===j);if(j)g.date=j.dataset.date;
+  const dx=g.x-g.x0,n=Math.abs(dx)<22?0:Math.trunc((dx-Math.sign(dx)*14)/8),[h,m]=c.heure.split(':').map(Number),t=n?Math.max(0,Math.min(1425,Math.round((h*60+m)/15)*15+n*15)):h*60+m;
+  g.heure=String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  g.bulle.textContent=`${dateCourte(g.date)}, ${g.heure.replace(':',' h ')}`;g.bulle.style.top=Math.max(8,g.y-g.dy-54)+'px';
+  g.f.style.transform=`translate(${g.gx+dx*.35}px,${g.y-g.dy}px) scale(.96)`;
+  // rester sur une flèche change de semaine
+  let s=0;for(const[id,v]of[['sAvant',-1],['sApres',1]]){const q=$(id).getBoundingClientRect();if(g.x>q.left-10&&g.x<q.right+10&&g.y>q.top-10&&g.y<q.bottom+10)s=v}
+  if(s!==g.s){g.s=s;clearInterval(g.sem);if(s)g.sem=setInterval(()=>{decal+=s;dessinerPlanning();const l=lundi(),i=(new Date(g.date+'T12:00').getDay()+6)%7;g.date=iso(new Date(l.getFullYear(),l.getMonth(),l.getDate()+Math.min(i,4)));cibler()},700)}};
+ const defile=()=>{if(!g)return;const b=innerHeight-90;let v=0;if(g.y>b)v=Math.min(12,(g.y-b)/5);else if(g.y<150&&!g.s)v=-Math.min(12,(150-g.y)/5);if(v){scrollBy(0,v);cibler()}g.raf=requestAnimationFrame(defile)};
+ const prendre=()=>{const q=carte.getBoundingClientRect(),f=carte.cloneNode(true);f.classList.add('fantome');f.style.width=q.width+'px';f.style.maxHeight='190px';f.style.overflow='hidden';const bulle=el('div',{className:'bulle num'});
+  g={x:x0,y:y0,x0,dy:Math.min(y0-q.top,90),gx:q.left,f,bulle,date:c.date,heure:c.heure,s:0};carte.classList.add('source');$('annule').hidden=true;document.body.append(f,bulle);navigator.vibrate?.(15);cibler();defile()};
+ const lacher=ok=>{clearTimeout(att);if(!g)return;const{date,heure}=g;clearInterval(g.sem);cancelAnimationFrame(g.raf);g.f.remove();g.bulle.remove();g=null;finGlisse=Date.now();
+  for(const e of document.querySelectorAll('.jourP.cible'))e.classList.remove('cible');
+  if(ok&&(date!==c.date||heure!==c.heure)){const av={date:c.date,heure:c.heure};Object.assign(c,{date,heure});ecrire('chantiers',chantiers);
+   const a=$('annule');a.firstChild.textContent=`Déplacé : ${dateCourte(date)}, ${heure.replace(':',' h ')}`;a.lastChild.onclick=()=>{Object.assign(c,av);ecrire('chantiers',chantiers);a.hidden=true;decal=semaineDe(c.date);dessinerPlanning()};a.hidden=false;clearTimeout(tAnnule);tAnnule=setTimeout(()=>{a.hidden=true},7000)}
+  dessinerPlanning()};
+ carte.addEventListener('touchstart',e=>{if(e.touches.length>1){lacher(false);return}if(e.target.closest('a,.etats,.dosesJ'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;clearTimeout(att);att=setTimeout(prendre,350)},{passive:true});
+ // écouté sur la carte elle-même : le geste continue même si la semaine affichée change
+ carte.addEventListener('touchmove',e=>{const p=e.touches[0];if(!g){if(Math.hypot(p.clientX-x0,p.clientY-y0)>9)clearTimeout(att);return}e.preventDefault();g.x=p.clientX;g.y=p.clientY;cibler()},{passive:false});
+ carte.addEventListener('touchend',e=>{if(g)e.preventDefault();lacher(true)});carte.addEventListener('touchcancel',()=>lacher(false));
+ carte.addEventListener('contextmenu',e=>e.preventDefault());
+ carte.addEventListener('click',e=>{if(Date.now()-finGlisse<400){e.preventDefault();e.stopPropagation()}},true)}
+
 function ouvrirJob(c,date){edite=c;adrChoisie=c&&c.lat!=null?{nom:c.adresse,lat:c.lat,lon:c.lon}:null;$('jTitre').textContent=c?'Modifier le chantier':'Nouveau chantier';
- $('jDate').value=c?c.date:date;$('jHeure').value=c?c.heure:'09:00';$('jMission').value=c?c.mission:'';$('jAdr').value=c?c.adresse:'';$('jClient').value=c?.client||'';$('jTel').value=c?.tel||'';$('jSug').replaceChildren();$('jErr').hidden=true;$('jSuppr').hidden=!c;$('dJob').showModal()}
+ $('jDate').value=c?c.date:date;$('jHeure').value=c?c.heure:'09:00';$('jMission').value=c?c.mission:'';$('jAdr').value=c?c.adresse:'';$('jClient').value=c?.client||'';$('jTel').value=c?.tel||'';$('jNote').value=c?.note||'';$('jSug').replaceChildren();$('jErr').hidden=true;$('jSuppr').hidden=!c;$('dJob').showModal()}
 $('jFermer').onclick=()=>$('dJob').close();
 let tA,nA=0;$('jAdr').oninput=()=>{adrChoisie=null;clearTimeout(tA);const q=$('jAdr').value.trim(),n=++nA;if(q.length<4){$('jSug').replaceChildren();return}
  tA=setTimeout(async()=>{let l=[];try{l=await chercher(q,4)}catch{}if(n!==nA)return;
   $('jSug').replaceChildren(...l.map(a=>{const b=el('button',{type:'button'},a.nom,el('small',{textContent:a.sous}));b.onclick=()=>{nA++;adrChoisie=a;$('jAdr').value=a.nom;$('jSug').replaceChildren()};return el('li',{},b)}))},350)};
-$('fJob').onsubmit=async e=>{e.preventDefault();const date=$('jDate').value,heure=$('jHeure').value,mission=$('jMission').value.trim(),adresse=$('jAdr').value.trim(),client=$('jClient').value.trim(),tel=$('jTel').value.trim();
+$('fJob').onsubmit=async e=>{e.preventDefault();const date=$('jDate').value,heure=$('jHeure').value,mission=$('jMission').value.trim(),adresse=$('jAdr').value.trim(),client=$('jClient').value.trim(),tel=$('jTel').value.trim(),note=$('jNote').value.trim();
  const err=!date?'Choisissez une date.':!heure?'Choisissez une heure.':!mission?'Indiquez la mission à effectuer.':!adresse?"Indiquez l'adresse du chantier.":tel&&(tel.replace(/\D/g,'').length<6||/[^\d\s+().\/-]/.test(tel))?'Vérifiez le numéro de téléphone.':'';if(err){$('jErr').textContent=err;$('jErr').hidden=false;return}
  clearTimeout(tA);nA++;const cible=edite,choix=adrChoisie,c=cible||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
- Object.assign(c,{date,heure,mission,adresse,client,tel,lat:choix?choix.lat:null,lon:choix?choix.lon:null});if(!cible)chantiers.push(c);
+ Object.assign(c,{date,heure,mission,adresse,client,tel,note,lat:choix?choix.lat:null,lon:choix?choix.lon:null});if(!cible)chantiers.push(c);
  ecrire('chantiers',chantiers);navigator.storage?.persist?.().catch(()=>{});
  decalPret=true;decal=semaineDe(date);$('dJob').close();dessinerPlanning();
  // adresse tapée sans choisir de proposition : on la situe si l'IGN la reconnaît bien
@@ -947,7 +1022,7 @@ $('pOuvrir').onclick=()=>page('pPlanning');
 /* ---------- sauvegarde ---------- */
 const objet=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), txt=x=>typeof x==='string', facult=(x,f)=>x==null||f(x), num=x=>typeof x==='number'&&isFinite(x);
 const estLieu=x=>objet(x)&&txt(x.nom)&&num(x.lat)&&num(x.lon), estListe=x=>Array.isArray(x)&&x.every(a=>objet(a)&&txt(a.nom)), tousLes=f=>x=>objet(x)&&Object.values(x).every(f);
-const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.lat,num)&&facult(c.lon,num)),
+const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.note,txt)&&(c.etat==null||['','commence','termine'].includes(c.etat))&&facult(c.produits,o=>objet(o)&&Object.values(o).every(num))&&facult(c.lat,num)&&facult(c.lon,num)),
  prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,
  profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)&&facult(p.pop,num)),iProfil:num,
  unites:x=>objet(x)&&['kmh','ms','kt'].includes(x.vent)&&['c','f'].includes(x.temp)&&['m','ft'].includes(x.dist),nuitOk:x=>typeof x==='boolean'};
