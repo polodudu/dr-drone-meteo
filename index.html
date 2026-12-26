@@ -921,6 +921,7 @@ const quandJob=c=>new Date(c.date+'T'+c.heure).getTime();
 const weekend=()=>[0,6].includes(new Date().getDay());
 function semaineOuverte(){const d=new Date(),n=(d.getDay()+6)%7;if(!weekend())return 0;for(let i=n;i<7;i++)if(chantiers.some(c=>c.date===iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n+i))))return 0;return 1}
 let decalPret=false;
+$('sAvant').onclick=()=>{decal--;dessinerPlanning()};$('sApres').onclick=()=>{decal++;dessinerPlanning()};$('sAuj').onclick=()=>{decal=semaineOuverte();dessinerPlanning()};
 // point GPS si l'adresse a été reconnue, sinon recherche de l'adresse écrite
 const lienWaze=c=>'https://waze.com/ul?'+(c.lat!=null?`ll=${c.lat.toFixed(6)}%2C${c.lon.toFixed(6)}`:'q='+encodeURIComponent(c.adresse))+'&navigate=yes';
 function dessinerPlanning(){
