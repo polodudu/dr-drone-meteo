@@ -276,6 +276,25 @@ button.trajet{min-height:44px;text-decoration:underline}
 .contact .appel{background:var(--violet);border:0;justify-content:center;padding:6px 10px;white-space:nowrap}
 .contact .appel svg{color:#fff}
 
+/* travaux, clientèle et statistiques */
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puces button{min-height:42px;padding:0 15px;border:1px solid var(--trait);border-radius:21px;background:var(--fond);color:#fff;font-size:14px}
+.puces button[aria-pressed=true]{background:#fff;border-color:#fff;color:#170030;font-weight:600}
+#btnStats{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:22px 0 4px}
+#btnStats svg{width:22px;height:22px}
+#dStats .etats{margin:0 0 6px}
+.stNav{display:flex;align-items:center;justify-content:space-between;min-height:52px}.stNav b{font:500 19px/1.2 var(--titre);text-align:center}
+.stNav .pm[disabled]{opacity:.3}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.chiffres div{min-width:0;padding:14px 6px 12px;border-radius:20px;background:var(--fond);text-align:center}
+.chiffres b{display:block;font:600 25px/1.1 var(--texte);letter-spacing:-.035em}.chiffres span{font-size:12.5px;color:var(--doux)}
+#stCorps table{width:100%;border-collapse:collapse;font-size:15px}
+#stCorps caption{text-align:left;font:500 19px/1.2 var(--titre);padding:22px 0 8px}
+#stCorps th,#stCorps td{padding:11px 0;border-top:1px solid var(--trait);text-align:left;font-weight:400}
+#stCorps td{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px}
+#stCorps tr.zero :is(th,td){color:var(--inconnu);font-weight:400}#stCorps tr.total :is(th,td){font-weight:600;border-top-color:#fff}
+#stCorps .note{margin-left:0;margin-right:0}
+
 /* mes drones */
 .drone{background:var(--carte);border-radius:28px;overflow:hidden;margin-top:14px}
 .scene{position:relative;height:236px;background:radial-gradient(circle at 50% 42%,#b78ae6,#7a45bd 62%,#5a2a9c)}
@@ -380,6 +399,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div id="annule" role="status" hidden><span></span><button>Annuler</button></div>
   <p class="note"><b style="color:#fff">Déplacer un chantier :</b> gardez le doigt appuyé sur le rectangle, puis glissez vers le haut ou le bas pour changer de jour, vers la gauche ou la droite pour changer l'heure. Restez sur une flèche ‹ › pour changer de semaine.</p>
   <p class="note">Le planning est enregistré uniquement sur ce téléphone. Pensez à le sauvegarder dans Réglages.</p>
+  <button class="pilule" id="btnStats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Statistiques</button>
 </main>
 
 <main id="pInventaire" hidden>
@@ -522,6 +542,13 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   </form>
 </dialog>
 
+<dialog id="dStats" aria-labelledby="stsTitre">
+  <div class="tete"><h2 id="stsTitre">Statistiques</h2><button class="pilule sec" id="stsFermer">Fermer</button></div>
+  <div class="etats" id="stPer" role="group" aria-label="Période"></div>
+  <div class="stNav"><button class="pm" id="stAv" aria-label="Période précédente">‹</button><b id="stNom" aria-live="polite"></b><button class="pm" id="stAp" aria-label="Période suivante">›</button></div>
+  <div id="stCorps"></div>
+</dialog>
+
 <dialog id="dCourbe" aria-labelledby="coTitre">
   <div class="tete"><h2 id="coTitre"></h2><button class="pilule sec" id="coFermer">Fermer</button></div>
   <div class="choix"><button id="coJour"></button><button id="coSemaine"></button></div>
@@ -577,6 +604,8 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <div class="tete"><h2 id="jTitre">Chantier</h2><button type="button" class="pilule sec" id="jFermer">Fermer</button></div>
     <div class="duo"><div><label class="lab" for="jDate">Date</label><input class="txt" type="date" id="jDate"></div><div><label class="lab" for="jHeure">Heure</label><input class="txt" type="time" id="jHeure"></div></div>
     <label class="lab" for="jMission">Mission à effectuer</label><input class="txt" type="text" id="jMission" maxlength="200" placeholder="Démoussage toiture ardoise" autocomplete="off">
+    <span class="lab" id="jTypesL">Travaux (un ou plusieurs)</span><div class="puces" id="jTypes" role="group" aria-labelledby="jTypesL"></div>
+    <span class="lab" id="jClienL">Type de client</span><div class="puces" id="jClien" role="group" aria-labelledby="jClienL"></div>
     <label class="lab" for="jAdr">Adresse du chantier</label><input class="txt" type="text" id="jAdr" maxlength="200" placeholder="12 rue de la Gare, Niort" autocomplete="off">
     <ul class="liste" id="jSug"></ul>
     <label class="lab" for="jClient">Nom du client (facultatif)</label><input class="txt" type="text" id="jClient" maxlength="100" autocomplete="off">
@@ -950,7 +979,7 @@ let decalPret=false;
 $('sAvant').onclick=()=>{decal--;dessinerPlanning()};$('sApres').onclick=()=>{decal++;dessinerPlanning()};$('sAuj').onclick=()=>{decal=semaineOuverte();dessinerPlanning()};
 // point GPS si l'adresse a été reconnue, sinon recherche de l'adresse écrite
 const lienWaze=c=>'https://waze.com/ul?'+(c.lat!=null?`ll=${c.lat.toFixed(6)}%2C${c.lon.toFixed(6)}`:'q='+encodeURIComponent(c.adresse))+'&navigate=yes';
-function dessinerPlanning(){
+function dessinerPlanning(){figerKm();
  if(!decalPret){decalPret=true;decal=semaineOuverte()}
  const l=lundi(),jours=[0,1,2,3,4,5,6].filter(i=>i<5||chantiers.some(c=>c.date===iso(new Date(l.getFullYear(),l.getMonth(),l.getDate()+i)))),fin=new Date(l.getFullYear(),l.getMonth(),l.getDate()+jours[jours.length-1]),mois=d=>d.toLocaleDateString('fr-FR',{month:'long'});
  $('sTitre').textContent=`${l.getDate()}${l.getMonth()!==fin.getMonth()?' '+mois(l):''} au ${fin.getDate()} ${mois(fin)}`;$('sAuj').hidden=decal===semaineOuverte();$('sAuj').textContent=semaineOuverte()?'Semaine à venir':'Cette semaine';
@@ -972,16 +1001,18 @@ let bureau=lire('bureau',null), trajets=lire('trajets',{}), fileT=Promise.resolv
 const cleT=c=>[bureau.lat,bureau.lon,c.lat,c.lon].map(x=>x.toFixed(4)).join(',');
 const duree=m=>{m=Math.round(m);return m<60?m+' min':(m/60|0)+' h '+String(m%60).padStart(2,'0')};
 const AUTO='M4 16v-4l2-5.500h12L20 12v4M3 12h18v5H3zM6.500 17v2M17.500 17v2M7 14.500v.01M17 14.500v.01';
+// une demande à la fois, et rien si le résultat n'est plus attendu
+function calculTrajet(c,utile){const k=cleT(c),de=bureau;
+ return fileT=fileT.then(async()=>{if(trajets[k])return trajets[k];if(!utile())return;let x=null;
+  try{const j=await json(`https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=car&optimization=fastest&start=${de.lon},${de.lat}&end=${c.lon},${c.lat}&getSteps=false&getBbox=false&distanceUnit=kilometer&timeUnit=minute&geometryFormat=polyline`);
+   if(!isFinite(j.distance)||!isFinite(j.duration))throw 0;x=trajets[k]={km:j.distance,min:j.duration};const l=Object.keys(trajets);for(const y of l.slice(0,-200))delete trajets[y];ecrire('trajets',trajets)}catch{}
+  await new Promise(f=>setTimeout(f,220));return x})}
 function ligneTrajet(c){
  if(!bureau){const b=el('button',{className:'trajet'},trace(AUTO),'Indiquer mon bureau pour le trajet');b.onclick=()=>{page('pReglages');$('hBureau').scrollIntoView({block:'center'});$('buAdr').focus()};return b}
  const t=el('span',{textContent:'Trajet…'}),d=el('div',{className:'trajet'},trace(AUTO),t),mettre=x=>{t.textContent=x?`${x.km<10?x.km.toFixed(1).replace('.',','):Math.round(x.km)} km, ${duree(x.min)} de route`:'Trajet indisponible'};
  if(c.lat==null){t.textContent='Trajet : adresse non reconnue';return d}
  const k=cleT(c);if(trajets[k]){mettre(trajets[k]);return d}
- // une demande à la fois, et rien si la fiche n'est plus à l'écran
- fileT=fileT.then(async()=>{if(trajets[k])return mettre(trajets[k]);if(!d.isConnected)return;
-  try{const j=await json(`https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=car&optimization=fastest&start=${bureau.lon},${bureau.lat}&end=${c.lon},${c.lat}&getSteps=false&getBbox=false&distanceUnit=kilometer&timeUnit=minute&geometryFormat=polyline`);
-   if(!isFinite(j.distance)||!isFinite(j.duration))throw 0;trajets[k]={km:j.distance,min:j.duration};const l=Object.keys(trajets);for(const x of l.slice(0,-200))delete trajets[x];ecrire('trajets',trajets);mettre(trajets[k])}catch{mettre(null)}
-  await new Promise(f=>setTimeout(f,220))});
+ calculTrajet(c,()=>d.isConnected).then(x=>{if(x!==undefined)mettre(x)});
  return d}
 function etatBureau(){$('buAdr').value=bureau?bureau.nom:'';$('buEtat').textContent=bureau?'Bureau enregistré : '+bureau.nom:'Aucun bureau enregistré. Choisissez l’adresse dans la liste proposée.'}
 let tB,nB=0;$('buAdr').oninput=()=>{clearTimeout(tB);const q=$('buAdr').value.trim(),n=++nB;if(!q){bureau=null;ecrire('bureau',null);$('buSug').replaceChildren();return etatBureau()}if(q.length<4)return $('buSug').replaceChildren();
@@ -1085,10 +1116,54 @@ $('carteCasto').onclick=()=>{$('dCarte').showModal();$('dCarte').scrollTop=0};$(
 $('ccRetirer').onclick=()=>{if(!confirm('Retirer la carte de l’appli ?'))return;casto=null;localStorage.removeItem('drd.carteCasto');dessinerCasto();$('dCarte').close()};
 dessinerCasto();
 
+/* ---------- statistiques : chantiers terminés seulement ---------- */
+const TRAVAUX=[['toit','Démoussage de toit',/d[ée]mous|toit|ardoise|tuile|couverture|fibro/i],['mur','Nettoyage de mur',/\bmurs?\b|fa[cç]ade|pignon|cr[ée]pi|ravalement/i],['bardage','Nettoyage de bardage',/bardage/i],['solaire','Panneaux solaires',/solaire|photovolt/i],['autre','Autre']],
+ CLIENTS=[['particulier','Particulier'],['pro','Professionnel',/\b(sarl|sas|sasu|sci|eurl|entreprise|usine|hangar|entrep[oô]t|magasin|professionnel|pro)\b/i],['copro','Copropriété',/copro|syndic|r[ée]sidence/i]];
+// tant que rien n'est choisi, on se fie à la mission écrite
+const devinerT=t=>TRAVAUX.filter(x=>x[2]?.test(t)).map(x=>x[0]),devinerC=t=>[...CLIENTS].reverse().find(x=>x[2]?.test(t))?.[0]||'',
+ travauxDe=c=>c.travaux?.length?c.travaux:devinerT(c.mission),clientDe=c=>c.clientele||devinerC(c.mission+' '+(c.client||''));
+// la distance d'un chantier terminé est gardée avec lui : changer de bureau ne modifie pas le passé
+function figerKm(){let n=0;if(bureau)for(const c of chantiers)if(c.etat==='termine'&&c.km==null&&c.lat!=null){const x=trajets[cleT(c)];if(x){c.km=x.km;n++}}if(n)ecrire('chantiers',chantiers)}
+const PERIODES=[['semaine','Semaine'],['mois','Mois'],['annee','Année'],['tout','Toujours']];
+let stP='semaine',stD=0,nStats=0;
+function bornes(){const n=new Date(),a=n.getFullYear(),m=n.getMonth(),f=(d,o)=>d.toLocaleDateString('fr-FR',o);
+ if(stP==='semaine'){const l=new Date(a,m,n.getDate()-(n.getDay()+6)%7+7*stD),d=new Date(l.getFullYear(),l.getMonth(),l.getDate()+6),o={day:'numeric',month:'short',...(d.getFullYear()!==a?{year:'numeric'}:{})};return[iso(l),iso(d),`${f(l,{day:'numeric',month:'short'})} au ${f(d,o)}`]}
+ if(stP==='mois'){const l=new Date(a,m+stD,1);return[iso(l),iso(new Date(a,m+stD+1,0)),maj(f(l,{month:'long',year:'numeric'}))]}
+ if(stP==='annee')return[`${a+stD}-01-01`,`${a+stD}-12-31`,String(a+stD)];
+ const p=chantiers.filter(c=>c.etat==='termine').map(c=>c.date).sort()[0];return['0000','9999',p?'Depuis le '+dateFr(p):'Depuis le début']}
+const arr=(x,d=1)=>nbFr(Math.round(x*10**d)/10**d);
+function bilan(de,a){const l=chantiers.filter(c=>c.etat==='termine'&&c.date>=de&&c.date<=a),litres={},trav={},cli={},voy=new Map();let sans=0;
+ for(const c of l){for(const k in c.produits||{})litres[k]=(litres[k]||0)+c.produits[k];
+  const t=travauxDe(c);for(const k of t.length?t:['autre'])trav[k]=(trav[k]||0)+1;const q=clientDe(c)||'?';cli[q]=(cli[q]||0)+1;
+  // deux fiches le même jour à la même adresse : un seul aller-retour
+  if(c.km!=null)voy.set(c.date+(c.lat!=null?`${c.lat.toFixed(4)},${c.lon.toFixed(4)}`:c.id),c.km);else sans++}
+ return{l,litres,trav,cli,voy:voy.size,km:2*[...voy.values()].reduce((x,y)=>x+y,0),sans}}
+function dessinerStats(){figerKm();const[de,a,nom]=bornes(),b=bilan(de,a),tot=Object.values(b.litres).reduce((x,y)=>x+y,0);
+ $('stPer').replaceChildren(...PERIODES.map(([k,n])=>{const x=el('button',{textContent:n});x.setAttribute('aria-pressed',stP===k);x.onclick=()=>{stP=k;stD=0;dessinerStats()};return x}));
+ $('stNom').textContent=nom;$('stAv').style.visibility=$('stAp').style.visibility=stP==='tout'?'hidden':'';$('stAp').disabled=stD>=0;
+ const ligne=(n,v,z,cl)=>el('tr',{className:cl||(z?'zero':'')},el('th',{scope:'row',textContent:n}),el('td',{className:'num',textContent:v})),
+  table=(t,...x)=>el('table',{},el('caption',{textContent:t}),el('tbody',{},...x)),carre=(v,n)=>el('div',{},el('b',{className:'num',textContent:v}),el('span',{textContent:n})),
+  oubli=chantiers.filter(c=>c.etat!=='termine'&&c.date>=de&&c.date<=a&&c.date<iso(new Date())).length,notes=[];
+ if(oubli)notes.push(`${oubli} chantier${oubli>1?'s passés ne sont pas marqués':' passé n’est pas marqué'} « Terminé » dans le planning : non compté${oubli>1?'s':''}.`);
+ if(b.sans)notes.push(bureau?`Distance manquante pour ${b.sans} chantier${b.sans>1?'s':''} (adresse non reconnue ou pas de connexion) : les kilomètres sont incomplets.`:'Indiquez votre bureau dans Réglages pour compter les kilomètres.');
+ if(b.l.some(c=>travauxDe(c).length>1))notes.push('Un chantier avec plusieurs travaux compte une fois dans chaque ligne.');
+ $('stCorps').replaceChildren(el('div',{className:'chiffres'},carre(nbFr(b.l.length),b.l.length>1?'chantiers':'chantier'),carre(arr(tot),'litres'),carre(arr(b.km,0),'km')),
+  table('Chantiers par travaux',...TRAVAUX.map(([k,n])=>ligne(n,nbFr(b.trav[k]||0),!b.trav[k]))),
+  table('Chantiers par type de client',...CLIENTS.map(([k,n])=>ligne(n,nbFr(b.cli[k]||0),!b.cli[k])),...(b.cli['?']?[ligne('Non précisé',nbFr(b.cli['?']))]:[])),
+  table('Produits utilisés',...PRODUITS.map(p=>ligne(p.nom,arr(b.litres[p.id]||0,2)+' L',!b.litres[p.id])),ligne('Total',arr(tot,2)+' L',0,'total')),
+  table('Trajets en Vito',ligne('Allers-retours',nbFr(b.voy),!b.voy),ligne('Distance parcourue',arr(b.km,0)+' km',!b.km)),
+  ...notes.map(t=>el('p',{className:'note',textContent:t})),
+  el('p',{className:'note',textContent:'Seuls les chantiers marqués « Terminé » comptent. Kilomètres : aller-retour depuis le bureau pour chaque chantier, par l’itinéraire voiture de l’IGN, sans les détours.'}))}
+async function ouvrirStats(){stP='semaine';stD=0;dessinerStats();$('dStats').showModal();$('dStats').scrollTop=0;const n=++nStats;if(!bureau)return;
+ // distances jamais calculées
+ for(const c of chantiers.filter(c=>c.etat==='termine'&&c.km==null&&c.lat!=null)){const x=await calculTrajet(c,()=>$('dStats').open&&n===nStats);if(n!==nStats||!$('dStats').open)return;if(x)dessinerStats()}}
+$('btnStats').onclick=ouvrirStats;$('stAv').onclick=()=>{stD--;dessinerStats()};$('stAp').onclick=()=>{stD++;dessinerStats()};
+$('stsFermer').onclick=()=>$('dStats').close();$('dStats').onclick=e=>{if(e.target===$('dStats'))$('dStats').close()};
+
 /* état du chantier et produits utilisés */
 const ETATS=[['','À faire'],['commence','Commencé'],['termine','Terminé']];
 const doses=c=>PRODUITS.filter(p=>c.produits?.[p.id]>0).map(p=>`${p.nom} : ${nb(c.produits[p.id])} L`);
-function changerEtat(c,k){if((c.etat||'')===k)return;c.etat=k;ecrire('chantiers',chantiers);dessinerPlanning();if(k==='termine')ouvrirDoses(c)}
+function changerEtat(c,k){if((c.etat||'')===k)return;c.etat=k;if(k!=='termine')delete c.km;ecrire('chantiers',chantiers);dessinerPlanning();if(k==='termine')ouvrirDoses(c)}
 let doEdite=null;
 function ouvrirDoses(c){doEdite=c;$('doErr').hidden=true;$('doJob').textContent=`${c.mission}, ${c.adresse}`;
  $('doListe').replaceChildren(...PRODUITS.map(p=>el('div',{className:'dose'},el('img',{src:`produits/${p.id}.webp`,alt:''}),el('label',{htmlFor:'do_'+p.id,textContent:p.nom}),el('input',{className:'txt',type:'text',inputMode:'decimal',id:'do_'+p.id,autocomplete:'off',placeholder:'0',value:c.produits?.[p.id]?nb(c.produits[p.id]):''}),el('span',{textContent:'L'}))));
@@ -1125,7 +1200,12 @@ function deplacable(carte,c){let g=null,att=0,x0=0,y0=0;
  carte.addEventListener('contextmenu',e=>e.preventDefault());
  carte.addEventListener('click',e=>{if(Date.now()-finGlisse<400){e.preventDefault();e.stopPropagation()}},true)}
 
-function ouvrirJob(c,date){edite=c;adrChoisie=c&&c.lat!=null?{nom:c.adresse,lat:c.lat,lon:c.lon}:null;$('jTitre').textContent=c?'Modifier le chantier':'Nouveau chantier';
+let jT=[],jC='',jTm=false,jCm=false;
+function puces(){const f=(z,l,on,clic)=>$(z).replaceChildren(...l.map(([k,n])=>{const b=el('button',{type:'button',textContent:n});b.setAttribute('aria-pressed',on(k));b.onclick=()=>{clic(k);puces()};return b}));
+ f('jTypes',TRAVAUX,k=>jT.includes(k),k=>{jTm=true;jT=jT.includes(k)?jT.filter(x=>x!==k):[...jT,k]});f('jClien',CLIENTS,k=>jC===k,k=>{jCm=true;jC=jC===k?'':k})}
+function devinerPuces(){const m=$('jMission').value;if(!jTm)jT=devinerT(m);if(!jCm)jC=devinerC(m+' '+$('jClient').value);puces()}
+$('jMission').addEventListener('input',devinerPuces);$('jClient').addEventListener('input',devinerPuces);
+function ouvrirJob(c,date){jTm=!!c?.travaux?.length;jCm=!!c?.clientele;jT=c?travauxDe(c):[];jC=c?clientDe(c):'';puces();edite=c;adrChoisie=c&&c.lat!=null?{nom:c.adresse,lat:c.lat,lon:c.lon}:null;$('jTitre').textContent=c?'Modifier le chantier':'Nouveau chantier';
  $('jDate').value=c?c.date:date;$('jHeure').value=c?c.heure:'09:00';$('jMission').value=c?c.mission:'';$('jAdr').value=c?c.adresse:'';$('jClient').value=c?.client||'';$('jTel').value=c?.tel||'';$('jNote').value=c?.note||'';$('jSug').replaceChildren();$('jErr').hidden=true;$('jSuppr').hidden=!c;$('dJob').showModal()}
 $('jFermer').onclick=()=>$('dJob').close();
 let tA,nA=0;$('jAdr').oninput=()=>{adrChoisie=null;clearTimeout(tA);const q=$('jAdr').value.trim(),n=++nA;if(q.length<4){$('jSug').replaceChildren();return}
@@ -1133,14 +1213,15 @@ let tA,nA=0;$('jAdr').oninput=()=>{adrChoisie=null;clearTimeout(tA);const q=$('j
   $('jSug').replaceChildren(...l.map(a=>{const b=el('button',{type:'button'},a.nom,el('small',{textContent:a.sous}));b.onclick=()=>{nA++;adrChoisie=a;$('jAdr').value=a.nom;$('jSug').replaceChildren()};return el('li',{},b)}))},350)};
 $('fJob').onsubmit=async e=>{e.preventDefault();const date=$('jDate').value,heure=$('jHeure').value,mission=$('jMission').value.trim(),adresse=$('jAdr').value.trim(),client=$('jClient').value.trim(),tel=$('jTel').value.trim(),note=$('jNote').value.trim();
  const err=!date?'Choisissez une date.':!heure?'Choisissez une heure.':!mission?'Indiquez la mission à effectuer.':!adresse?"Indiquez l'adresse du chantier.":tel&&(tel.replace(/\D/g,'').length<6||/[^\d\s+().\/-]/.test(tel))?'Vérifiez le numéro de téléphone.':'';if(err){$('jErr').textContent=err;$('jErr').hidden=false;return}
- clearTimeout(tA);nA++;const cible=edite,choix=adrChoisie,c=cible||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
- Object.assign(c,{date,heure,mission,adresse,client,tel,note,lat:choix?choix.lat:null,lon:choix?choix.lon:null});if(!cible)chantiers.push(c);
+ clearTimeout(tA);nA++;const travaux=[...jT],clientele=jC,cible=edite,choix=adrChoisie,c=cible||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+ if(c.adresse!==adresse||choix&&(c.lat!==choix.lat||c.lon!==choix.lon))delete c.km;
+ Object.assign(c,{date,heure,mission,travaux,clientele,adresse,client,tel,note,lat:choix?choix.lat:null,lon:choix?choix.lon:null});if(!cible)chantiers.push(c);
  ecrire('chantiers',chantiers);navigator.storage?.persist?.().catch(()=>{});
  decalPret=true;decal=semaineDe(date);$('dJob').close();dessinerPlanning();
  // adresse tapée sans choisir de proposition : on la situe si l'IGN la reconnaît bien
  if(!choix){try{const a=(await chercher(adresse,1))[0];if(a&&a.score>.7&&c.adresse===adresse&&chantiers.includes(c)){c.lat=a.lat;c.lon=a.lon;ecrire('chantiers',chantiers);dessinerPlanning()}}catch{}}};
 function semaineDe(date){const d=new Date(date+'T12:00'),l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7,12),n=new Date(),l0=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7,12);return Math.round((l-l0)/(7*864e5))}
-$('jSuppr').onclick=()=>{if(edite&&confirm(`Supprimer le chantier « ${edite.mission} » ?`)){chantiers=chantiers.filter(c=>c!==edite);ecrire('chantiers',chantiers);delete prepa[edite.id];ecrire('prepa',prepa);$('dJob').close();dessinerPlanning()}};
+$('jSuppr').onclick=()=>{if(edite&&confirm(`Supprimer le chantier « ${edite.mission} » ?${edite.etat==='termine'?' Il disparaîtra aussi des statistiques.':''}`)){chantiers=chantiers.filter(c=>c!==edite);ecrire('chantiers',chantiers);delete prepa[edite.id];ecrire('prepa',prepa);$('dJob').close();dessinerPlanning()}};
 
 /* ---------- réglages ---------- */
 const CHAMPS=[['vent','Vent maximal','km/h',1,100],['raf','Rafales maximales','km/h',1,120],['tmin','Température minimale','°C',-40,30],['tmax','Température maximale','°C',0,60],['pop','Risque de pluie maximal','%',1,100],['pluie','Pluie prévue maximale','mm/h',0,20],['nuages','Nuages maximum','%',0,100],['visi','Visibilité minimale','km',0,30],['kp','Indice Kp maximal','',1,9]];
@@ -1229,7 +1310,7 @@ $('pOuvrir').onclick=()=>page('pPlanning');
 /* ---------- sauvegarde ---------- */
 const objet=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), txt=x=>typeof x==='string', facult=(x,f)=>x==null||f(x), num=x=>typeof x==='number'&&isFinite(x);
 const estLieu=x=>objet(x)&&txt(x.nom)&&num(x.lat)&&num(x.lon), estListe=x=>Array.isArray(x)&&x.every(a=>objet(a)&&txt(a.nom)), tousLes=f=>x=>objet(x)&&Object.values(x).every(f);
-const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.note,txt)&&(c.etat==null||['','commence','termine'].includes(c.etat))&&facult(c.produits,o=>objet(o)&&Object.values(o).every(num))&&facult(c.lat,num)&&facult(c.lon,num)),
+const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.note,txt)&&(c.etat==null||['','commence','termine'].includes(c.etat))&&facult(c.produits,o=>objet(o)&&Object.values(o).every(num))&&facult(c.travaux,l=>Array.isArray(l)&&l.every(txt))&&facult(c.clientele,txt)&&facult(c.km,num)&&facult(c.lat,num)&&facult(c.lon,num)),
  prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,bureau:x=>x===null||estLieu(x),carteCasto:x=>x===null||txt(x)&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x),
  profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)&&facult(p.pop,num)),iProfil:num,
  vehicule:x=>objet(x)&&['km','vidKm','pav','par'].every(k=>facult(x[k],num))&&['vid','ct','ass'].every(k=>facult(x[k],d=>txt(d)&&/^\d{4}-\d\d-\d\d$/.test(d)))&&['plaque','pneu','note'].every(k=>facult(x[k],txt)),
