@@ -225,7 +225,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .contact h2{font-size:21px;margin:0}
 /* chantier : couleurs, note, déplacement */
 .job{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
-.job.commence{background:#a85200}.job.termine{background:#a3122f}
+.job.commence{background:#a85200}.job.termine{background:#14703f}
 .job:is(.commence,.termine) :is(.a,.noteJ,.dosesJ){color:#fff}
 .job.termine .go,.job.commence .go,.job:is(.commence,.termine) .etats{background:#00000047}
 .job:is(.commence,.termine) .appel{border-color:#ffffff80}.job:is(.commence,.termine) .appel svg{color:#fff}
@@ -247,7 +247,15 @@ textarea.txt{min-height:92px;padding:12px 18px;border-radius:22px;resize:vertica
 .go{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:5px;min-height:44px;padding:0 15px 0 12px;border-radius:22px;background:var(--violet);color:#fff;text-decoration:none;font-weight:600;font-size:16px}
 .go svg{width:18px;height:18px}
 .job:has(.go) .h{min-height:40px;white-space:nowrap}
-@media (max-width:350px){.go{padding:0 11px;font-size:14px}.go svg{display:none}.job:has(.go) .h{font-size:21px}}
+.maison{position:absolute;top:12px;right:97px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--carte2)}
+.maison svg{width:21px;height:21px}.job:is(.commence,.termine) .maison{background:#00000047}
+.trajet{display:flex;align-items:center;gap:8px;width:100%;min-height:26px;margin-top:8px;padding:0;border:0;background:none;text-align:left;font-size:14px;font-weight:500;color:#fff}
+.trajet svg{flex:none;width:19px;height:19px;color:var(--magenta)}.job:is(.commence,.termine) .trajet svg{color:#fff}
+button.trajet{min-height:44px;text-decoration:underline}
+#maCarte{height:min(58dvh,430px);border-radius:22px;overflow:hidden;background:var(--carte2);z-index:0}
+#maCarte .leaflet-control-attribution{font-size:10px;color:#222}#maCarte .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:22px;color:#170030}
+#maAdr{margin-bottom:10px}
+@media (max-width:350px){.go{padding:0 11px;font-size:14px}.go svg{display:none}.maison{right:61px}.job:has(.go) .h{font-size:21px}}
 .contact .appel{background:var(--violet);border:0;justify-content:center;padding:6px 10px;white-space:nowrap}
 .contact .appel svg{color:#fff}
 
@@ -403,6 +411,11 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="champ"><label for="uVent">Vent</label><select id="uVent"><option value="kmh">km/h</option><option value="ms">m/s</option><option value="kt">nœuds</option></select></div>
   <div class="champ"><label for="uTemp">Température</label><select id="uTemp"><option value="c">°C</option><option value="f">°F</option></select></div>
   <div class="champ"><label for="uDist">Hauteur et visibilité</label><select id="uDist"><option value="m">m / km</option><option value="ft">ft / miles</option></select></div>
+  <h2 id="hBureau">Mon bureau</h2>
+  <p class="d">Point de départ pour calculer la distance et le temps de route de chaque chantier. L'adresse est enregistrée uniquement sur ce téléphone.</p>
+  <input class="txt" type="text" id="buAdr" maxlength="200" placeholder="Adresse du bureau" aria-label="Adresse du bureau" autocomplete="off" style="margin-top:10px">
+  <ul class="liste" id="buSug"></ul>
+  <p class="d" id="buEtat" role="status" style="margin-top:8px"></p>
   <h2>Vol de nuit</h2>
   <div class="champ"><label for="nuitOk">J'ai une autorisation de vol de nuit</label><input type="checkbox" id="nuitOk"></div>
   <h2>Sauvegarde</h2>
@@ -420,7 +433,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Satellites :</b> positions calculées dans l'appli à partir des orbites publiées par <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Visibles : au-dessus de l'horizon. Verrouillés : estimation, à plus de 15° de hauteur. Les bâtiments, les arbres et le récepteur du drone peuvent réduire ce nombre.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
-    <p><b>Vie privée :</b> planning, coordonnées des clients, inventaire, listes de matériel, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. Le bouton GO transmet l'adresse du chantier à Waze.</p>
+    <p><b>Vie privée :</b> planning, coordonnées des clients, inventaire, listes de matériel, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
   </div>
 </main>
@@ -483,6 +496,13 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <div class="actions"><button class="pilule" type="submit">Enregistrer</button></div>
     <p class="note">En litres. Laissez vide les produits non utilisés. L'inventaire n'est pas modifié.</p>
   </form>
+</dialog>
+
+<dialog id="dMaison" aria-labelledby="maTitre">
+  <div class="tete"><h2 id="maTitre">Vue du ciel</h2><button class="pilule sec" id="maFermer">Fermer</button></div>
+  <p class="d" id="maAdr"></p>
+  <div id="maCarte"></div>
+  <p class="d" id="maNote" style="margin-top:10px"></p>
 </dialog>
 
 <dialog id="dJob" aria-labelledby="jTitre">
@@ -871,13 +891,45 @@ function dessinerPlanning(){
    const e=el('button',{className:'edit'},el('div',{className:'h num',textContent:c.heure.replace(':',' h ')}),el('div',{className:'m',textContent:c.mission}),c.adresse?el('div',{className:'a',textContent:c.adresse}):null,c.client?el('div',{className:'a',textContent:'Client : '+c.client}):null);
    e.setAttribute('aria-label',`Modifier le chantier de ${c.heure}, ${c.mission}`);e.onclick=()=>ouvrirJob(c);
    const carte=el('div',{className:'job '+(c.etat||'')},e);if(c.note)e.append(el('div',{className:'noteJ',textContent:c.note}));
-   if(c.adresse){const g=el('a',{className:'go',href:lienWaze(c),target:'_blank',rel:'noopener'},trace('M21 3L3 10.500l7.500 3L13.500 21z'),'GO');g.setAttribute('aria-label',`Itinéraire Waze vers ${c.adresse}`);carte.append(g)}
+   if(c.adresse){const g=el('a',{className:'go',href:lienWaze(c),target:'_blank',rel:'noopener'},trace('M21 3L3 10.500l7.500 3L13.500 21z'),'GO');g.setAttribute('aria-label',`Itinéraire Waze vers ${c.adresse}`);carte.append(g);const m=el('button',{className:'maison'},trace('M3.500 11.500L12 4l8.500 7.500M6 10v10h12V10M10 20v-5.500h4V20'));m.setAttribute('aria-label',`Voir ${c.adresse} vu du ciel`);m.onclick=()=>ouvrirMaison(c);carte.append(m);
+    carte.append(ligneTrajet(c))}
    if(c.tel){const a=el('a',{className:'appel num',href:'tel:'+c.tel.replace(/[^\d+]/g,'')},trace('M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3'),c.tel);a.setAttribute('aria-label',`Appeler ${c.client||'le client'}, ${c.tel}`);carte.append(a)}
    carte.append(el('div',{className:'etats',role:'group'},...ETATS.map(([k,n])=>{const b=el('button',{textContent:n});b.setAttribute('aria-pressed',(c.etat||'')===k);b.onclick=()=>changerEtat(c,k);return b})));
    const ds=doses(c);if(c.etat==='termine'||ds.length){const b=el('button',{className:'dosesJ',textContent:ds.length?'Produits utilisés\n'+ds.join('\n'):'+ Indiquer les produits utilisés'});b.onclick=()=>ouvrirDoses(c);carte.append(b)}
    deplacable(carte,c);return carte});
   const plus=el('button',{className:'ajout',textContent:'+ Ajouter un chantier'});plus.setAttribute('aria-label','Ajouter un chantier le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));plus.onclick=()=>ouvrirJob(null,k);
   return el('div',{className:'jourP'+(k===iso(new Date())?' auj':''),data:{date:k}},el('div',{},d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''),el('b',{className:'num',textContent:d.getDate()})),el('div',{className:'jobs'},...jobs,plus))}));}
+/* trajet depuis le bureau : itinéraire voiture de l'IGN, gardé sur le téléphone */
+let bureau=lire('bureau',null), trajets=lire('trajets',{}), fileT=Promise.resolve();
+const cleT=c=>[bureau.lat,bureau.lon,c.lat,c.lon].map(x=>x.toFixed(4)).join(',');
+const duree=m=>{m=Math.round(m);return m<60?m+' min':(m/60|0)+' h '+String(m%60).padStart(2,'0')};
+const AUTO='M4 16v-4l2-5.500h12L20 12v4M3 12h18v5H3zM6.500 17v2M17.500 17v2M7 14.500v.01M17 14.500v.01';
+function ligneTrajet(c){
+ if(!bureau){const b=el('button',{className:'trajet'},trace(AUTO),'Indiquer mon bureau pour le trajet');b.onclick=()=>{page('pReglages');$('hBureau').scrollIntoView({block:'center'});$('buAdr').focus()};return b}
+ const t=el('span',{textContent:'Trajet…'}),d=el('div',{className:'trajet'},trace(AUTO),t),mettre=x=>{t.textContent=x?`${x.km<10?x.km.toFixed(1).replace('.',','):Math.round(x.km)} km, ${duree(x.min)} de route`:'Trajet indisponible'};
+ if(c.lat==null){t.textContent='Trajet : adresse non reconnue';return d}
+ const k=cleT(c);if(trajets[k]){mettre(trajets[k]);return d}
+ // une demande à la fois, et rien si la fiche n'est plus à l'écran
+ fileT=fileT.then(async()=>{if(trajets[k])return mettre(trajets[k]);if(!d.isConnected)return;
+  try{const j=await json(`https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=car&optimization=fastest&start=${bureau.lon},${bureau.lat}&end=${c.lon},${c.lat}&getSteps=false&getBbox=false&distanceUnit=kilometer&timeUnit=minute&geometryFormat=polyline`);
+   if(!isFinite(j.distance)||!isFinite(j.duration))throw 0;trajets[k]={km:j.distance,min:j.duration};const l=Object.keys(trajets);for(const x of l.slice(0,-200))delete trajets[x];ecrire('trajets',trajets);mettre(trajets[k])}catch{mettre(null)}
+  await new Promise(f=>setTimeout(f,220))});
+ return d}
+function etatBureau(){$('buAdr').value=bureau?bureau.nom:'';$('buEtat').textContent=bureau?'Bureau enregistré : '+bureau.nom:'Aucun bureau enregistré. Choisissez l’adresse dans la liste proposée.'}
+let tB,nB=0;$('buAdr').oninput=()=>{clearTimeout(tB);const q=$('buAdr').value.trim(),n=++nB;if(!q){bureau=null;ecrire('bureau',null);$('buSug').replaceChildren();return etatBureau()}if(q.length<4)return $('buSug').replaceChildren();
+ tB=setTimeout(async()=>{let l=[],ko=false;try{l=await chercher(q,4)}catch{ko=true}if(n!==nB)return;if(!l.length)$('buEtat').textContent=ko?'Recherche indisponible. Vérifiez votre connexion.':'Adresse introuvable. Essayez avec le nom de la commune.';
+  $('buSug').replaceChildren(...l.map(a=>{const b=el('button',{type:'button'},a.nom,el('small',{textContent:a.sous}));b.onclick=()=>{nB++;bureau={nom:a.nom,lat:a.lat,lon:a.lon};ecrire('bureau',bureau);$('buSug').replaceChildren();etatBureau();$('buAdr').blur()};return el('li',{},b)}))},350)};
+etatBureau();
+
+/* maison vue du ciel : photo aérienne IGN */
+let carteM=null,rondM=null;
+function ouvrirMaison(c){$('maAdr').textContent=c.adresse;const ok=c.lat!=null&&window.L;$('maCarte').hidden=!ok;$('dMaison').showModal();
+ $('maNote').textContent=c.lat==null?'Cette adresse n’a pas été reconnue. Ouvrez le chantier et choisissez l’adresse dans la liste proposée.':!window.L?'La vue du ciel demande une connexion internet.':'Photo aérienne IGN, qui peut dater de quelques années. Le rond marque l’adresse, parfois au bord de la route : déplacez l’image si besoin.';
+ if(!ok)return;const p=[c.lat,c.lon];
+ if(!carteM){carteM=L.map('maCarte',{maxZoom:20,minZoom:12});carteM.attributionControl.setPrefix('');L.tileLayer(wmts('ORTHOIMAGERY.ORTHOPHOTOS','jpeg'),{maxZoom:20,maxNativeZoom:19,attribution:'© IGN'}).addTo(carteM);rondM=L.circleMarker(p,{radius:20,color:'#cc33ff',weight:4,fill:false}).addTo(carteM)}
+ carteM.invalidateSize();carteM.setView(p,19,{animate:false});rondM.setLatLng(p)}
+$('maFermer').onclick=()=>$('dMaison').close();$('dMaison').addEventListener('click',e=>{if(e.target===$('dMaison'))$('dMaison').close()});
+
 /* état du chantier et produits utilisés */
 const ETATS=[['','À faire'],['commence','Commencé'],['termine','Terminé']];
 const doses=c=>PRODUITS.filter(p=>c.produits?.[p.id]>0).map(p=>`${p.nom} : ${nb(c.produits[p.id])} L`);
@@ -911,7 +963,7 @@ function deplacable(carte,c){let g=null,att=0,x0=0,y0=0;
   if(ok&&(date!==c.date||heure!==c.heure)){const av={date:c.date,heure:c.heure};Object.assign(c,{date,heure});ecrire('chantiers',chantiers);
    const a=$('annule');a.firstChild.textContent=`Déplacé : ${dateCourte(date)}, ${heure.replace(':',' h ')}`;a.lastChild.onclick=()=>{Object.assign(c,av);ecrire('chantiers',chantiers);a.hidden=true;decal=semaineDe(c.date);dessinerPlanning()};a.hidden=false;clearTimeout(tAnnule);tAnnule=setTimeout(()=>{a.hidden=true},7000)}
   dessinerPlanning()};
- carte.addEventListener('touchstart',e=>{if(e.touches.length>1){lacher(false);return}if(e.target.closest('a,.etats,.dosesJ'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;clearTimeout(att);att=setTimeout(prendre,350)},{passive:true});
+ carte.addEventListener('touchstart',e=>{if(e.touches.length>1){lacher(false);return}if(e.target.closest('a,.etats,.dosesJ,.maison,button.trajet'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;clearTimeout(att);att=setTimeout(prendre,350)},{passive:true});
  // écouté sur la carte elle-même : le geste continue même si la semaine affichée change
  carte.addEventListener('touchmove',e=>{const p=e.touches[0];if(!g){if(Math.hypot(p.clientX-x0,p.clientY-y0)>9)clearTimeout(att);return}e.preventDefault();g.x=p.clientX;g.y=p.clientY;cibler()},{passive:false});
  carte.addEventListener('touchend',e=>{if(g)e.preventDefault();lacher(true)});carte.addEventListener('touchcancel',()=>lacher(false));
@@ -1023,7 +1075,7 @@ $('pOuvrir').onclick=()=>page('pPlanning');
 const objet=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), txt=x=>typeof x==='string', facult=(x,f)=>x==null||f(x), num=x=>typeof x==='number'&&isFinite(x);
 const estLieu=x=>objet(x)&&txt(x.nom)&&num(x.lat)&&num(x.lon), estListe=x=>Array.isArray(x)&&x.every(a=>objet(a)&&txt(a.nom)), tousLes=f=>x=>objet(x)&&Object.values(x).every(f);
 const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.note,txt)&&(c.etat==null||['','commence','termine'].includes(c.etat))&&facult(c.produits,o=>objet(o)&&Object.values(o).every(num))&&facult(c.lat,num)&&facult(c.lon,num)),
- prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,
+ prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,bureau:x=>x===null||estLieu(x),
  profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)&&facult(p.pop,num)),iProfil:num,
  unites:x=>objet(x)&&['kmh','ms','kt'].includes(x.vent)&&['c','f'].includes(x.temp)&&['m','ft'].includes(x.dist),nuitOk:x=>typeof x==='boolean'};
 const svDire=t=>{$('svMsg').textContent=t;$('svMsg').hidden=!t};
