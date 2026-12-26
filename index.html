@@ -115,6 +115,28 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #mesures .d{flex:1;margin:4px 0 6px}
 #mesures .v.dir{font-size:22px;line-height:1.5;white-space:nowrap}
 .sats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* cases à toucher, courbes, boussole */
+.touche{cursor:pointer;position:relative}
+.touche>.plus-c{position:absolute;top:18px;right:16px;width:20px;height:20px;color:var(--doux)}
+.vent .ligne.touche h2 .plus-c{display:inline-block;width:18px;height:18px;margin-left:8px;vertical-align:-3px;color:var(--doux)}
+[data-s="2"] .plus-c{color:#fff!important}
+.touche:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.choix{display:flex;gap:6px;margin-bottom:12px}
+.choix button{flex:1;min-height:42px;border-radius:21px;border:1px solid var(--trait);background:none;font-size:14px}
+.choix button[aria-pressed=true]{background:var(--violet);border-color:var(--violet)}
+.lecture{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 4px 4px}
+.lecture b{font:600 32px/1.1 var(--texte);letter-spacing:-.035em}.lecture span{font-size:14px;color:var(--doux);text-align:right}
+#coZone{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#coZone svg{display:block;width:100%;overflow:visible;fill:none}
+#coZone text{font:12px var(--texte);fill:var(--doux);stroke:none}
+#coResume{margin:10px 4px 0}
+#dCourbe details{margin:12px 4px 0}#dCourbe summary{min-height:40px;display:flex;align-items:center;text-decoration:underline}
+#coTable{width:100%;border-collapse:collapse;font-size:14px}#coTable td{padding:6px 2px;border-top:1px solid var(--trait)}#coTable td:last-child{text-align:right;color:#fff}
+.boussole{display:grid;place-items:center;padding:6px 0}
+#boSvg{width:min(78vw,300px);height:auto;fill:none;overflow:visible}
+#boSvg text{font:600 20px var(--texte);text-anchor:middle;dominant-baseline:central;fill:#fff;stroke:none}
+.boTxt{text-align:center;margin:8px 0 14px}.boTxt b{display:block;font:500 25px/1.2 var(--titre)}.boTxt span{color:var(--doux);font-size:15px}
+#boActiver{display:block;margin:0 auto 10px}#boNote{text-align:center}
 /* case rouge dès que la valeur dépasse la limite */
 #mesures li[data-s="2"],.vent[data-s="2"]{background:#a3122f}
 #mesures li[data-s="2"] :is(.n,.d,.e),.vent[data-s="2"] :is(.d,.e){color:#fff!important}
@@ -419,6 +441,23 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div id="drCorps"></div>
 </dialog>
 
+<dialog id="dCourbe" aria-labelledby="coTitre">
+  <div class="tete"><h2 id="coTitre"></h2><button class="pilule sec" id="coFermer">Fermer</button></div>
+  <div class="choix"><button id="coJour"></button><button id="coSemaine"></button></div>
+  <div class="lecture"><b id="coVal" class="num"></b><span id="coQuand"></span></div>
+  <div id="coZone"></div>
+  <p class="d" id="coResume"></p>
+  <details class="d"><summary>Voir les chiffres</summary><table id="coTable"></table></details>
+</dialog>
+
+<dialog id="dBoussole" aria-labelledby="boTitre">
+  <div class="tete"><h2 id="boTitre">Direction du vent</h2><button class="pilule sec" id="boFermer">Fermer</button></div>
+  <div class="boussole"><svg id="boSvg" viewBox="-150 -150 300 300" role="img"></svg></div>
+  <p class="boTxt"><b id="boNom"></b><span id="boDetail"></span></p>
+  <button class="pilule" id="boActiver" hidden>Suivre mon téléphone</button>
+  <p class="d" id="boNote" role="status"></p>
+</dialog>
+
 <dialog id="dJob" aria-labelledby="jTitre">
   <form id="fJob" novalidate>
     <div class="tete"><h2 id="jTitre">Chantier</h2><button type="button" class="pilule sec" id="jFermer">Fermer</button></div>
@@ -629,7 +668,8 @@ function afficherInstant(){if(!W)return;
   const f=x.brut||(x.x==null?null:U[x.u](x.x)),val=el('div',{className:'v num'});
   if(x.i==='dir'&&f){val.classList.add('dir');val.append(fleche(x.x))}
   if(f)val.append(String(f[0]).replace('.',',')+' ',el('small',{textContent:f[1]}));else val.append(x.vide||'–');
-  return el('li',{data:{s:x.s??'n'}},el('div',{className:'ico'},trace(ICO[x.i])),el('div',{className:'n',textContent:x.n}),val,el('div',{className:'d',textContent:maj(x.d)}),el('div',{className:'e',textContent:x.info?'':ETAT(x.s)}))}),caseSats(t));
+  const li=el('li',{data:{s:x.s??'n'}},el('div',{className:'ico'},trace(ICO[x.i])),el('div',{className:'n',textContent:x.n}),val,el('div',{className:'d',textContent:maj(x.d)}),el('div',{className:'e',textContent:x.info?'':ETAT(x.s)}));
+  if(x.i==='dir'&&x.x!=null)touchable(li,'Voir la boussole',()=>ouvrirBoussole());else if(COURBES[x.i])touchable(li,'Voir la courbe : '+COURBES[x.i].n,()=>ouvrirCourbe(x.i));return li}),caseSats(t));
  $('noteMeteo').textContent=`Profil : ${p.nom}. `+(W.mode==='demo'?'Données fictives.':`Météo reçue à ${hm(W.a)}.`)+(c&&!c[0].obs&&c[0].pas>H?' À cette échéance, la prévision est donnée toutes les 6 heures : c’est une tendance, à revérifier la veille.':'')}
 
 $('curseur').oninput=e=>{suivre=false;minute=+e.target.value;afficherInstant()};
@@ -644,6 +684,73 @@ $('btnActu').onclick=async()=>{const b=$('btnActu');b.disabled=true;$('actuTxt')
 const CV={vent:{carte:'cVent',cle:'haut',lire:()=>P().haut},raf:{carte:'cRaf',cle:'hautRaf',lire:()=>P().hautRaf??P().haut}};
 for(const k of Object.values(CV)){const q=s=>$(k.carte).querySelector(s),mettre=z=>{if(k.cle==='haut')P().hautRaf??=P().haut;P()[k.cle]=Math.max(5,Math.min(150,z));ecrire('profils',profils);if(W){dessinerRuban();afficherInstant()}};
  q('input').oninput=e=>mettre(+e.target.value);q('.moins').onclick=()=>mettre(k.lire()-1);q('.plus').onclick=()=>mettre(k.lire()+1)}
+
+/* ---------- courbes ---------- */
+const COURBES={
+ vent:{n:'Vent',v:r=>r[0].x,lim:()=>P().vent,f:x=>U.vs(x),ax:x=>U.v(x)[0],mini:20},
+ raf:{n:'Rafales',v:r=>r[1].x,lim:()=>P().raf,f:x=>U.vs(x),ax:x=>U.v(x)[0],mini:20},
+ pluie:{n:'Risque de pluie',v:r=>{const x=r.find(y=>y.i==='pluie');return x.brut?.[1]==='%'?x.x:null},lim:()=>P().pop??50,f:x=>Math.round(x)+' %',max:100,pasY:25,h3:1,vide:'Le risque de pluie n’existe que pour les heures à venir.'},
+ kp:{n:'Indice Kp',v:r=>r.find(y=>y.i==='kp').x,lim:()=>P().kp,f:x=>x.toFixed(1).replace('.',',').replace(',0',''),max:9,pasY:3,h3:1,vide:'Le Kp n’est prévu qu’environ 3 jours à l’avance.'}};
+const TRACE_C='M4 5v14h16M7 14l4-4 3 3 5-6';
+function touchable(e,nom,f){if(!e.classList.contains('touche')){e.classList.add('touche');e.tabIndex=0;e.setAttribute('role','button');(e.querySelector('h2')||e).append(trace(TRACE_C,'plus-c'))}
+ e.setAttribute('aria-label',e.innerText?nom+'. '+e.innerText.replace(/\s+/g,' '):nom);e.onclick=f;e.onkeydown=v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();f()}}}
+for(const k of['vent','raf'])touchable($(CV[k].carte).querySelector('.ligne'),'Voir la courbe : '+COURBES[k].n,()=>ouvrirCourbe(k));
+let co=null;
+const jourCourt=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}).replace('.','');
+function ouvrirCourbe(cle){if(!W)return;co={cle,sem:false,t:instant()};
+ $('coJour').textContent=nomJour(jour,true);$('coSemaine').textContent=cle==='kp'?'Jours à venir':'7 jours';$('dCourbe').querySelector('details').open=false;
+ $('dCourbe').showModal();$('dCourbe').scrollTop=0;dessinerCourbe()}
+function dessinerCourbe(){
+ const C=COURBES[co.cle],kpFin=(W.kp?.at(-1)?.t??0)+3*H,a=co.sem?j0(0):j0(jour),b=!co.sem?j0(jour+1):co.cle==='kp'?Math.min(j0(5),Math.max(j0(1),kpFin)):j0(J_MAX+1);
+ $('coTitre').textContent=C.n+(co.cle==='vent'?' à '+U.hs(P().haut):co.cle==='raf'?' à '+U.hs(P().hautRaf??P().haut):'');
+ $('coJour').setAttribute('aria-pressed',!co.sem);$('coSemaine').setAttribute('aria-pressed',co.sem);
+ const val=t=>cadre(W.h,t)||co.cle==='kp'?C.v(mesurer(t)):null,pts=[],pas=(co.sem?30:10)*MIN;for(let t=a;t<=b;t+=pas)pts.push([Math.min(t,b-1),val(Math.min(t,b-1))]);
+ const ok=pts.filter(p=>p[1]!=null),lim=C.lim(),L=Math.max(280,$('coZone').clientWidth),HT=230,g=34,dr=8,h=14,bas=26;
+ // graduations rondes, dans l'unité affichée
+ const k=C.ax?C.ax(1000)/1000:1,haut=C.max??Math.max(C.mini,lim*1.15,...ok.map(p=>p[1]*1.1)),brut=haut*k/4,p10=10**Math.floor(Math.log10(brut)),py=C.pasY??[1,2,5,10].map(x=>x*p10).find(x=>x>=brut)/k,ym=C.max??Math.ceil(haut/py)*py;
+ const X=t=>g+(t-a)/(b-a)*(L-g-dr),Y=v=>h+(1-v/ym)*(HT-h-bas);let o='';
+ for(let v=0;v<=ym+1e-6;v+=py)o+=`<path d="M${g} ${Y(v)}H${L-dr}" stroke="var(--trait)" stroke-width="1"/><text x="${g-7}" y="${Y(v)+4}" text-anchor="end">${Math.round(v*k)}</text>`;
+ if(co.sem){for(let n=0;j0(n)<b;n++){const x=X(j0(n)),m=X((j0(n)+Math.min(b,j0(n+1)))/2);if(n)o+=`<path d="M${x} ${h}V${HT-bas}" stroke="var(--trait)" stroke-width="1"/>`;if(Math.min(b,j0(n+1))-j0(n)>8*H)o+=`<text x="${m}" y="${HT-7}" text-anchor="middle">${jourCourt(j0(n)+12*H).split(' ')[0]}</text>`}}
+ else for(const x of[0,6,12,18,24])o+=`<text x="${X(a+(b-a)*x/24)}" y="${HT-7}" text-anchor="${x===24?'end':x?'middle':'start'}">${x} h</text>`;
+ // zone au-dessus de la limite
+ o+=`<rect x="${g}" y="${h}" width="${L-g-dr}" height="${Math.max(0,Y(lim)-h)}" fill="var(--non)" fill-opacity=".1" stroke="none"/><path d="M${g} ${Y(lim)}H${L-dr}" stroke="var(--non)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ let d='',avant=null;for(const[t,v]of pts){if(v==null){avant=null;continue}d+=avant==null?`M${X(t).toFixed(1)} ${Y(v).toFixed(1)}`:C.h3&&v!==avant?`H${X(t).toFixed(1)}V${Y(v).toFixed(1)}`:`L${X(t).toFixed(1)} ${Y(v).toFixed(1)}`;avant=v}
+ o+=`<path d="${d}" stroke="var(--magenta)" stroke-width="2.5" stroke-linejoin="round"/><text x="${L-dr-4}" y="${Y(lim)-6}" text-anchor="end" style="fill:#fff;paint-order:stroke;stroke:var(--carte);stroke-width:4px">Limite ${C.f(lim)}</text><g id="coRep"></g>`;
+ $('coZone').innerHTML=`<svg viewBox="0 0 ${L} ${HT}" height="${HT}" role="img" aria-label="Courbe : ${C.n}">${o}</svg>`;
+ const quand=t=>(co.sem?maj(jourCourt(t))+' à ':'')+hm(t);
+ const lire1=t=>{t=Math.max(a,Math.min(b-1,t));co.t=t;const v=val(t);$('coVal').textContent=v==null?'–':C.f(v);$('coQuand').textContent=quand(t);
+  $('coRep').innerHTML=`<path d="M${X(t)} ${h}V${HT-bas}" stroke="#fff" stroke-width="1"/>`+(v==null?'':`<circle cx="${X(t)}" cy="${Y(v)}" r="6" fill="#fff" stroke="var(--magenta)" stroke-width="3"/>`)};
+ const viser=e=>{const q=$('coZone').getBoundingClientRect(),t=a+(e.clientX-q.left-g*q.width/L)/(q.width*(L-g-dr)/L)*(b-a);lire1(Math.round(t/pas)*pas)};
+ $('coZone').onpointerdown=e=>{try{$('coZone').setPointerCapture(e.pointerId)}catch{}viser(e)};$('coZone').onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)viser(e)};
+ lire1(co.t);
+ const mx=ok.length?ok.reduce((x,y)=>y[1]>x[1]?y:x):null,dep=ok.some(p=>co.cle==='kp'?p[1]>=lim:p[1]>lim);
+ $('coResume').textContent=mx?`Maximum : ${C.f(mx[1])}, ${co.sem?'':'à '}${quand(mx[0])}. ${dep?'La limite est dépassée.':'La limite n’est pas dépassée.'}${ok.length<pts.length*.95&&C.vide?' '+C.vide:''} Glissez le doigt sur la courbe pour lire une valeur.`:C.vide||'Aucune donnée sur cette période.';
+ $('coTable').replaceChildren(...Array.from({length:Math.ceil((b-a)/(3*H))},(_,i)=>a+i*3*H).map(t=>{const v=val(t);return v==null?null:el('tr',{},el('td',{textContent:quand(t)}),el('td',{className:'num',textContent:C.f(v)}))}).filter(Boolean))}
+$('coJour').onclick=()=>{co.sem=false;co.t=instant();dessinerCourbe()};$('coSemaine').onclick=()=>{co.sem=true;co.t=Math.max(Date.now(),instant());dessinerCourbe()};
+$('coFermer').onclick=()=>$('dCourbe').close();$('dCourbe').onclick=e=>{if(e.target===$('dCourbe'))$('dCourbe').close()};
+addEventListener('resize',()=>{if($('dCourbe').open)dessinerCourbe()});
+
+/* ---------- boussole ---------- */
+let boAngle=0,boVu=0,boTest=0;
+function ouvrirBoussole(){const r=mesurer(instant()),dir=r[0].dir;if(dir==null)return;let o='<circle r="128" fill="var(--fond)" stroke="var(--trait)" stroke-width="2"/>';
+ for(let a=0;a<360;a+=10)o+=`<path d="M0 -${a%30?120:114}V-125" transform="rotate(${a})" stroke="${a%90?'var(--doux)':'#fff'}" stroke-width="${a%90?1.5:3}"/>`;
+ // flèche : part d'où vient le vent, pointe vers où il souffle
+ o+=`<g transform="rotate(${dir+180})"><path d="M0 70V-54" stroke="var(--magenta)" stroke-width="9" stroke-linecap="round"/><path d="M0 -84L22 -46H-22Z" fill="var(--magenta)" stroke="var(--magenta)" stroke-width="4" stroke-linejoin="round"/></g>`;
+ for(const[l,a]of[['N',0],['E',90],['S',180],['O',270]])o+=`<g transform="rotate(${a}) translate(0 -99)"><text class="lt" data-a="${a}" style="${l==='N'?'fill:var(--non)':''}">${l}</text></g>`;
+ $('boSvg').innerHTML=`<path d="M0 -134L-9 -149H9Z" fill="#fff"/><g id="boRose">${o}</g>`;boAngle=0;boVu=0;tourner(0);
+ $('boSvg').setAttribute('aria-label',`Boussole : vent venant du ${rose(dir)}`);
+ $('boNom').textContent=('Vent de '+rose(dir).toLowerCase()).replace(/de (est|ouest)$/,'d’$1');$('boDetail').textContent=`${Math.round(dir)%360}°, souffle vers le ${rose(dir+180).toLowerCase()}`.replace(/le (est|ouest)$/,'l’$1')+(r[0].x!=null?`, ${U.vs(r[0].x)} à ${U.hs(P().haut)}`:'')+`, à ${hm(instant())}`;
+ $('boNote').textContent='Le nord est en haut. La flèche montre vers où le vent souffle.';
+ const D=window.DeviceOrientationEvent;$('boActiver').hidden=!D||!matchMedia('(pointer:coarse)').matches;$('dBoussole').showModal()}
+function tourner(cap){boAngle+=((-cap-boAngle)%360+540)%360-180;$('boRose').setAttribute('transform',`rotate(${boAngle})`);for(const l of $('boRose').querySelectorAll('.lt'))l.setAttribute('transform',`rotate(${-l.dataset.a-boAngle})`)}
+function capRecu(e){const s=screen.orientation?.angle??0;let c=typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:e.absolute&&e.alpha!=null?360-e.alpha:null;if(c==null||e.webkitCompassAccuracy<0)return;
+ if(!boVu){boVu=1;$('boActiver').hidden=true;$('boNote').textContent='Tenez le téléphone à plat : la flèche montre vers où le vent prévu souffle, autour de vous. Éloignez-vous du métal et du drone, qui faussent la boussole.'}
+ tourner(c+s)}
+const EV='ondeviceorientationabsolute'in window?'deviceorientationabsolute':'deviceorientation';
+$('boActiver').onclick=async()=>{const D=window.DeviceOrientationEvent;try{if(D.requestPermission&&await D.requestPermission()!=='granted'){$('boNote').textContent='Accès à la boussole refusé. Le nord reste en haut de l’image.';return}}catch{$('boNote').textContent='La boussole du téléphone n’a pas pu démarrer. Le nord reste en haut de l’image.';return}
+ if(!$('dBoussole').open)return;removeEventListener(EV,capRecu);addEventListener(EV,capRecu);clearTimeout(boTest);boTest=setTimeout(()=>{if(!boVu)$('boNote').textContent='Ce téléphone ne donne pas sa direction à l’appli. Le nord reste en haut de l’image.'},3000)};
+$('dBoussole').addEventListener('close',()=>{removeEventListener(EV,capRecu);clearTimeout(boTest)});
+$('boFermer').onclick=()=>$('dBoussole').close();$('dBoussole').onclick=e=>{if(e.target===$('dBoussole'))$('dBoussole').close()};
 
 /* ---------- restrictions ---------- */
 async function regle(lat,lon){
