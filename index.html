@@ -55,6 +55,13 @@ main{max-width:640px;margin:0 auto;padding:4px 10px calc(var(--nav) + var(--bas)
 .pilule[disabled]{opacity:.55}
 #demo .pilule{display:block;margin-top:10px;background:#241a00;color:#fff}
 
+/* actualiser */
+#btnActu{display:flex;align-items:center;gap:6px;min-height:40px;margin:-8px 4px -2px auto;padding:0 8px;background:none;border:0;color:var(--doux);font-size:13px}
+#btnActu svg{width:15px;height:15px}
+#btnActu[disabled] svg{animation:tourne 1s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#btnActu[disabled] svg{animation:none}}
+
 /* zone */
 #zone{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;text-align:left;margin-top:10px;background:var(--carte);border:0;border-radius:27px;padding:10px 20px;font-size:15px;line-height:1.3}
 #zone i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--inconnu)}
@@ -108,6 +115,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #mesures .d{flex:1;margin:4px 0 6px}
 #mesures .v.dir{font-size:22px;line-height:1.5;white-space:nowrap}
 .sats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* case rouge dès que la valeur dépasse la limite */
+#mesures li[data-s="2"],.vent[data-s="2"]{background:#a3122f}
+#mesures li[data-s="2"] :is(.n,.d,.e),.vent[data-s="2"] :is(.d,.e){color:#fff!important}
+#mesures li[data-s="2"] .ico,.vent[data-s="2"] .haut{background:#6d0a1e}
+.vent[data-s="2"] .fleche{color:#fff}.vent[data-s="2"] .pm{border-color:#ffffff80}.vent[data-s="2"] .reglage input{--piste:#fff}
 .note{font-size:13px;color:var(--doux);margin:14px 8px 0}
 .note a,.credits a{color:#e6a8ff}
 
@@ -268,6 +280,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
 </div></header>
 
 <main id="pVol">
+  <button id="btnActu" aria-label="Actualiser la météo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg><span id="actuTxt">Actualiser</span></button>
   <div class="bandeau" id="demo" hidden><b>Mode démo : données fictives.</b> La météo réelle n'a pas pu être chargée. Ne vous y fiez pas pour voler.<button class="pilule" id="reessayer">Réessayer</button></div>
   <div class="bandeau" id="info" role="status" hidden></div>
   <button id="zone"><i></i><span id="zoneTxt">Zone : vérification…</span></button>
@@ -586,7 +599,7 @@ function dessinerJours(){const a=[];for(let n=J_MIN;n<=J_MAX;n++){const b=el('bu
 function dessinerRuban(){const base=j0(jour);
  $('ruban').replaceChildren(...Array.from({length:144},(_,i)=>{const t=base+i*10*MIN,e=el('i');e.dataset.s=cadre(W.h,t)?verdict(mesurer(t),t).s:'n';if(t+10*MIN<Date.now())e.className='p';return e}))}
 function afficher(){if(!W)return;if(suivre){jour=0;minute=maMin()}dessinerJours();dessinerRuban();
- $('demo').hidden=W.mode!=='demo';
+ $('demo').hidden=W.mode!=='demo';texteActu();
  afficherInstant()}
 const ICO={temp:'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0M12 11v6',pluie:'M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11',nuages:'M7 18h10a4 4 0 0 0 .5-7.970A6 6 0 0 0 6 9.500 4.300 4.300 0 0 0 7 18',visi:'M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',kp:'M6 6a8.500 8.500 0 0 0 0 12M18 6a8.500 8.500 0 0 1 0 12M9 9a4.200 4.200 0 0 0 0 6M15 9a4.200 4.200 0 0 1 0 6M12 12v.01',dir:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M15.500 8.500l-2 5-5 2 2-5z',sat:'M9.500 9.500l5 5M12 7l5 5-5 5-5-5zM5 5l4 4M3 7l4-4 3.500 3.500-4 4zM17 21l4-4-3.500-3.500-4 4zM4 16a5 5 0 0 0 4 4'};
 function trace(d,cl){const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');if(cl)s.setAttribute('class',cl);p.setAttribute('d',d);s.append(p);return s}
@@ -616,6 +629,10 @@ const pas=n=>()=>{suivre=false;minute+=n;if(minute>1439){if(jour<J_MAX){jour++;m
 $('moins').onclick=pas(-1);$('plus').onclick=pas(1);
 $('maintenant').onclick=()=>{suivre=true;afficher()};
 $('reessayer').onclick=()=>charger(true);
+function texteActu(){$('actuTxt').textContent=!W||W.mode==='demo'?'Actualiser':'Actualisé à '+hm(W.a)}
+$('btnActu').onclick=async()=>{const b=$('btnActu');b.disabled=true;$('actuTxt').textContent='Actualisation…';
+ // pas plus d'un téléchargement par minute, par respect pour les services météo
+ try{if(W?.mode==='direct'&&Date.now()-W.a<MIN)await new Promise(f=>setTimeout(f,500));else await charger(true)}finally{b.disabled=false;texteActu()}};
 const CV={vent:{carte:'cVent',cle:'haut',lire:()=>P().haut},raf:{carte:'cRaf',cle:'hautRaf',lire:()=>P().hautRaf??P().haut}};
 for(const k of Object.values(CV)){const q=s=>$(k.carte).querySelector(s),mettre=z=>{if(k.cle==='haut')P().hautRaf??=P().haut;P()[k.cle]=Math.max(5,Math.min(150,z));ecrire('profils',profils);if(W){dessinerRuban();afficherInstant()}};
  q('input').oninput=e=>mettre(+e.target.value);q('.moins').onclick=()=>mettre(k.lire()-1);q('.plus').onclick=()=>mettre(k.lire()+1)}
@@ -918,7 +935,8 @@ function page(p){for(const x of['pVol','pPlanning','pInventaire','pCarte','pDron
  scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pDrones')dessinerDrones();if(p==='pInventaire'){dessinerStock();dessinerAchats();dessinerPrepa()}if(p==='pVol'&&W)afficher()}
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>page(b.dataset.p));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W){if(Date.now()-W.a>30*MIN||W.mode!=='direct')charger();else afficher()}});
-setInterval(()=>{if(!document.hidden&&W&&suivre)afficher()},MIN);
+let dernierAuto=0;
+setInterval(()=>{if(document.hidden||!W)return;if(Date.now()-W.a>30*MIN&&navigator.onLine&&Date.now()-dernierAuto>5*MIN){dernierAuto=Date.now();charger()}else if(suivre)afficher()},MIN);
 addEventListener('online',()=>{if(!W||W.mode!=='direct')charger(true);zoneDuLieu()});
 
 if(!profils.length)profils=PROFILS;if(!profils[iProfil])iProfil=0;
