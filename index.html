@@ -1151,7 +1151,7 @@ function dessinerStats(){figerKm();const[de,a,nom]=bornes(),b=bilan(de,a),tot=Ob
   table('Chantiers par travaux',...TRAVAUX.map(([k,n])=>ligne(n,nbFr(b.trav[k]||0),!b.trav[k]))),
   table('Chantiers par type de client',...CLIENTS.map(([k,n])=>ligne(n,nbFr(b.cli[k]||0),!b.cli[k])),...(b.cli['?']?[ligne('Non précisé',nbFr(b.cli['?']))]:[])),
   table('Produits utilisés',...PRODUITS.map(p=>ligne(p.nom,arr(b.litres[p.id]||0,2)+' L',!b.litres[p.id])),ligne('Total',arr(tot,2)+' L',0,'total')),
-  table('Trajets en Vito',ligne('Allers-retours',nbFr(b.voy),!b.voy),ligne('Distance parcourue',arr(b.km,0)+' km',!b.km)),
+  table('Trajets en Vito',ligne('Distance parcourue',arr(b.km,0)+' km',!b.km)),
   ...notes.map(t=>el('p',{className:'note',textContent:t})),
   el('p',{className:'note',textContent:'Seuls les chantiers marqués « Terminé » comptent. Kilomètres : aller-retour depuis le bureau pour chaque chantier, par l’itinéraire voiture de l’IGN, sans les détours.'}))}
 async function ouvrirStats(){stP='semaine';stD=0;dessinerStats();$('dStats').showModal();$('dStats').scrollTop=0;const n=++nStats;if(!bureau)return;
