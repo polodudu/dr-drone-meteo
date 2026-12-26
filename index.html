@@ -495,8 +495,8 @@ function compterSats(t){if(!sats||Math.abs(t-sats.a)>60*24*H)return null;const h
 let W=null, demande=0;
 const J_MIN=-1, J_MAX=7;
 const j0=n=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n).getTime()};
-async function json(u,ms=15000){const c=new AbortController(),x=setTimeout(()=>c.abort(),ms);
- try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(x)}}
+async function json(u,ms=15000,texte){const c=new AbortController(),x=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await(texte?r.text():r.json())}finally{clearTimeout(x)}}
 
 function lireMet(j){
  const s=j.properties.timeseries,o=[];
@@ -509,6 +509,13 @@ function lireStation(j){const noms=j.sources.map(s=>({nom:s.station_name,km:Math
  return{noms,brut:j.weather.map(w=>({t:Date.parse(w.timestamp),n:i[w.source_id]??0,raf:w.wind_gust_speed??null,visi:w.visibility==null?null:w.visibility/1000,pop:w.precipitation_probability??null,vent:w.wind_speed??null,dir:w.wind_direction??null,temp:w.temperature??null,nuages:w.cloud_cover??null,pluie:w.precipitation??null}))}}
 function lireKp(j){return j.map(r=>Array.isArray(r)?{t:r[0],kp:r[1]}:{t:r.time_tag,kp:r.kp})
  .map(r=>({t:Date.parse(String(r.t).replace(' ','T').replace(/Z?$/,'Z')),kp:Number(r.kp)})).filter(r=>r.t>j0(J_MIN)-4*H&&isFinite(r.kp))}
+// bulletin NOAA en texte : il contient le jour que le fichier principal oublie parfois juste après minuit UTC
+function lireKpTexte(x){const M='JanFebMarAprMayJunJulAugSepOctNovDec',m=n=>M.indexOf(n)/3,e=x.match(/:Issued:\s*(\d{4})\s+(\w{3})/),l=x.split(/\r?\n/),i=l.findIndex(y=>/^\s+[A-Z][a-z]{2} \d+\s+[A-Z][a-z]{2} \d+/.test(y));
+ if(!e||i<0)throw Error('Kp');const js=[...l[i].matchAll(/([A-Z][a-z]{2}) (\d+)/g)].map(d=>Date.UTC(+e[1]+(m(d[1])<m(e[2])?1:0),m(d[1]),+d[2])),o=[];
+ for(const y of l.slice(i+1,i+9)){const h=y.match(/^(\d\d)-\d\dUT(.*)/);if(h)h[2].replace(/\(.*?\)/g,'').trim().split(/\s+/).forEach((v,k)=>{if(js[k]&&v!==''&&isFinite(v))o.push({t:js[k]+h[1]*H,kp:+v})})}
+ return o}
+// les sources les plus sûres d'abord ; chaque suivante ne fait que combler les créneaux manquants
+function reunirKp(...ls){const m=new Map();for(const l of ls)for(const k of l||[])if(k.t>j0(J_MIN)-4*H&&!m.has(k.t))m.set(k.t,k);return m.size?[...m.values()].sort((a,b)=>a.t-b.t):null}
 
 function donneesDemo(){const t0=j0(J_MIN),h=[],l=[],kp=[];
  for(let i=0;i<=24*(J_MAX+2);i++){const t=t0+i*H,s=Math.sin(i/24*6.283);h.push({t,vent:16+10*Math.sin(i/9),dir:(200+i*3)%360,temp:12+5*s,nuages:50+45*Math.sin(i/7),brouillard:0,pluie:i%31>27?.8:0,pas:H});
@@ -521,19 +528,20 @@ const cleDe=l=>l.lat.toFixed(3)+','+l.lon.toFixed(3), enCours={};
 function obtenir(l,force){const c=cleDe(l);return enCours[c]??=(async()=>{await null;try{return await recuperer(l,c,force)}finally{delete enCours[c]}})()}
 async function recuperer(l,cle,force){
  const cache=reserve[cle];
- if(cache&&!force&&Date.now()-cache.a<30*MIN&&cache.st&&cache.kp&&cache.h[0].t<j0(0))return{...cache,cle,mode:'direct'};
+ if(cache&&!force&&Date.now()-cache.a<30*MIN&&cache.st&&cache.kp?.some(k=>k.t<=Date.now()&&Date.now()<k.t+3*H)&&cache.h[0].t<j0(0))return{...cache,cle,mode:'direct'};
  const q=`lat=${l.lat.toFixed(3)}&lon=${l.lon.toFixed(3)}`,hier=j0(J_MIN);
- const[m,s,k]=await Promise.allSettled([
+ const[m,s,k,k2]=await Promise.allSettled([
   json('https://api.met.no/weatherapi/locationforecast/2.0/complete?'+q).then(lireMet),
   json(`https://api.brightsky.dev/weather?${q}&max_dist=100000&date=${new Date(hier-3*H).toISOString()}&last_date=${new Date(j0(J_MAX+1)+H).toISOString()}`).then(lireStation),
-  json('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json').then(lireKp)]);
+  json('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json').then(lireKp),
+  json('https://services.swpc.noaa.gov/text/3-day-geomag-forecast.txt',15000,true).then(lireKpTexte)]);
  if(m.status!=='fulfilled')return cache&&Date.now()-cache.a<12*H?{...cache,cle,mode:'cache'}:null;
  const recent=cache&&Date.now()-cache.a<6*H?cache:{},t1=m.value[0].t,S=s.value;
  // heures passées : prévisions déjà reçues pour ce lieu, complétées par les relevés de la station
  const garde=(cache?.h||[]).filter(x=>x.t<t1&&x.t>=hier-3*H&&(!x.obs||!S));
  const obs=(S?.brut||[]).filter(x=>x.t<t1&&x.vent!=null&&!garde.some(g=>Math.abs(g.t-x.t)<90*MIN)).map(x=>({t:x.t,vent:x.vent,dir:x.dir,temp:x.temp,nuages:x.nuages,brouillard:null,pluie:x.pluie,pas:H,obs:1,n:x.n}));
  const d={a:Date.now(),h:[...garde,...obs,...m.value].sort((x,y)=>x.t-y.t),
-  st:S?{noms:S.noms,l:S.brut.map(({t,n,raf,visi,pop})=>({t,n,raf,visi,pop}))}:recent.st||null,kp:k.value||recent.kp||null};
+  st:S?{noms:S.noms,l:S.brut.map(({t,n,raf,visi,pop})=>({t,n,raf,visi,pop}))}:recent.st||null,kp:reunirKp(k.value,k2.value,...Object.values(reserve).filter(x=>Date.now()-x.a<48*H).sort((x,y)=>y.a-x.a).map(x=>x.kp))};
  reserve[cle]=d;const c=Object.keys(reserve).sort((x,y)=>reserve[y].a-reserve[x].a);for(const x of c.slice(12))delete reserve[x];
  ecrire('meteo2',reserve);return{...d,cle,mode:'direct'}}
 async function charger(force){
