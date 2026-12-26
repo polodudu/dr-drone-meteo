@@ -276,6 +276,19 @@ button.trajet{min-height:44px;text-decoration:underline}
 .contact .appel{background:var(--violet);border:0;justify-content:center;padding:6px 10px;white-space:nowrap}
 .contact .appel svg{color:#fff}
 
+/* contacts ajoutés sur le téléphone */
+.groupe{background:var(--carte);border-radius:28px;padding:14px 14px 6px;margin-top:10px}
+.groupe .haut{display:flex;align-items:center;gap:14px;padding-bottom:12px}
+.groupe h2{flex:1;min-width:0;margin:0;font-size:21px;overflow-wrap:anywhere}
+.picto{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:var(--violet)}.picto svg{width:34px;height:34px}
+.groupe .haut button{min-height:44px;padding:0 14px;border:1px solid var(--trait);border-radius:22px;background:none;font-size:14px}
+.sous{display:flex;align-items:center;gap:12px;min-height:66px;padding:8px 0;border-top:1px solid var(--trait)}
+.sous .picto{width:42px;height:42px;border-radius:14px;background:var(--fond)}.sous .picto svg{width:25px;height:25px}
+.sous>span{flex:1;min-width:0;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.sous .appel{flex:none;margin:0;background:var(--violet);border:0;padding:6px 13px;gap:7px;white-space:nowrap;font-size:14.5px}.sous .appel svg{width:17px;height:17px;color:#fff}
+@media (max-width:400px){.sous{gap:9px}.sous .appel{padding:6px 12px;font-size:14px}.sous .appel svg{display:none}}
+@media (max-width:350px){.sous .picto{width:34px;height:34px;border-radius:11px}.sous .picto svg{width:21px;height:21px}.sous>span{font-size:14px;letter-spacing:-.02em}.sous .appel{padding:6px 10px;font-size:13.5px}}
+
 /* travaux, clientèle et statistiques */
 .puces{display:flex;flex-wrap:wrap;gap:8px}
 .puces button{min-height:42px;padding:0 15px;border:1px solid var(--trait);border-radius:21px;background:var(--fond);color:#fff;font-size:14px}
@@ -439,7 +452,10 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="contact"><div class="logo"><img src="contacts/artechdrone.webp" alt="Logo Artechdrone"></div><div><h2>Artechdrone</h2><a class="appel num" href="tel:0374473721" aria-label="Appeler Artechdrone, 03 74 47 37 21"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3"/></svg>03 74 47 37 21</a></div></div>
   <div class="contact"><div class="logo"><img src="contacts/innovadrone.webp" alt="Logo Innovadrone"></div><div><h2>Innovadrone</h2><a class="appel num" href="tel:0972385678" aria-label="Appeler Innovadrone, 09 72 38 56 78"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3"/></svg>09 72 38 56 78</a></div></div>
   <div class="contact"><div class="logo plein"><img src="contacts/tour-de-controle.svg" alt="Dessin d'une tour de contrôle"></div><div><h2>Tour de contrôle St&nbsp;Nazaire</h2><a class="appel num" href="tel:+33240150890" aria-label="Appeler la tour de contrôle de Saint-Nazaire, +33 2 40 15 08 90"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3"/></svg>+33 2 40 15 08 90</a></div></div>
-  <p class="note">Touchez un numéro pour appeler.</p>
+  <div class="contact"><div class="logo"><img src="contacts/tollens.webp" alt="Logo Tollens"></div><div><h2>Tollens Quimper</h2><a class="appel num" href="tel:0298902770" aria-label="Appeler Tollens Quimper, 02 98 90 27 70"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3"/></svg>02 98 90 27 70</a></div></div>
+  <div id="lPrives"></div>
+  <button class="pilule sec" id="cAjout" style="width:100%;margin-top:16px">Ajouter un contact</button>
+  <p class="note">Touchez un numéro pour appeler. Les contacts que vous ajoutez restent sur ce téléphone.</p>
 </main>
 
 <main id="pDrones" hidden>
@@ -488,7 +504,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Satellites :</b> positions calculées dans l'appli à partir des orbites publiées par <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Visibles : au-dessus de l'horizon. Verrouillés : estimation, à plus de 15° de hauteur. Les bâtiments, les arbres et le récepteur du drone peuvent réduire ce nombre.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
-    <p><b>Vie privée :</b> planning, coordonnées des clients, inventaire, listes de matériel, carte Castorama, véhicule, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
+    <p><b>Vie privée :</b> planning, coordonnées des clients, contacts ajoutés, inventaire, listes de matériel, carte Castorama, véhicule, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
   </div>
 </main>
@@ -539,6 +555,17 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <label class="lab" for="vNote">Notes</label><textarea class="txt" id="vNote" maxlength="1000"></textarea>
     <p class="err" id="vErr" role="alert" hidden></p>
     <div class="actions"><button class="pilule" type="submit">Enregistrer</button><button class="pilule sec" type="button" id="vAnnuler">Annuler</button></div>
+  </form>
+</dialog>
+
+<dialog id="dCon" aria-labelledby="cTitre">
+  <form id="fCon" novalidate>
+    <div class="tete"><h2 id="cTitre"></h2><button type="button" class="pilule sec" id="cFermer">Fermer</button></div>
+    <label class="lab" for="cNom">Nom du contact</label><input class="txt" id="cNom" maxlength="60" autocomplete="off" placeholder="Entreprise ou personne">
+    <label class="lab" for="cLignes">Numéros, un par ligne</label><textarea class="txt" id="cLignes" rows="5" maxlength="2000" style="min-height:150px" placeholder="Électricité 06 00 00 00 00&#10;Eau 06 00 00 00 00"></textarea>
+    <p class="err" id="cErr" role="alert" hidden></p>
+    <div class="actions"><button class="pilule" type="submit">Enregistrer</button><button type="button" class="pilule dang" id="cSuppr">Supprimer</button></div>
+    <p class="note" style="margin-left:0;margin-right:0">Le pictogramme se choisit d'après les mots : électricité, eau, toit… Ces numéros restent sur ce téléphone et sont inclus dans la sauvegarde.</p>
   </form>
 </dialog>
 
@@ -1313,7 +1340,7 @@ const estLieu=x=>objet(x)&&txt(x.nom)&&num(x.lat)&&num(x.lon), estListe=x=>Array
 const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.note,txt)&&(c.etat==null||['','commence','termine'].includes(c.etat))&&facult(c.produits,o=>objet(o)&&Object.values(o).every(num))&&facult(c.travaux,l=>Array.isArray(l)&&l.every(txt))&&facult(c.clientele,txt)&&facult(c.km,num)&&facult(c.lat,num)&&facult(c.lon,num)),
  prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,bureau:x=>x===null||estLieu(x),carteCasto:x=>x===null||txt(x)&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x),
  profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)&&facult(p.pop,num)),iProfil:num,
- vehicule:x=>objet(x)&&['km','vidKm','pav','par'].every(k=>facult(x[k],num))&&['vid','ct','ass'].every(k=>facult(x[k],d=>txt(d)&&/^\d{4}-\d\d-\d\d$/.test(d)))&&['plaque','pneu','note'].every(k=>facult(x[k],txt)),
+ contacts:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.nom)&&Array.isArray(c.lignes)&&c.lignes.every(l=>objet(l)&&txt(l.nom)&&txt(l.tel)&&/^[\d+ ]{3,25}$/.test(l.tel))),vehicule:x=>objet(x)&&['km','vidKm','pav','par'].every(k=>facult(x[k],num))&&['vid','ct','ass'].every(k=>facult(x[k],d=>txt(d)&&/^\d{4}-\d\d-\d\d$/.test(d)))&&['plaque','pneu','note'].every(k=>facult(x[k],txt)),
  unites:x=>objet(x)&&['kmh','ms','kt'].includes(x.vent)&&['c','f'].includes(x.temp)&&['m','ft'].includes(x.dist),nuitOk:x=>typeof x==='boolean'};
 const svDire=t=>{$('svMsg').textContent=t;$('svMsg').hidden=!t};
 function svDate(){const d=lire('sauveLe',null);$('svDate').textContent=d?'Dernière sauvegarde : '+new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' à '+hm(d):'Aucune sauvegarde pour le moment.'}
@@ -1370,6 +1397,27 @@ function ficheDrone(d){$('drTitre').textContent=d.nom;
  $('drCorps').replaceChildren(el('p',{className:'avis',textContent:d.avis}),...d.sections.flatMap(([t,l])=>[el('h3',{textContent:t}),el('dl',{},...l.map(([a,v])=>el('div',{className:v===NC?'nc':''},el('dt',{textContent:a}),el('dd',{textContent:v}))))]),
   el('p',{className:'note'},'Données publiées par le fabricant, relevées le 25 décembre 2026. Le manuel de votre appareil fait foi. ',...d.liens.map(([t,u])=>el('a',{href:u,target:'_blank',rel:'noopener',textContent:t}))));
  $('dDrone').showModal();$('dDrone').scrollTop=0}
+/* ---------- contacts ajoutés par l'utilisateur ---------- */
+let mesContacts=lire('contacts',[]),conEdite=null;
+const TEL='M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3',
+ PICTOS=[[/[ée]lectri|courant/i,'M13 2.500 5 13.500h6l-1 8 8-11h-6z'],[/\beau\b|plomb|pompe/i,'M12 3c3.500 4.200 6 7.300 6 10.700a6 6 0 0 1-12 0C6 10.300 8.500 7.200 12 3zM9 14a3 3 0 0 0 2.500 3'],
+  [/plat|terrasse/i,'M2.500 9h19v3h-19zM5 12v8.500h14V12M10 20.500V16h4v4.500M7 9V6h3v3'],[/toit|couvr|ardoise/i,'M2.500 12 12 4l9.500 8M5 10.500v10h14v-10M10 20.500V15h4v5.500'],
+  [/airbus|avion|a[ée]ro/i,'M12 2.500c1 0 1.600 1.300 1.600 3v4L21.500 14v2l-7.900-2.300v4.200l2.400 1.800v1.600l-4-1-4 1v-1.600l2.400-1.800v-4.200L2.500 16v-2l7.900-4.500v-4c0-1.700.6-3 1.600-3z'],
+  [/s[ée]curit|gardien|accueil/i,'M12 3l7.500 2.800v5.400c0 4.600-3 8-7.500 9.800-4.500-1.800-7.500-5.200-7.500-9.800V5.800zM9 12l2.200 2.200L15.200 10'],[/magasin|boutique/i,'M4 10v10h16V10M3 10l2-6h14l2 6zM9.500 20v-5.500h5V20']],
+ PERSONNE='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.5-4 3.500-6 7.500-6s7 2 7.500 6',picto=t=>el('div',{className:'picto'},trace((PICTOS.find(x=>x[0].test(t))||[0,PERSONNE])[1]));
+function dessinerContacts(){$('lPrives').replaceChildren(...mesContacts.map(c=>{const m=el('button',{textContent:'Modifier'});m.setAttribute('aria-label','Modifier '+c.nom);m.onclick=()=>ouvrirContact(c);
+ return el('div',{className:'groupe'},el('div',{className:'haut'},picto(c.nom),el('h2',{textContent:c.nom}),m),...c.lignes.map(l=>{const a=el('a',{className:'appel num',href:'tel:'+l.tel.replace(/[^\d+]/g,'')},trace(TEL),l.tel);a.setAttribute('aria-label',`Appeler ${l.nom||c.nom}, ${l.tel}`);return el('div',{className:'sous'},picto(l.nom),el('span',{textContent:l.nom||'Téléphone'}),a)}))}))}
+function ouvrirContact(c){conEdite=c;$('cTitre').textContent=c?'Modifier le contact':'Nouveau contact';$('cNom').value=c?c.nom:'';$('cLignes').value=c?c.lignes.map(l=>(l.nom+' '+l.tel).trim()).join('\n'):'';$('cSuppr').hidden=!c;$('cErr').hidden=true;$('dCon').showModal();$('dCon').scrollTop=0}
+$('cAjout').onclick=()=>ouvrirContact(null);$('cFermer').onclick=()=>$('dCon').close();
+$('fCon').onsubmit=e=>{e.preventDefault();const non=(i,t)=>{$('cErr').textContent=t;$('cErr').hidden=false;$(i).focus()},nom=$('cNom').value.trim(),lignes=[];if(!nom)return non('cNom','Indiquez le nom du contact.');
+ for(const t of $('cLignes').value.split('\n').map(x=>x.trim()).filter(Boolean)){const m=[...t.matchAll(/(?:\+\s?)?\d(?:[\s.\-\u00a0]?\d){2,14}/g)].pop();if(!m)return non('cLignes',`Il manque un numéro sur la ligne « ${t.slice(0,40)} ».`);
+  let tel=m[0].replace(/[\s.\-\u00a0]+/g,' ');if(/^0\d{9}$/.test(tel.replace(/ /g,'')))tel=tel.replace(/ /g,'').replace(/(\d\d)(?=\d)/g,'$1 ');
+  lignes.push({nom:(t.slice(0,m.index)+' '+t.slice(m.index+m[0].length)).replace(/\(\s+/g,'(').replace(/\s+\)/g,')').replace(/\s+/g,' ').replace(/^[\s:;,.\-•]+|[\s:;,.\-]+$/g,''),tel})}
+ if(!lignes.length)return non('cLignes','Indiquez au moins un numéro.');
+ if(conEdite)Object.assign(conEdite,{nom,lignes});else mesContacts.push({nom,lignes});ecrire('contacts',mesContacts);navigator.storage?.persist?.().catch(()=>{});$('dCon').close();dessinerContacts()};
+$('cSuppr').onclick=()=>{if(conEdite&&confirm(`Supprimer le contact « ${conEdite.nom} » ?`)){mesContacts=mesContacts.filter(c=>c!==conEdite);ecrire('contacts',mesContacts);$('dCon').close();dessinerContacts()}};
+dessinerContacts();
+
 /* ---------- mon véhicule ---------- */
 let veh=lire('vehicule',{});
 const dateFr=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),nbFr=n=>n.toLocaleString('fr-FR'),
