@@ -284,12 +284,18 @@ button.trajet{min-height:44px;text-decoration:underline}
 .dTexte h2{margin:0;font-size:25px}
 .dTexte p{font-size:14px;color:var(--doux);margin:2px 0 12px}
 .dTexte .pilule{width:100%}
-#dDrone h3{font:500 19px/1.2 var(--titre);margin:20px 0 4px}
-#dDrone dl>div{display:grid;grid-template-columns:42% 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--trait);font-size:15px}
-#dDrone dt{color:var(--doux)}#dDrone dd{margin:0;font-weight:500;overflow-wrap:anywhere}
-#dDrone .nc dd{color:var(--inconnu);font-weight:400}
-#dDrone .avis{margin-top:14px;padding:12px 16px;border-radius:18px;background:var(--fond);font-size:14px}
-#dDrone .note{margin-left:0;margin-right:0}
+:is(#dDrone,#dVeh) h3{font:500 19px/1.2 var(--titre);margin:20px 0 4px}
+:is(#dDrone,#dVeh) dl>div{display:grid;grid-template-columns:42% 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--trait);font-size:15px}
+:is(#dDrone,#dVeh) dt{color:var(--doux)}:is(#dDrone,#dVeh) dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+:is(#dDrone,#dVeh) .nc dd{color:var(--inconnu);font-weight:400}
+:is(#dDrone,#dVeh) .avis{margin-top:14px;padding:12px 16px;border-radius:18px;background:var(--fond);font-size:14px}
+:is(#dDrone,#dVeh) .note{margin-left:0;margin-right:0}
+button.scene{display:block;width:100%;padding:0;border:0;cursor:pointer}
+.scene.veh{height:212px}.scene.veh img{inset:14px 12px;width:calc(100% - 24px);height:calc(100% - 28px);filter:drop-shadow(0 10px 12px #1a003366)}
+#dVeh dd[data-s="1"]{color:var(--moyen)}#dVeh dd[data-s="2"]{color:var(--non)}
+.dTexte p.alerte{color:var(--moyen);font-weight:600}.dTexte p.alerte[data-s="2"]{color:var(--non)}
+#dVeh .duo{grid-template-columns:1fr 1fr}
+.plaque{display:inline-block;padding:2px 10px;border-radius:6px;background:#fff;color:#170030;font-weight:600;letter-spacing:.03em;white-space:nowrap}
 
 /* réglages et formulaires */
 h2{font:500 24px/1.2 var(--titre);margin:28px 0 8px}
@@ -419,6 +425,9 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
 <main id="pDrones" hidden>
   <div class="titreI" style="margin-bottom:0"><h1>Mes drones</h1></div>
   <div id="lDrones"></div>
+  <div class="titreI" style="margin:34px 0 0"><h1>Mon véhicule</h1></div>
+  <article class="drone"><button class="scene veh" id="vPhoto" aria-label="Informations du Mercedes Vito"><img src="vehicule/vito.webp" alt="Mercedes Vito aux couleurs de Dr. Drone" draggable="false"></button>
+    <div class="dTexte"><h2>Mercedes Vito</h2><p>Année 2021</p><p class="alerte" id="vAlerte" hidden></p><button class="pilule" id="vInfos">Informations</button></div></article>
 </main>
 
 <section id="pCarte" hidden>
@@ -459,7 +468,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Satellites :</b> positions calculées dans l'appli à partir des orbites publiées par <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Visibles : au-dessus de l'horizon. Verrouillés : estimation, à plus de 15° de hauteur. Les bâtiments, les arbres et le récepteur du drone peuvent réduire ce nombre.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
-    <p><b>Vie privée :</b> planning, coordonnées des clients, inventaire, listes de matériel, carte Castorama, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
+    <p><b>Vie privée :</b> planning, coordonnées des clients, inventaire, listes de matériel, carte Castorama, véhicule, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
   </div>
 </main>
@@ -494,6 +503,23 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
 <dialog id="dDrone" aria-labelledby="drTitre">
   <div class="tete"><h2 id="drTitre"></h2><button class="pilule sec" id="drFermer">Fermer</button></div>
   <div id="drCorps"></div>
+</dialog>
+
+<dialog id="dVeh" aria-labelledby="vTitre">
+  <div class="tete"><h2 id="vTitre">Mercedes Vito</h2><button type="button" class="pilule sec" id="vFermer">Fermer</button></div>
+  <div id="vFiche"><div id="vCorps"></div><div class="actions"><button class="pilule" id="vModifier" style="width:100%">Modifier les informations</button></div>
+    <p class="note">Ces informations restent sur ce téléphone et sont incluses dans la sauvegarde.</p></div>
+  <form id="fVeh" novalidate hidden>
+    <div class="duo"><div><label class="lab" for="vPlaque">Plaque</label><input class="txt" id="vPlaque" autocomplete="off" autocapitalize="characters" maxlength="12"></div><div><label class="lab" for="vKm">Kilométrage</label><input class="txt" id="vKm" inputmode="numeric" autocomplete="off"></div></div>
+    <div class="duo"><div><label class="lab" for="vVid">Dernière vidange</label><input class="txt" type="date" id="vVid"></div><div><label class="lab" for="vVidKm">Faite à (km)</label><input class="txt" id="vVidKm" inputmode="numeric" autocomplete="off"></div></div>
+    <label class="lab" for="vCt">Dernier contrôle technique</label><input class="txt" type="date" id="vCt">
+    <div class="duo"><div><label class="lab" for="vPav">Pneus avant (bar)</label><input class="txt" id="vPav" inputmode="decimal" autocomplete="off"></div><div><label class="lab" for="vPar">Pneus arrière (bar)</label><input class="txt" id="vPar" inputmode="decimal" autocomplete="off"></div></div>
+    <label class="lab" for="vPneu">Taille des pneus</label><input class="txt" id="vPneu" autocomplete="off" maxlength="40">
+    <label class="lab" for="vAss">Échéance de l'assurance</label><input class="txt" type="date" id="vAss">
+    <label class="lab" for="vNote">Notes</label><textarea class="txt" id="vNote" maxlength="1000"></textarea>
+    <p class="err" id="vErr" role="alert" hidden></p>
+    <div class="actions"><button class="pilule" type="submit">Enregistrer</button><button class="pilule sec" type="button" id="vAnnuler">Annuler</button></div>
+  </form>
 </dialog>
 
 <dialog id="dCourbe" aria-labelledby="coTitre">
@@ -1206,6 +1232,7 @@ const estLieu=x=>objet(x)&&txt(x.nom)&&num(x.lat)&&num(x.lon), estListe=x=>Array
 const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.note,txt)&&(c.etat==null||['','commence','termine'].includes(c.etat))&&facult(c.produits,o=>objet(o)&&Object.values(o).every(num))&&facult(c.lat,num)&&facult(c.lon,num)),
  prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,bureau:x=>x===null||estLieu(x),carteCasto:x=>x===null||txt(x)&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x),
  profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)&&facult(p.pop,num)),iProfil:num,
+ vehicule:x=>objet(x)&&['km','vidKm','pav','par'].every(k=>facult(x[k],num))&&['vid','ct','ass'].every(k=>facult(x[k],d=>txt(d)&&/^\d{4}-\d\d-\d\d$/.test(d)))&&['plaque','pneu','note'].every(k=>facult(x[k],txt)),
  unites:x=>objet(x)&&['kmh','ms','kt'].includes(x.vent)&&['c','f'].includes(x.temp)&&['m','ft'].includes(x.dist),nuitOk:x=>typeof x==='boolean'};
 const svDire=t=>{$('svMsg').textContent=t;$('svMsg').hidden=!t};
 function svDate(){const d=lire('sauveLe',null);$('svDate').textContent=d?'Dernière sauvegarde : '+new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' à '+hm(d):'Aucune sauvegarde pour le moment.'}
@@ -1262,6 +1289,37 @@ function ficheDrone(d){$('drTitre').textContent=d.nom;
  $('drCorps').replaceChildren(el('p',{className:'avis',textContent:d.avis}),...d.sections.flatMap(([t,l])=>[el('h3',{textContent:t}),el('dl',{},...l.map(([a,v])=>el('div',{className:v===NC?'nc':''},el('dt',{textContent:a}),el('dd',{textContent:v}))))]),
   el('p',{className:'note'},'Données publiées par le fabricant, relevées le 25 décembre 2026. Le manuel de votre appareil fait foi. ',...d.liens.map(([t,u])=>el('a',{href:u,target:'_blank',rel:'noopener',textContent:t}))));
  $('dDrone').showModal();$('dDrone').scrollTop=0}
+/* ---------- mon véhicule ---------- */
+let veh=lire('vehicule',{});
+const dateFr=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),nbFr=n=>n.toLocaleString('fr-FR'),
+ dansAns=(d,n)=>{const x=new Date(d+'T12:00'),j=x.getDate();x.setFullYear(x.getFullYear()+n);if(x.getDate()!==j)x.setDate(0);return iso(x)},
+ resteJ=d=>Math.round((new Date(d+'T12:00')-new Date(iso(new Date())+'T12:00'))/864e5),niveau=d=>{const n=resteJ(d);return n<0?2:n<=60?1:0};
+// camionnette : contrôle technique tous les 2 ans, contrôle pollution entre les deux (service-public.gouv.fr)
+function echeances(){const l=[];if(veh.ct){const p=dansAns(veh.ct,1),c=dansAns(veh.ct,2);if(resteJ(p)>=-60)l.push(['Contrôle pollution',p]);l.push(['Prochain contrôle technique',c])}if(veh.ass)l.push(["Échéance de l'assurance",veh.ass]);return l}
+function vehAlerte(){const e=echeances().filter(x=>niveau(x[1])).sort((a,b)=>a[1].localeCompare(b[1]))[0],a=$('vAlerte');a.hidden=!e;if(e){a.dataset.s=niveau(e[1]);a.textContent=`${e[0]} : ${niveau(e[1])===2?'dépassé depuis le':'avant le'} ${dateFr(e[1])}`}}
+function vehFiche(){const V='À renseigner',ech=Object.fromEntries(echeances()),bar=x=>x==null?V:nbFr(x)+' bar',
+  sec=[['Véhicule',[['Modèle','Mercedes Vito'],['Année','2021'],['Plaque',veh.plaque?el('span',{className:'plaque num',textContent:veh.plaque}):V],['Kilométrage',veh.km!=null?nbFr(veh.km)+' km':V]]],
+   ['Entretien',[['Dernière vidange',veh.vid?dateFr(veh.vid):V],['Faite à',veh.vidKm!=null?nbFr(veh.vidKm)+' km':V],...(veh.km!=null&&veh.vidKm!=null&&veh.km>=veh.vidKm?[['Parcouru depuis',nbFr(veh.km-veh.vidKm)+' km']]:[])]],
+   ['Contrôle technique',[['Dernier contrôle',veh.ct?dateFr(veh.ct):V],...['Contrôle pollution','Prochain contrôle technique'].filter(k=>ech[k]).map(k=>[k,'avant le '+dateFr(ech[k]),niveau(ech[k])])]],
+   ['Pneus',[['Pression avant',bar(veh.pav)],['Pression arrière',bar(veh.par)],['Taille',veh.pneu||V]]],
+   ['Assurance',[['Échéance',veh.ass?dateFr(veh.ass):V,veh.ass?niveau(veh.ass):0]]]];
+ $('vCorps').replaceChildren(...sec.flatMap(([t,l])=>[el('h3',{textContent:t}),el('dl',{},...l.map(([a,v,n])=>el('div',{className:v===V?'nc':''},el('dt',{textContent:a}),el('dd',{data:{s:n||0}},v))))]),
+  ...(veh.ct?[el('p',{className:'note',textContent:'Dates calculées pour une camionnette (genre CTTE sur la carte grise). Celles du procès-verbal font foi.'})]:[]),
+  ...(veh.note?[el('h3',{textContent:'Notes'}),el('p',{style:'white-space:pre-wrap;margin:6px 0 0',textContent:veh.note})]:[]));
+ $('fVeh').hidden=true;$('vFiche').hidden=false;$('dVeh').scrollTop=0}
+const V_CH={vPlaque:'plaque',vKm:'km',vVid:'vid',vVidKm:'vidKm',vCt:'ct',vPav:'pav',vPar:'par',vPneu:'pneu',vAss:'ass',vNote:'note'};
+$('vPhoto').onclick=$('vInfos').onclick=()=>{vehFiche();$('dVeh').showModal();$('dVeh').scrollTop=0};
+$('vModifier').onclick=()=>{for(const i in V_CH){const v=veh[V_CH[i]];$(i).value=v==null?'':typeof v==='number'?String(v).replace('.',','):v}$('vVid').max=$('vCt').max=iso(new Date());$('vErr').hidden=true;$('vFiche').hidden=true;$('fVeh').hidden=false;$('dVeh').scrollTop=0};
+$('vAnnuler').onclick=vehFiche;
+$('fVeh').onsubmit=e=>{e.preventDefault();const n={},non=(i,t)=>{$('vErr').textContent=t;$('vErr').hidden=false;$(i).focus()};
+ for(const i in V_CH){const k=V_CH[i],t=$(i).value.trim();if(!t){if($(i).validity.badInput)return non(i,'Cette date est incomplète.');continue}
+  if(k==='km'||k==='vidKm'){const x=t.replace(/[\s.]|km/gi,'');if(!/^\d{1,7}$/.test(x))return non(i,'Indiquez les kilomètres en chiffres, par exemple 85000.');n[k]=+x}
+  else if(k==='pav'||k==='par'){const x=+t.replace(',','.').replace(/\s|bars?/gi,'');if(!(x>=1&&x<=7))return non(i,'Indiquez la pression en bar, par exemple 3,2.');n[k]=x}
+  else if((k==='vid'||k==='ct')&&t>iso(new Date()))return non(i,'Cette date est dans le futur : indiquez la dernière fois que cela a été fait.');
+  else n[k]=k==='plaque'?t.toUpperCase().replace(/^([A-Z]{2})[\s-]?(\d{3})[\s-]?([A-Z]{2})$/,'$1-$2-$3'):t}
+ veh=n;ecrire('vehicule',veh);navigator.storage?.persist?.().catch(()=>{});vehAlerte();vehFiche()};
+$('vFermer').onclick=()=>$('dVeh').close();$('dVeh').onclick=e=>{if(e.target===$('dVeh'))$('dVeh').close()};
+vehAlerte();
 $('drFermer').onclick=()=>$('dDrone').close();$('dDrone').onclick=e=>{if(e.target===$('dDrone'))$('dDrone').close()};
 
 /* ---------- navigation ---------- */
