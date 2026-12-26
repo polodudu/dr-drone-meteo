@@ -255,6 +255,15 @@ button.trajet{min-height:44px;text-decoration:underline}
 #maCarte{height:min(58dvh,430px);border-radius:22px;overflow:hidden;background:var(--carte2);z-index:0}
 #maCarte .leaflet-control-attribution{font-size:10px;color:#222}#maCarte .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:22px;color:#170030}
 #maAdr{margin-bottom:10px}
+#ma3D{position:relative;height:min(58dvh,430px);border-radius:22px;overflow:hidden;background:linear-gradient(#5a3a8c,#23064d)}
+#ma3D canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#ma3Dtxt{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;pointer-events:none}
+#maNord{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;background:#170030b0;display:grid;place-items:center;font-weight:600;font-size:13px;pointer-events:none}
+#maNord::before{content:'';position:absolute;top:3px;border:5px solid transparent;border-bottom:7px solid var(--non);border-top:0}
+#carteCasto{display:block;width:min(100%,250px);margin:14px auto 0;padding:0;border:0;background:none}
+#carteCasto img,#ccGrand{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 18px #000a)}
+#dCarte{background:#f2f1f6;color:#170030}#dCarte #ccFermer{color:#fff}#dCarte .pilule.sec{color:#170030;border-color:#170030}
+#ccGrand{width:auto;max-width:100%;max-height:74dvh;margin:4px auto 0;filter:none}
 @media (max-width:350px){.go{padding:0 11px;font-size:14px}.go svg{display:none}.maison{right:61px}.job:has(.go) .h{font-size:21px}}
 .contact .appel{background:var(--violet);border:0;justify-content:center;padding:6px 10px;white-space:nowrap}
 .contact .appel svg{color:#fff}
@@ -381,6 +390,13 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
       <div id="pCopie" hidden><label class="lab" for="pSource">Reprendre la liste d'un autre chantier</label><select id="pSource" class="txt" style="background:var(--carte)"></select></div>
     </div>
   </section>
+  <section class="achats" aria-labelledby="ccTitre">
+    <h2 id="ccTitre">Carte Castorama Pro</h2>
+    <div id="ccSans"><p class="note" style="margin-top:0">Choisissez la capture d'écran de votre carte : elle sera détourée automatiquement. Elle reste uniquement sur ce téléphone.</p><button class="pilule" id="ccAjout" style="margin-top:12px">Ajouter ma carte</button></div>
+    <button id="carteCasto" aria-label="Agrandir la carte Castorama Pro" hidden><img alt="Carte Castorama Pro"></button>
+    <p class="err" id="ccErr" role="alert" hidden></p>
+    <input type="file" id="ccFichier" accept="image/*" hidden>
+  </section>
 </main>
 
 <main id="pContacts" hidden>
@@ -423,7 +439,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="actions"><button class="pilule" id="svFaire">Sauvegarder</button><button class="pilule sec" id="svRemettre">Restaurer</button></div>
   <input type="file" id="svFichier" hidden>
   <p class="note" id="svMsg" role="status" hidden style="color:#fff"></p>
-  <p class="note">Le fichier contient le planning, les coordonnées des clients, l'inventaire, les listes, les lieux et les réglages. Il n'est pas protégé : gardez-le dans un endroit sûr.</p>
+  <p class="note">Le fichier contient le planning, les coordonnées des clients, la carte Castorama, l'inventaire, les listes, les lieux et les réglages. Il n'est pas protégé : gardez-le dans un endroit sûr.</p>
   <div class="credits">
     <h2>D'où viennent les données</h2>
     <p><b>Vent à 10 m, température, pluie, nuages, brouillard :</b> <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Valeurs interpolées. Au-delà de 2 à 3 jours, la prévision est donnée toutes les 6 heures : c'est une tendance.</p>
@@ -433,7 +449,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Satellites :</b> positions calculées dans l'appli à partir des orbites publiées par <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Visibles : au-dessus de l'horizon. Verrouillés : estimation, à plus de 15° de hauteur. Les bâtiments, les arbres et le récepteur du drone peuvent réduire ce nombre.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
-    <p><b>Vie privée :</b> planning, coordonnées des clients, inventaire, listes de matériel, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
+    <p><b>Vie privée :</b> planning, coordonnées des clients, inventaire, listes de matériel, carte Castorama, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
   </div>
 </main>
@@ -498,10 +514,17 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   </form>
 </dialog>
 
+<dialog id="dCarte" aria-label="Carte Castorama Pro">
+  <img id="ccGrand" alt="Carte Castorama Pro avec son code-barres">
+  <div class="actions" style="justify-content:center"><button class="pilule" id="ccFermer">Fermer</button><button class="pilule sec" id="ccChanger">Changer</button><button class="pilule sec" id="ccRetirer">Retirer</button></div>
+</dialog>
+
 <dialog id="dMaison" aria-labelledby="maTitre">
-  <div class="tete"><h2 id="maTitre">Vue du ciel</h2><button class="pilule sec" id="maFermer">Fermer</button></div>
+  <div class="tete"><h2 id="maTitre">Le bâtiment</h2><button class="pilule sec" id="maFermer">Fermer</button></div>
   <p class="d" id="maAdr"></p>
+  <div class="choix"><button id="maVue2">Photo</button><button id="maVue3">Vue 3D</button></div>
   <div id="maCarte"></div>
+  <div id="ma3D" hidden><canvas id="maToile" role="img" aria-label="Vue 3D du bâtiment et de ses alentours"></canvas><div id="maNord" aria-hidden="true">N</div><div id="ma3Dtxt" role="status"></div></div>
   <p class="d" id="maNote" style="margin-top:10px"></p>
 </dialog>
 
@@ -923,12 +946,81 @@ etatBureau();
 
 /* maison vue du ciel : photo aérienne IGN */
 let carteM=null,rondM=null;
-function ouvrirMaison(c){$('maAdr').textContent=c.adresse;const ok=c.lat!=null&&window.L;$('maCarte').hidden=!ok;$('dMaison').showModal();
- $('maNote').textContent=c.lat==null?'Cette adresse n’a pas été reconnue. Ouvrez le chantier et choisissez l’adresse dans la liste proposée.':!window.L?'La vue du ciel demande une connexion internet.':'Photo aérienne IGN, qui peut dater de quelques années. Le rond marque l’adresse, parfois au bord de la route : déplacez l’image si besoin.';
- if(!ok)return;const p=[c.lat,c.lon];
+let maC=null;
+function ouvrirMaison(c){maC=c;$('maAdr').textContent=c.adresse;$('dMaison').querySelector('.choix').hidden=c.lat==null;$('dMaison').showModal();vueMaison(false)}
+function vueMaison(en3D){const c=maC,ok=c.lat!=null;$('maVue2').setAttribute('aria-pressed',!en3D);$('maVue3').setAttribute('aria-pressed',en3D);$('ma3D').hidden=!ok||!en3D;$('maCarte').hidden=!ok||en3D||!window.L;
+ if(!ok){$('maNote').textContent='Cette adresse n’a pas été reconnue. Ouvrez le chantier et choisissez l’adresse dans la liste proposée.';return}
+ if(en3D)return ouvrir3D(c);
+ $('maNote').textContent=!window.L?'La photo demande une connexion internet.':'Photo aérienne IGN, qui peut dater de quelques années. Le rond marque l’adresse, parfois au bord de la route : déplacez l’image si besoin.';
+ if(!window.L)return;const p=[c.lat,c.lon];
  if(!carteM){carteM=L.map('maCarte',{maxZoom:20,minZoom:12});carteM.attributionControl.setPrefix('');L.tileLayer(wmts('ORTHOIMAGERY.ORTHOPHOTOS','jpeg'),{maxZoom:20,maxNativeZoom:19,attribution:'© IGN'}).addTo(carteM);rondM=L.circleMarker(p,{radius:20,color:'#cc33ff',weight:4,fill:false}).addTo(carteM)}
  carteM.invalidateSize();carteM.setView(p,19,{animate:false});rondM.setLatLng(p)}
-$('maFermer').onclick=()=>$('dMaison').close();$('dMaison').addEventListener('click',e=>{if(e.target===$('dMaison'))$('dMaison').close()});
+$('maVue2').onclick=()=>vueMaison(false);$('maVue3').onclick=()=>vueMaison(true);
+
+/* vue 3D : relief laser de l'IGN (LiDAR HD, toits et arbres compris) habillé de la photo aérienne, dessiné sans bibliothèque */
+const N3=200,S3=80,TX=1024,modeles=new Map();let m3=null,cam=null,n3=0,dem3=0;
+async function modele3D(c){const k=c.lat.toFixed(6)+','+c.lon.toFixed(6);if(modeles.has(k))return modeles.get(k);
+ const x=c.lon*rad*6378137,y=6378137*Math.log(Math.tan(Math.PI/4+c.lat*rad/2)),d=S3/2/Math.cos(c.lat*rad),boite=[x-d,y-d,x+d,y+d].map(v=>v.toFixed(2)).join(',');
+ const wms=async(couche,n,f)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),25000);try{const q=await fetch(`https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${couche}&STYLES=&CRS=EPSG:3857&BBOX=${boite}&WIDTH=${n}&HEIGHT=${n}&FORMAT=${encodeURIComponent(f)}`,{signal:a.signal});if(!q.ok)throw Error('HTTP '+q.status);return await q.blob()}finally{clearTimeout(t)}};
+ const relief=async couche=>{const b=await(await wms(couche,N3,'image/x-bil;bits=32')).arrayBuffer();if(b.byteLength!==N3*N3*4)throw Error('relief');const h=new Float32Array(b),v=h.filter(z=>z>-500&&z<5000);if(v.length<h.length*.6||Math.max(...v)-Math.min(...v)<.5)throw Error('vide');const bas=Math.min(...v);return h.map(z=>z>-500&&z<5000?z:bas)};
+ const photo=wms('ORTHOIMAGERY.ORTHOPHOTOS',TX,'image/jpeg').then(async b=>{const im=await createImageBitmap(b),t=el('canvas',{width:TX,height:TX}),g=t.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,TX,TX);return new Uint32Array(g.getImageData(0,0,TX,TX).data.buffer)});
+ photo.catch(()=>{});let h,laser=true;
+ try{h=await relief('IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93')}catch(e){if(e.name==='TypeError'||e.name==='AbortError')throw e;laser=false;h=await relief('ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES.MNS')}
+ const tex=await photo,pas=S3/(N3-1),n=N3*N3,lum=new Float32Array(n),tri=h.slice().sort(),sol=tri[n*.1|0];
+ for(let j=0;j<N3;j++)for(let i=0;i<N3;i++){const a=h[j*N3+Math.max(0,i-1)],b=h[j*N3+Math.min(N3-1,i+1)],e=h[Math.max(0,j-1)*N3+i],f=h[Math.min(N3-1,j+1)*N3+i],nx=(a-b)/(2*pas),nz=(e-f)/(2*pas),l=Math.hypot(nx,1,nz);lum[j*N3+i]=.62+.5*Math.max(0,(-.45*nx+.8+.4*nz)/l)}
+ const m={h,lum,tex,laser,sol,haut:tri[n*.995|0]-sol,pas};modeles.set(k,m);if(modeles.size>4)modeles.delete(modeles.keys().next().value);return m}
+async function ouvrir3D(c){const n=++n3;m3=null;$('ma3Dtxt').textContent='Chargement de la vue 3D…';$('maNord').hidden=true;$('maNote').textContent='';$('maToile').getContext('2d').clearRect(0,0,9999,9999);
+ try{const m=await modele3D(c);if(n!==n3||maC!==c)return;m3=m;cam={a:.6,p:.75,d:62,x:0,z:0,y:m.h[(N3>>1)*N3+(N3>>1)]};$('ma3Dtxt').textContent='';$('maNord').hidden=false;dessiner3D(1);
+  $('maNote').textContent=`Un doigt pour tourner, deux doigts pour zoomer et déplacer. ${m.laser?'Relief laser IGN':'Relief IGN approché, le relevé laser manque ici'}, d'une date qui peut différer de la photo. Les murs sont approximatifs : la photo est prise d'en haut.`}
+ catch(e){if(n!==n3)return;$('ma3Dtxt').textContent=navigator.onLine?'La vue 3D n’est pas disponible pour cette adresse. Réessayez plus tard ou utilisez la photo.':'La vue 3D demande une connexion internet.'}}
+let tamp=null;
+function dessiner3D(q){if(!m3)return;const cv=$('maToile'),ech=Math.min(2,devicePixelRatio||1)*q,W=Math.round(cv.clientWidth*ech),H=Math.round(cv.clientHeight*ech);if(!W||!H)return;
+ if(cv.width!==W||cv.height!==H||!tamp){cv.width=W;cv.height=H;const g=cv.getContext('2d'),im=g.createImageData(W,H);tamp={g,im,px:new Uint32Array(im.data.buffer),z:new Float32Array(W*H)}}
+ const{px,z:Z}=tamp;px.fill(0);Z.fill(1e9);const{h,lum,tex,pas}=m3,sa=Math.sin(cam.a),ca=Math.cos(cam.a),sp=Math.sin(cam.p),cp=Math.cos(cam.p),F=1.25*Math.min(W,H),n=N3*N3,X=new Float32Array(n),Y=new Float32Array(n),D=new Float32Array(n);
+ for(let j=0,k=0;j<N3;j++)for(let i=0;i<N3;i++,k++){const x=i*pas-S3/2-cam.x,y=h[k]-cam.y,z=j*pas-S3/2-cam.z,d=cam.d-(x*sa*cp+y*sp+z*ca*cp);D[k]=d;X[k]=W/2+F*(x*ca-z*sa)/d;Y[k]=H/2-F*(-x*sa*sp+y*cp-z*ca*sp)/d}
+ const T=(TX-1)/(N3-1),tr=(a,b,c)=>{const da=D[a],db=D[b],dc=D[c];if(da<2||db<2||dc<2)return;const x0=X[a],y0=Y[a],x1=X[b],y1=Y[b],x2=X[c],y2=Y[c],s=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(!s)return;
+  const mx=Math.max(0,Math.ceil(Math.min(x0,x1,x2)-.5)),Mx=Math.min(W-1,Math.floor(Math.max(x0,x1,x2)-.5)),my=Math.max(0,Math.ceil(Math.min(y0,y1,y2)-.5)),My=Math.min(H-1,Math.floor(Math.max(y0,y1,y2)-.5));if(mx>Mx||my>My)return;
+  const ha=h[a],hb=h[b],hc=h[c],raide=Math.max(ha,hb,hc)-Math.min(ha,hb,hc),mur=raide<1?0:raide>1.8?.8:(raide-1),l=(lum[a]+lum[b]+lum[c])/3,ua=(a%N3)*T,va=(a/N3|0)*T,ub=(b%N3)*T,vb=(b/N3|0)*T,uc=(c%N3)*T,vc=(c/N3|0)*T;
+  for(let y=my;y<=My;y++)for(let x=mx;x<=Mx;x++){const px_=x+.5,py=y+.5,w1=((px_-x0)*(y2-y0)-(x2-x0)*(py-y0))/s,w2=((x1-x0)*(py-y0)-(px_-x0)*(y1-y0))/s,w0=1-w1-w2;if(w0<-1e-4||w1<-1e-4||w2<-1e-4)continue;
+   const d=w0*da+w1*db+w2*dc,q=y*W+x;if(d>=Z[q])continue;Z[q]=d;const t=tex[(w0*va+w1*vb+w2*vc+.5|0)*TX+(w0*ua+w1*ub+w2*uc+.5|0)];let R=t&255,G=t>>8&255,B=t>>16&255;
+   if(mur&&G<=Math.max(R,B)+4){R+=(214-R)*mur;G+=(205-G)*mur;B+=(192-B)*mur}
+   R*=l;G*=l;B*=l;px[q]=255<<24|(B>255?255:B)<<16|(G>255?255:G)<<8|(R>255?255:R)}};
+ for(let j=0;j<N3-1;j++)for(let i=0;i<N3-1;i++){const k=j*N3+i;tr(k,k+1,k+N3);tr(k+1,k+N3+1,k+N3)}
+ tamp.g.putImageData(tamp.im,0,0);$('maNord').style.transform=`rotate(${cam.a}rad)`}
+{const T=$('maToile'),P=new Map();let fin,ec=0;
+ const bouge=()=>{if(!dem3)dem3=requestAnimationFrame(()=>{dem3=0;dessiner3D(.5)});clearTimeout(fin);fin=setTimeout(()=>dessiner3D(1),160)};
+ const borne=()=>{cam.p=Math.max(.2,Math.min(1.5,cam.p));cam.d=Math.max(14,Math.min(140,cam.d));cam.x=Math.max(-36,Math.min(36,cam.x));cam.z=Math.max(-36,Math.min(36,cam.z))};
+ T.onpointerdown=e=>{try{T.setPointerCapture(e.pointerId)}catch{}P.set(e.pointerId,[e.clientX,e.clientY]);ec=0};
+ T.onpointerup=T.onpointercancel=e=>{P.delete(e.pointerId);ec=0};
+ T.onpointermove=e=>{const a=P.get(e.pointerId);if(!a||!m3)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size===1){cam.a-=dx*.009;cam.p+=dy*.007}else{const[u,v]=[...P.values()],n=Math.hypot(u[0]-v[0],u[1]-v[1]);if(ec)cam.d*=ec/n;ec=n;const f=cam.d/(1.25*Math.min(T.clientWidth,T.clientHeight))/P.size,sa=Math.sin(cam.a),ca=Math.cos(cam.a);cam.x-=(dx*ca+dy*sa/Math.sin(cam.p))*f;cam.z-=(-dx*sa+dy*ca/Math.sin(cam.p))*f}
+  borne();bouge()};
+ T.addEventListener('wheel',e=>{e.preventDefault();if(!m3)return;cam.d*=Math.exp(e.deltaY*.001);borne();bouge()},{passive:false});
+ addEventListener('resize',()=>{if($('dMaison').open&&!$('ma3D').hidden)dessiner3D(1)})}
+$('maFermer').onclick=()=>$('dMaison').close();$('dMaison').addEventListener('close',()=>{n3++;m3=null});$('dMaison').addEventListener('click',e=>{if(e.target===$('dMaison'))$('dMaison').close()});
+
+/* carte Castorama Pro : capture détourée et gardée uniquement sur ce téléphone */
+let casto=lire('carteCasto',null);
+function dessinerCasto(){$('ccSans').hidden=!!casto;$('carteCasto').hidden=!casto;if(casto){$('carteCasto').firstChild.src=casto;$('ccGrand').src=casto}}
+async function detourer(fichier){const u=URL.createObjectURL(fichier),im=new Image();try{im.src=u;await im.decode()}finally{URL.revokeObjectURL(u)}
+ const e=Math.min(1,2600/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.round(im.naturalWidth*e),H=Math.round(im.naturalHeight*e),t=el('canvas',{width:W,height:H}),g=t.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);
+ const p=g.getImageData(0,0,W,H).data,o=(H>>1)*W*4+8,f=[p[o],p[o+1],p[o+2]],fond=k=>Math.abs(p[k*4]-f[0])+Math.abs(p[k*4+1]-f[1])+Math.abs(p[k*4+2]-f[2])<270;
+ // la carte : zone d'un seul tenant, différente du fond, autour du centre de l'image
+ let x0=0,y0=0,x1=W-1,y1=H-1,c=(H>>1)*W+(W>>1);
+ if(!fond(c)){const vu=new Uint8Array(W*H),pile=[c];vu[c]=1;x0=W;y0=H;x1=y1=0;while(pile.length){const k=pile.pop(),x=k%W,y=k/W|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(const[v,ok]of[[k-1,x>0],[k+1,x<W-1],[k-W,y>0],[k+W,y<H-1]])if(ok&&!vu[v]&&!fond(v)){vu[v]=1;pile.push(v)}}
+  if(x1-x0<W*.3||y1-y0<H*.1){x0=y0=0;x1=W-1;y1=H-1}}
+ const w=x1-x0+1,h=y1-y0+1,d=g.getImageData(x0,y0,w,h);
+ // ce qui reste du fond le long des bords (encoche, coins) devient transparent
+ if(w<W||h<H){const vu=new Uint8Array(w*h),pile=[],voir=k=>{if(!vu[k]&&fond((y0+(k/w|0))*W+x0+k%w)){vu[k]=1;d.data[k*4+3]=0;pile.push(k)}};for(let x=0;x<w;x++){voir(x);voir((h-1)*w+x)}for(let y=0;y<h;y++){voir(y*w);voir(y*w+w-1)}
+  while(pile.length){const k=pile.pop(),x=k%w;if(x>0)voir(k-1);if(x<w-1)voir(k+1);if(k>=w)voir(k-w);if(k<w*(h-1))voir(k+w)}}
+ const s=el('canvas',{width:w,height:h}),q=s.getContext('2d');q.putImageData(d,0,0);let r=s.toDataURL('image/png');
+ if(r.length>1.6e6){q.globalCompositeOperation='destination-over';q.fillStyle='#f2f1f6';q.fillRect(0,0,w,h);r=s.toDataURL('image/jpeg',.9)}return r}
+$('ccAjout').onclick=$('ccChanger').onclick=()=>{$('ccFichier').value='';$('ccFichier').click()};
+$('ccFichier').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('ccErr').hidden=true;const avant=casto;try{const r=await detourer(f);localStorage.setItem('drd.carteCasto',JSON.stringify(r));casto=r;dessinerCasto()}
+ catch(x){casto=avant;$('ccErr').textContent=x?.name==='QuotaExceededError'?'Plus assez de place sur ce téléphone pour garder la carte.':'Cette image n’a pas pu être lue. Essayez avec une capture d’écran.';$('ccErr').hidden=false;if($('dCarte').open)$('dCarte').close()}};
+$('carteCasto').onclick=()=>{$('dCarte').showModal();$('dCarte').scrollTop=0};$('ccFermer').onclick=()=>$('dCarte').close();$('ccGrand').onclick=()=>$('dCarte').close();$('dCarte').addEventListener('click',e=>{if(e.target===$('dCarte'))$('dCarte').close()});
+$('ccRetirer').onclick=()=>{if(!confirm('Retirer la carte de l’appli ?'))return;casto=null;localStorage.removeItem('drd.carteCasto');dessinerCasto();$('dCarte').close()};
+dessinerCasto();
 
 /* état du chantier et produits utilisés */
 const ETATS=[['','À faire'],['commence','Commencé'],['termine','Terminé']];
@@ -1075,7 +1167,7 @@ $('pOuvrir').onclick=()=>page('pPlanning');
 const objet=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), txt=x=>typeof x==='string', facult=(x,f)=>x==null||f(x), num=x=>typeof x==='number'&&isFinite(x);
 const estLieu=x=>objet(x)&&txt(x.nom)&&num(x.lat)&&num(x.lon), estListe=x=>Array.isArray(x)&&x.every(a=>objet(a)&&txt(a.nom)), tousLes=f=>x=>objet(x)&&Object.values(x).every(f);
 const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.note,txt)&&(c.etat==null||['','commence','termine'].includes(c.etat))&&facult(c.produits,o=>objet(o)&&Object.values(o).every(num))&&facult(c.lat,num)&&facult(c.lon,num)),
- prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,bureau:x=>x===null||estLieu(x),
+ prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,bureau:x=>x===null||estLieu(x),carteCasto:x=>x===null||txt(x)&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x),
  profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)&&facult(p.pop,num)),iProfil:num,
  unites:x=>objet(x)&&['kmh','ms','kt'].includes(x.vent)&&['c','f'].includes(x.temp)&&['m','ft'].includes(x.dist),nuitOk:x=>typeof x==='boolean'};
 const svDire=t=>{$('svMsg').textContent=t;$('svMsg').hidden=!t};
