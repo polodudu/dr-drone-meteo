@@ -640,7 +640,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
 <dialog id="dCr" aria-labelledby="crTitre">
   <div class="tete"><h2 id="crTitre">Compte rendu</h2><button type="button" class="pilule sec" id="crFermer">Fermer</button></div>
   <p class="d" id="crJob"></p>
-  <label class="lab" for="crObs">Texte pour le client</label><textarea class="txt" id="crObs" rows="4" maxlength="3000"></textarea>
+  <label class="lab" for="crObs">Informations complémentaires</label><textarea class="txt" id="crObs" rows="4" maxlength="3000"></textarea>
   <p class="note" id="crAvis" style="margin:6px 0 0" hidden>Repris de votre note. Retirez ce que le client ne doit pas lire, par exemple un code de portail.</p>
   <div class="champ"><label for="crProd">Indiquer les produits utilisés</label><input type="checkbox" id="crProd" checked></div>
   <div id="crPhotos"></div>
@@ -1326,14 +1326,14 @@ async function faireCr(c,photos,obs,prod){const{polices,logo}=await chargerPdf()
  d.setFillColor('#170030');d.rect(0,0,210,36,'F');d.setFillColor('#cc33ff');d.rect(0,36,210,1.2,'F');d.addImage(logo,'JPEG',M,4,28,27.8);
  pol('titre',21,'#ffffff');d.text('Compte rendu de chantier',52,18);pol('texte',11,'#d9c9f0');d.text(propre(maj(new Date(c.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))),52,25.5);y=47;
  ligne('Client',c.client);ligne('Téléphone',c.tel);ligne('Adresse',c.adresse);ligne('Mission',c.mission);ligne('Travaux',travauxDe(c).filter(k=>k!=='autre').map(k=>TRAVAUX.find(x=>x[0]===k)?.[1]).filter(Boolean).join(', '));
- if(propre(obs).trim()){titre('Observations');para(obs.trim(),M,L);y+=2}
+ if(propre(obs).trim()){titre('Informations complémentaires');para(obs.trim(),M,L);y+=2}
  if(prod&&doses(c).length){titre('Produits utilisés');for(const p of PRODUITS)if(c.produits?.[p.id]>0){place(7);pol('texte',11,'#1d1029');d.text(p.nom,M,y+3);pol('gras',11,'#1d1029');d.text(propre(nb(c.produits[p.id]))+' L',M+L,y+3,{align:'right'});y+=7}y+=1}
  const gr=[['avant','Avant'],['apres','Après'],['','Photos']].map(([k,n])=>[n,photos.filter(p=>(p.e||'')===k)]).filter(x=>x[1].length);
  for(const[n,l]of gr){const im=l.map(p=>{const u=new Uint8Array(p.b),q=d.getImageProperties(u),e=Math.min(86/q.width,80/q.height);return{u,l:q.width*e,h:q.height*e}});
   for(let i=0;i<im.length;i+=2){const r=im.slice(i,i+2),h=Math.max(...r.map(x=>x.h));if(!i)titre(n==='Photos'&&gr.length>1?'Autres photos':n,h);place(h);r.forEach((x,k)=>d.addImage(x.u,'JPEG',M+k*92+(86-x.l)/2,y+(h-x.h)/2,x.l,x.h));y+=h+6}}
  const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);d.setDrawColor('#e3d5f5');d.setLineWidth(.3);d.line(M,284,M+L,284);pol('texte',9,'#5b4a70');d.text('Dr. Drone, nettoyage extérieur par drone, www.drdrone.fr',M,289);d.text(`${i} / ${N}`,M+L,289,{align:'right'})}
  d.setProperties({title:propre('Compte rendu, '+c.mission),author:'Dr. Drone'});
- const nom=('compte-rendu-'+(c.client||c.mission)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+c.date+'.pdf';
+ const nom=`chantier-${c.date.split('-').reverse().join('-')}.pdf`;
  return new File([d.output('arraybuffer')],nom,{type:'application/pdf'})}
 async function livrerCr(partage){if(crOcc)return;const c=crC,dire=t=>$('crMsg').textContent=t;crOcc=true;$('crFaire').disabled=$('crEnvoi').disabled=true;
  try{let f=crPret;if(!f){dire('Création du PDF…');await new Promise(z=>setTimeout(z,30));f=await faireCr(c,crL.filter(p=>p.e!=='non'),$('crObs').value,$('crProd').checked);if(crC===c)crPret=f}
