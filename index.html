@@ -501,7 +501,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Rafales, visibilité, risque de pluie et heures passées :</b> Deutscher Wetterdienst via <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>, à la station la plus proche, qui peut être éloignée. Si la rafale annoncée manque ou est plus faible, l'appli retient 1,5 fois le vent local.</p>
     <p><b>Vent selon la hauteur :</b> estimé à partir du vent à 10 m (loi de puissance, exposant 0,25). Sous 10 m, l'appli garde par prudence le vent à 10 m. Le vent réel peut être plus fort, surtout la nuit, en relief ou près des bâtiments.</p>
     <p><b>Rafales selon la hauteur :</b> estimées à partir des rafales à 10 m (exposant 0,11), avec un minimum de 1,25 fois le vent estimé à cette hauteur.</p>
-    <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, prévu environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
+    <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, mesuré minute par minute pour maintenant, puis prévu par tranches de 3 heures, environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Satellites :</b> positions calculées dans l'appli à partir des orbites publiées par <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Visibles : au-dessus de l'horizon. Verrouillés : estimation, à plus de 15° de hauteur. Les bâtiments, les arbres et le récepteur du drone peuvent réduire ce nombre.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
     <p><b>Vie privée :</b> planning, coordonnées des clients, contacts ajoutés, inventaire, listes de matériel, carte Castorama, véhicule, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
@@ -717,13 +717,29 @@ function lireMet(j){
  if(!o.length)throw Error('vide');return o}
 function lireStation(j){const noms=j.sources.map(s=>({nom:s.station_name,km:Math.round(s.distance/1000)})),i=Object.fromEntries(j.sources.map((s,k)=>[s.id,k]));
  return{noms,brut:j.weather.map(w=>({t:Date.parse(w.timestamp),n:i[w.source_id]??0,raf:w.wind_gust_speed??null,visi:w.visibility==null?null:w.visibility/1000,pop:w.precipitation_probability??null,vent:w.wind_speed??null,dir:w.wind_direction??null,temp:w.temperature??null,nuages:w.cloud_cover??null,pluie:w.precipitation??null}))}}
-function lireKp(j){return j.map(r=>Array.isArray(r)?{t:r[0],kp:r[1]}:{t:r.time_tag,kp:r.kp})
- .map(r=>({t:Date.parse(String(r.t).replace(' ','T').replace(/Z?$/,'Z')),kp:Number(r.kp)})).filter(r=>r.t>j0(J_MIN)-4*H&&isFinite(r.kp))}
+function lireKp(j){return j.map(r=>Array.isArray(r)?{t:r[0],kp:r[1],o:r[2]}:{t:r.time_tag,kp:r.kp,o:r.observed})
+ .map(r=>({t:Date.parse(String(r.t).replace(' ','T').replace(/Z?$/,'Z')),kp:Number(r.kp),...(r.o==='observed'?{o:1}:{})})).filter(r=>r.t>j0(J_MIN)-4*H&&isFinite(r.kp))}
 // bulletin NOAA en texte : il contient le jour que le fichier principal oublie parfois juste après minuit UTC
 function lireKpTexte(x){const M='JanFebMarAprMayJunJulAugSepOctNovDec',m=n=>M.indexOf(n)/3,e=x.match(/:Issued:\s*(\d{4})\s+(\w{3})/),l=x.split(/\r?\n/),i=l.findIndex(y=>/^\s+[A-Z][a-z]{2} \d+\s+[A-Z][a-z]{2} \d+/.test(y));
  if(!e||i<0)throw Error('Kp');const js=[...l[i].matchAll(/([A-Z][a-z]{2}) (\d+)/g)].map(d=>Date.UTC(+e[1]+(m(d[1])<m(e[2])?1:0),m(d[1]),+d[2])),o=[];
  for(const y of l.slice(i+1,i+9)){const h=y.match(/^(\d\d)-\d\dUT(.*)/);if(h)h[2].replace(/\(.*?\)/g,'').trim().split(/\s+/).forEach((v,k)=>{if(js[k]&&v!==''&&isFinite(v))o.push({t:js[k]+h[1]*H,kp:+v})})}
  return o}
+/* Kp mesuré minute par minute (NOAA), le même pour toute la planète. Le compteur de la NOAA repart de 0 toutes les 3 h (0 h, 3 h… UTC) :
+   pendant la première heure d'un créneau, on ne descend donc pas sous la valeur finale du créneau précédent */
+let KPM=[],kpmEnCours=null;const H3=3*H,creneau=t=>Math.floor(t/H3)*H3,dernierAvant=(l,t)=>{for(let i=l.length-1;i>=0;i--)if(l[i].t<=t)return l[i];return null};
+function chargerKpMin(){return kpmEnCours??=(async()=>{try{
+  const l=(await json('https://services.swpc.noaa.gov/json/planetary_k_index_1m.json?m='+Math.floor(Date.now()/MIN))).map(r=>({t:Date.parse(String(r.time_tag).replace(' ','T').replace(/Z?$/,'Z')),kp:r.estimated_kp==null||r.estimated_kp===''?NaN:+r.estimated_kp})).filter(r=>r.t<=Date.now()+5*MIN&&r.kp>=0&&r.kp<=9).sort((a,b)=>a.t-b.t);
+  if(l.length&&l.at(-1).t>=(KPM.at(-1)?.t??0))KPM=l}catch{}finally{kpmEnCours=null}})()}
+// valeur du Kp à l'instant t : m = mesurée (à quelle minute), o = observée sur 3 h, sinon prévue
+function kpA(t,D){const l=D.kp||[],M=D.mode==='demo'?[]:KPM,w=creneau(t),der=M.at(-1),trois=c=>l.find(x=>x.t>=c&&x.t<c+H3),
+  fin=c=>{const x=trois(c),y=dernierAvant(M,c+H3-1);return x?.o?x:y&&y.t>=c+2.5*H?{kp:y.kp,o:1}:x??null},f=trois(w);
+ if(der&&Date.now()-der.t<30*MIN){const wl=creneau(der.t);
+  const a=x=>{const c=creneau(x.t),av=x.t-c<H?fin(c-H3):null;return Math.max(x.kp,av?.kp??0)};
+  if(t>der.t-3*MIN&&t<=der.t+15*MIN)return{kp:a(w>wl?der:dernierAvant(M,t)??der),m:der.t,f:f&&!f.o?f.kp:null,fin:w+H3};
+  if(w===wl){if(t<=der.t){const x=dernierAvant(M,t);if(x)return{kp:a(x),m:x.t}}
+   else return{kp:Math.max(f?.kp??0,a(der))}}}
+ if(w+H3<=Date.now()){const x=fin(w);return x&&{kp:x.kp,o:x.o}}
+ return f?{kp:f.kp,o:f.o}:null}
 // les sources les plus sûres d'abord ; chaque suivante ne fait que combler les créneaux manquants
 function reunirKp(...ls){const m=new Map();for(const l of ls)for(const k of l||[])if(k.t>j0(J_MIN)-4*H&&!m.has(k.t))m.set(k.t,k);return m.size?[...m.values()].sort((a,b)=>a.t-b.t):null}
 
@@ -758,7 +774,7 @@ async function charger(force){
  chargerSats();
  const n=++demande;
  if(!W||W.cle!==cleDe(lieu)){W=null;$('info').textContent='Chargement de la météo…';$('info').hidden=false;$('mesures').replaceChildren()}
- const d=await obtenir(lieu,force);if(n!==demande)return;
+ const[d]=await Promise.all([obtenir(lieu,force),chargerKpMin()]);if(n!==demande)return;
  W=d||{...donneesDemo(),cle:cleDe(lieu)};afficher();}
 
 /* ---------- interpolation à la minute ---------- */
@@ -794,8 +810,9 @@ function mesurer(t,D=W,L=lieu){
  const pire=sb==null&&sv==null?null:Math.max(sb??0,sv??0);
  r.push({i:'visi',n:'Visibilité',x:vi,u:'d',s:sv==null&&pire===0?null:pire,vide:br!=null&&br>=10?'Brouillard':null,
   d:(br!=null&&br>=10?`brouillard local ${Math.round(br)} %, `:'')+(vi!=null?ou:'non fournie par la station'),r:sb===2?'brouillard':'visibilité'});
- const kl=D.kp||[],ki=kl.findLast?kl.findLast(x=>x.t<=t):[...kl].reverse().find(x=>x.t<=t),kp=ki&&t-ki.t<3*H?ki.kp:null;
- r.push({i:'kp',n:'Indice Kp',x:kp,brut:kp==null?null:[kp.toFixed(1),''],s:kp==null?null:kp>=p.kp?2:kp>=p.kp-1?1:0,d:kp==null&&lointain(t)?'pas encore prévu à cette date':'perturbation GPS, limite '+p.kp,r:'indice Kp'});
+ const k=kpA(t,D),kp=k?k.kp:null,monte=k?.f!=null&&k.f>kp&&k.f>=p.kp-1;
+ r.push({i:'kp',n:'Indice Kp',x:kp,brut:kp==null?null:[kp.toFixed(2),''],s:kp==null?null:kp>=p.kp?2:kp>=p.kp-1||monte?1:0,
+  d:kp==null?(lointain(t)?'pas encore prévu à cette date':'perturbation GPS, limite '+p.kp):(k.m?'mesuré à '+hm(k.m):k.o?'mesuré sur 3 h':'prévision sur 3 h')+(monte?`, ${k.f.toFixed(2).replace('.',',')} prévu avant ${hm(k.fin)}`:'')+', limite '+p.kp,r:'indice Kp'});
  const h=hauteurSoleil(t,L.lat,L.lon),jour=h>-.833,nuit=h<=-6;
  r.push({i:'soleil',n:'Soleil',x:h,brut:[jour?'Jour':nuit?'Nuit':'Crépuscule',''],s:jour?0:nuit?(nuitOk?1:2):1,d:'',r:nuit?'vol de nuit':'crépuscule'});
  r.push({i:'dir',info:1,n:'Direction du vent',x:dir,brut:dir==null?null:[rose(dir),''],s:null,d:dir==null?'':`${Math.round(dir)%360}°, souffle vers le ${rose(dir+180).toLowerCase()}`.replace(/le (est|ouest)$/,"l’$1")});
@@ -861,7 +878,7 @@ const COURBES={
  vent:{n:'Vent',v:r=>r[0].x,lim:()=>P().vent,f:x=>U.vs(x),ax:x=>U.v(x)[0],mini:20},
  raf:{n:'Rafales',v:r=>r[1].x,lim:()=>P().raf,f:x=>U.vs(x),ax:x=>U.v(x)[0],mini:20},
  pluie:{n:'Risque de pluie',v:r=>{const x=r.find(y=>y.i==='pluie');return x.brut?.[1]==='%'?x.x:null},lim:()=>P().pop??50,f:x=>Math.round(x)+' %',max:100,pasY:25,h3:1,vide:'Le risque de pluie n’existe que pour les heures à venir.'},
- kp:{n:'Indice Kp',v:r=>r.find(y=>y.i==='kp').x,lim:()=>P().kp,f:x=>x.toFixed(1).replace('.',',').replace(',0',''),max:9,pasY:3,h3:1,vide:'Le Kp n’est prévu qu’environ 3 jours à l’avance.'}};
+ kp:{n:'Indice Kp',v:r=>r.find(y=>y.i==='kp').x,lim:()=>P().kp,f:x=>x.toFixed(2).replace('.',',').replace(',00',''),max:9,pasY:3,h3:1,vide:'Le Kp n’est prévu qu’environ 3 jours à l’avance.'}};
 const TRACE_C='M4 5v14h16M7 14l4-4 3 3 5-6';
 function touchable(e,nom,f){if(!e.classList.contains('touche')){e.classList.add('touche');e.tabIndex=0;e.setAttribute('role','button');(e.querySelector('h2')||e).append(trace(TRACE_C,'plus-c'))}
  e.setAttribute('aria-label',e.innerText?nom+'. '+e.innerText.replace(/\s+/g,' '):nom);e.onclick=f;e.onkeydown=v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();f()}}}
@@ -875,7 +892,7 @@ function dessinerCourbe(){
  const C=COURBES[co.cle],kpFin=(W.kp?.at(-1)?.t??0)+3*H,a=co.sem?j0(0):j0(jour),b=!co.sem?j0(jour+1):co.cle==='kp'?Math.min(j0(5),Math.max(j0(1),kpFin)):j0(J_MAX+1);
  $('coTitre').textContent=C.n+(co.cle==='vent'?' à '+U.hs(P().haut):co.cle==='raf'?' à '+U.hs(P().hautRaf??P().haut):'');
  $('coJour').setAttribute('aria-pressed',!co.sem);$('coSemaine').setAttribute('aria-pressed',co.sem);
- const val=t=>cadre(W.h,t)||co.cle==='kp'?C.v(mesurer(t)):null,pts=[],pas=(co.sem?30:10)*MIN;for(let t=a;t<=b;t+=pas)pts.push([Math.min(t,b-1),val(Math.min(t,b-1))]);
+ const val=t=>cadre(W.h,t)||co.cle==='kp'?(co.cle==='kp'?kpA(t,W)?.kp??null:C.v(mesurer(t))):null,pts=[],pas=(co.sem?30:co.cle==='kp'?1:10)*MIN;for(let t=a;t<=b;t+=pas)pts.push([Math.min(t,b-1),val(Math.min(t,b-1))]);
  const ok=pts.filter(p=>p[1]!=null),lim=C.lim(),L=Math.max(280,$('coZone').clientWidth),HT=230,g=34,dr=8,h=14,bas=26;
  // graduations rondes, dans l'unité affichée
  const k=C.ax?C.ax(1000)/1000:1,haut=C.max??Math.max(C.mini,lim*1.15,...ok.map(p=>p[1]*1.1)),brut=haut*k/4,p10=10**Math.floor(Math.log10(brut)),py=C.pasY??[1,2,5,10].map(x=>x*p10).find(x=>x>=brut)/k,ym=C.max??Math.ceil(haut/py)*py;
@@ -896,7 +913,7 @@ function dessinerCourbe(){
  lire1(co.t);
  const mx=ok.length?ok.reduce((x,y)=>y[1]>x[1]?y:x):null,dep=ok.some(p=>co.cle==='kp'?p[1]>=lim:p[1]>lim);
  $('coResume').textContent=mx?`Maximum : ${C.f(mx[1])}, ${co.sem?'':'à '}${quand(mx[0])}. ${dep?'La limite est dépassée.':'La limite n’est pas dépassée.'}${ok.length<pts.length*.95&&C.vide?' '+C.vide:''} Glissez le doigt sur la courbe pour lire une valeur.`:C.vide||'Aucune donnée sur cette période.';
- $('coTable').replaceChildren(...Array.from({length:Math.ceil((b-a)/(3*H))},(_,i)=>a+i*3*H).map(t=>{const v=val(t);return v==null?null:el('tr',{},el('td',{textContent:quand(t)}),el('td',{className:'num',textContent:C.f(v)}))}).filter(Boolean))}
+ $('coTable').replaceChildren(...Array.from({length:Math.ceil((b-a)/(3*H))},(_,i)=>a+i*3*H).map(t=>{const n=Date.now(),v=val(co.cle==='kp'&&t<=n&&n<t+3*H?n:t);return v==null?null:el('tr',{},el('td',{textContent:quand(t)}),el('td',{className:'num',textContent:C.f(v)}))}).filter(Boolean))}
 $('coJour').onclick=()=>{co.sem=false;co.t=instant();dessinerCourbe()};$('coSemaine').onclick=()=>{co.sem=true;co.t=Math.max(Date.now(),instant());dessinerCourbe()};
 $('coFermer').onclick=()=>$('dCourbe').close();$('dCourbe').onclick=e=>{if(e.target===$('dCourbe'))$('dCourbe').close()};
 addEventListener('resize',()=>{if($('dCourbe').open)dessinerCourbe()});
@@ -1399,6 +1416,8 @@ function ficheDrone(d){$('drTitre').textContent=d.nom;
  $('dDrone').showModal();$('dDrone').scrollTop=0}
 /* ---------- contacts ajoutés par l'utilisateur ---------- */
 let mesContacts=lire('contacts',[]),conEdite=null;
+// fiche retirée à la demande de l'utilisateur, une seule fois
+if(!lire('retrait1',false)){const l=mesContacts.filter(c=>!/^\s*air\s*bus\s*$/i.test(c.nom));if(l.length<mesContacts.length){mesContacts=l;ecrire('contacts',l)}ecrire('retrait1',true)}
 const TEL='M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3',
  PICTOS=[[/[ée]lectri|courant/i,'M13 2.500 5 13.500h6l-1 8 8-11h-6z'],[/\beau\b|plomb|pompe/i,'M12 3c3.500 4.200 6 7.300 6 10.700a6 6 0 0 1-12 0C6 10.300 8.500 7.200 12 3zM9 14a3 3 0 0 0 2.500 3'],
   [/plat|terrasse/i,'M2.500 9h19v3h-19zM5 12v8.500h14V12M10 20.500V16h4v4.500M7 9V6h3v3'],[/toit|couvr|ardoise/i,'M2.500 12 12 4l9.500 8M5 10.500v10h14v-10M10 20.500V15h4v5.500'],
@@ -1455,9 +1474,9 @@ $('drFermer').onclick=()=>$('dDrone').close();$('dDrone').onclick=e=>{if(e.targe
 function page(p){for(const x of['pVol','pPlanning','pInventaire','pCarte','pDrones','pContacts','pReglages'])$(x).hidden=x!==p;document.querySelectorAll('[data-p]').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  scrollTo(0,0);if(p==='pCarte')ouvrirCarte();if(p==='pPlanning')dessinerPlanning();if(p==='pDrones')dessinerDrones();if(p==='pInventaire'){dessinerStock();dessinerAchats();dessinerPrepa()}if(p==='pVol'&&W)afficher()}
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>page(b.dataset.p));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W){if(Date.now()-W.a>30*MIN||W.mode!=='direct')charger();else afficher()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W){if(Date.now()-W.a>30*MIN||W.mode!=='direct')charger();else{afficher();chargerKpMin().then(()=>W&&afficher())}}});
 let dernierAuto=0;
-setInterval(()=>{if(document.hidden||!W)return;if(Date.now()-W.a>30*MIN&&navigator.onLine&&Date.now()-dernierAuto>5*MIN){dernierAuto=Date.now();charger()}else if(suivre)afficher()},MIN);
+setInterval(()=>{if(document.hidden||!W)return;if(Date.now()-W.a>30*MIN&&navigator.onLine&&Date.now()-dernierAuto>5*MIN){dernierAuto=Date.now();charger()}else if($('pVol').hidden){if(suivre)afficher()}else chargerKpMin().then(()=>{if(!W)return;if(suivre)afficher();else{dessinerRuban();afficherInstant()}})},MIN);
 addEventListener('online',()=>{if(!W||W.mode!=='direct')charger(true);zoneDuLieu()});
 
 if(!profils.length)profils=PROFILS;if(!profils[iProfil])iProfil=0;
