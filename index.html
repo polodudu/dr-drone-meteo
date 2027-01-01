@@ -1325,7 +1325,7 @@ async function faireCr(c,photos,obs,prod){const{polices,logo}=await chargerPdf()
  const ligne=(n,v)=>{if(!v)return;place(8);const y0=y;pol('gras',10.5,'#5b4a70');d.text(n,M,y0+3);para(v,M+42,L-42);y+=2};
  d.setFillColor('#170030');d.rect(0,0,210,36,'F');d.setFillColor('#cc33ff');d.rect(0,36,210,1.2,'F');d.addImage(logo,'JPEG',M,4,28,27.8);
  pol('titre',21,'#ffffff');d.text('Compte rendu de chantier',52,18);pol('texte',11,'#d9c9f0');d.text(propre(maj(new Date(c.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))),52,25.5);y=47;
- ligne('Client',c.client);ligne('Téléphone',c.tel);ligne('Adresse',c.adresse);ligne('Mission',c.mission);ligne('Travaux',travauxDe(c).filter(k=>k!=='autre').map(k=>TRAVAUX.find(x=>x[0]===k)?.[1]).filter(Boolean).join(', '));
+ ligne('Client',c.client);ligne('Téléphone',c.tel);ligne('Adresse',c.adresse);ligne('Mission',c.mission);
  if(propre(obs).trim()){titre('Informations complémentaires');para(obs.trim(),M,L);y+=2}
  if(prod&&doses(c).length){titre('Produits utilisés');for(const p of PRODUITS)if(c.produits?.[p.id]>0){place(7);pol('texte',11,'#1d1029');d.text(p.nom,M,y+3);pol('gras',11,'#1d1029');d.text(propre(nb(c.produits[p.id]))+' L',M+L,y+3,{align:'right'});y+=7}y+=1}
  const gr=[['avant','Avant'],['apres','Après'],['','Photos']].map(([k,n])=>[n,photos.filter(p=>(p.e||'')===k)]).filter(x=>x[1].length);
