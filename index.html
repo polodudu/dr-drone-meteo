@@ -289,6 +289,16 @@ button.trajet{min-height:44px;text-decoration:underline}
 @media (max-width:400px){.sous{gap:9px}.sous .appel{padding:6px 12px;font-size:14px}.sous .appel svg{display:none}}
 @media (max-width:350px){.sous .picto{width:34px;height:34px;border-radius:11px}.sous .picto svg{width:21px;height:21px}.sous>span{font-size:14px;letter-spacing:-.02em}.sous .appel{padding:6px 10px;font-size:13.5px}}
 
+/* photos de chantier */
+.photosJ{display:flex;align-items:center;gap:10px}.photosJ svg{flex:none;width:22px;height:22px}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.grille button,.fiCh .vigs button{display:block;min-height:0;margin:0;padding:0;border:0;border-radius:16px;overflow:hidden;aspect-ratio:1;background:var(--fond)}
+.grille img,.vigs img{display:block;width:100%;height:100%;object-fit:cover}
+.vigs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 4px}.fiCh .vigs button{border-radius:12px}
+#dVoir{inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:0;background:#0c0016;overflow:hidden}
+#dVoir[open]{display:flex;flex-direction:column}
+#dVoir .haut,#dVoir .bas{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}#dVoir .haut{padding-top:calc(12px + env(safe-area-inset-top))}#dVoir .bas{padding-bottom:calc(14px + var(--bas))}
+#voImg{flex:1;min-height:0;width:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
+
 /* travaux, clientèle et statistiques */
 .puces{display:flex;flex-wrap:wrap;gap:8px}
 .puces button{min-height:42px;padding:0 15px;border:1px solid var(--trait);border-radius:21px;background:var(--fond);color:#fff;font-size:14px}
@@ -505,7 +515,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="actions"><button class="pilule" id="svFaire">Sauvegarder</button><button class="pilule sec" id="svRemettre">Restaurer</button></div>
   <input type="file" id="svFichier" hidden>
   <p class="note" id="svMsg" role="status" hidden style="color:#fff"></p>
-  <p class="note">Le fichier contient le planning, les coordonnées des clients, la carte Castorama, l'inventaire, les listes, les lieux et les réglages. Il n'est pas protégé : gardez-le dans un endroit sûr.</p>
+  <p class="note">Le fichier contient le planning, les photos de chantier, les coordonnées des clients, les contacts ajoutés, le véhicule, la carte Castorama, l'inventaire, les listes, les lieux et les réglages. Il n'est pas protégé : gardez-le dans un endroit sûr.</p>
   <div class="credits">
     <h2>D'où viennent les données</h2>
     <p><b>Vent à 10 m, température, pluie, nuages, brouillard :</b> <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Valeurs interpolées. Au-delà de 2 à 3 jours, la prévision est donnée toutes les 6 heures : c'est une tendance.</p>
@@ -515,7 +525,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, mesuré minute par minute pour maintenant, puis prévu par tranches de 3 heures, environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Satellites :</b> positions calculées dans l'appli à partir des orbites publiées par <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Visibles : au-dessus de l'horizon. Verrouillés : estimation, à plus de 15° de hauteur. Les bâtiments, les arbres et le récepteur du drone peuvent réduire ce nombre.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
-    <p><b>Vie privée :</b> planning, coordonnées des clients, contacts ajoutés, inventaire, listes de matériel, carte Castorama, véhicule, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
+    <p><b>Vie privée :</b> planning, coordonnées des clients, photos de chantier, contacts ajoutés, inventaire, listes de matériel, carte Castorama, véhicule, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
   </div>
 </main>
@@ -612,6 +622,21 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <p class="boTxt"><b id="boNom"></b><span id="boDetail"></span></p>
   <button class="pilule" id="boActiver" hidden>Suivre mon téléphone</button>
   <p class="d" id="boNote" role="status"></p>
+</dialog>
+
+<dialog id="dPhotos" aria-labelledby="phTitre">
+  <div class="tete"><h2 id="phTitre">Photos</h2><button class="pilule sec" id="phFermer">Fermer</button></div>
+  <p class="d" id="phJob"></p>
+  <div class="grille" id="phGrille"></div>
+  <p class="d" id="phMsg" role="status"></p>
+  <div class="actions"><button class="pilule" id="phAjout" style="width:100%">Ajouter des photos</button></div>
+  <input type="file" id="phFichier" accept="image/*" multiple hidden>
+  <p class="note" style="margin-left:0;margin-right:0">Les photos restent sur ce téléphone et sont incluses dans la sauvegarde des Réglages.</p>
+</dialog>
+<dialog id="dVoir" aria-label="Photo du chantier">
+  <div class="haut"><span id="voNb" class="num" aria-live="polite"></span><button class="pilule sec" id="voFermer">Fermer</button></div>
+  <img id="voImg" alt="">
+  <div class="bas"><button class="pm" id="voAv" aria-label="Photo précédente">‹</button><button class="pilule dang" id="voSuppr">Supprimer</button><button class="pm" id="voAp" aria-label="Photo suivante">›</button></div>
 </dialog>
 
 <dialog id="dDoses" aria-labelledby="doTitre">
@@ -1058,6 +1083,7 @@ function dessinerPlanning(){figerKm();
    if(c.tel){const a=el('a',{className:'appel num',href:'tel:'+c.tel.replace(/[^\d+]/g,'')},trace('M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3'),c.tel);a.setAttribute('aria-label',`Appeler ${c.client||'le client'}, ${c.tel}`);carte.append(a)}
    carte.append(el('div',{className:'etats',role:'group'},...ETATS.map(([k,n])=>{const b=el('button',{textContent:n});b.setAttribute('aria-pressed',(c.etat||'')===k);b.onclick=()=>changerEtat(c,k);return b})));
    const ds=doses(c);if(c.etat==='termine'||ds.length){const b=el('button',{className:'dosesJ',textContent:ds.length?'Produits utilisés\n'+ds.join('\n'):'+ Indiquer les produits utilisés'});b.onclick=()=>ouvrirDoses(c);carte.append(b)}
+   const bp=boutonPhotos(c);if(bp)carte.append(bp);
    deplacable(carte,c);return carte});
   const plus=el('button',{className:'ajout',textContent:'+ Ajouter un chantier'});plus.setAttribute('aria-label','Ajouter un chantier le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));plus.onclick=()=>ouvrirJob(null,k);
   return el('div',{className:'jourP'+(k===iso(new Date())?' auj':''),data:{date:k}},el('div',{},d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''),el('b',{className:'num',textContent:d.getDate()})),el('div',{className:'jobs'},...jobs,plus))}));}
@@ -1225,6 +1251,41 @@ async function ouvrirStats(){stP='semaine';stD=0;dessinerStats();$('dStats').sho
 $('btnStats').onclick=ouvrirStats;$('stAv').onclick=()=>{stD--;dessinerStats()};$('stAp').onclick=()=>{stD++;dessinerStats()};
 $('stsFermer').onclick=()=>$('dStats').close();$('dStats').onclick=e=>{if(e.target===$('dStats'))$('dStats').close()};
 
+/* ---------- photos de chantier : gardées dans la base du téléphone (IndexedDB) ---------- */
+const APPAREIL='M4 8h3.500L9 5.500h6L16.500 8H20a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7';
+let bdP=null,nbPh={},phC=null,phL=[],voL=[],voI=0,voFin=null,phOcc=false;const phUrls=new Set();
+function baseP(){return bdP??=new Promise((ok,non)=>{const q=indexedDB.open('drd',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id'}).createIndex('ch','ch');q.onsuccess=()=>{q.result.onclose=()=>bdP=null;ok(q.result)};q.onerror=()=>{bdP=null;non(q.error)}})}
+async function avecP(mode,f){const b=await baseP();return new Promise((ok,non)=>{const t=b.transaction('photos',mode),q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q?.result);t.onabort=t.onerror=()=>non(t.error||Error('photos'))})}
+const photosDe=async id=>(await avecP('readonly',s=>s.index('ch').getAll(id))).sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
+async function compterPhotos(){try{const n={};await avecP('readonly',s=>{s.index('ch').openKeyCursor().onsuccess=e=>{const c=e.target.result;if(c){n[c.key]=(n[c.key]||0)+1;c.continue()}}});nbPh=n;if(!$('pPlanning').hidden)dessinerPlanning()}catch{}}
+const urlP=x=>{const u=URL.createObjectURL(new Blob([x],{type:'image/jpeg'}));phUrls.add(u);return u},rendreUrls=()=>{if($('dPhotos').open||$('dVoir').open||$('dFrance').open)return;for(const u of phUrls)URL.revokeObjectURL(u);phUrls.clear()};
+const vignettes=(l,fin)=>l.map((p,i)=>{const b=el('button',{type:'button'},el('img',{src:urlP(p.v),alt:''}));b.setAttribute('aria-label',`Photo ${i+1} sur ${l.length}`);b.onclick=()=>voir(l,i,fin);return b});
+function boutonPhotos(c){const n=nbPh[c.id]||0;if(c.etat!=='termine'&&!n)return null;const b=el('button',{className:'dosesJ photosJ'},trace(APPAREIL),n?`Photos (${n})`:'Ajouter des photos');b.onclick=()=>ouvrirPhotos(c);return b}
+async function ouvrirPhotos(c){phC=c;$('phJob').textContent=`${c.mission}, ${c.adresse}`;$('phMsg').textContent='';$('phGrille').replaceChildren();$('dPhotos').showModal();$('dPhotos').scrollTop=0;await montrerPhotos()}
+async function montrerPhotos(){const c=phC;try{const l=await photosDe(c.id);if(c!==phC)return;phL=l;$('phGrille').replaceChildren(...vignettes(l,montrerPhotos));if(!l.length&&!phOcc)$('phMsg').textContent='Aucune photo pour le moment.'}catch{$('phMsg').textContent='Les photos ne peuvent pas être lues sur ce téléphone. La navigation privée les bloque.'}}
+// réduite à 1600 points de côté : assez nette, et légère ; la position GPS de la photo n'est pas gardée
+async function reduire(f){const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const W0=i.naturalWidth,H0=i.naturalHeight;if(!W0)throw 0;
+  const faire=(l,h,dess,q)=>new Promise((ok,non)=>{const k=document.createElement('canvas');k.width=l;k.height=h;const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,l,h);dess(x);k.toBlob(b=>{k.width=k.height=0;b?b.arrayBuffer().then(ok,non):non()},'image/jpeg',q)}),
+   e=Math.min(1,1600/Math.max(W0,H0)),l=Math.max(1,Math.round(W0*e)),h=Math.max(1,Math.round(H0*e)),c=Math.min(W0,H0);
+  return{b:await faire(l,h,x=>x.drawImage(i,0,0,l,h),.8),v:await faire(360,360,x=>x.drawImage(i,(W0-c)/2,(H0-c)/2,c,c,0,0,360,360),.75)}}finally{URL.revokeObjectURL(u)}}
+$('phAjout').onclick=()=>{if(phOcc)return;$('phFichier').value='';$('phFichier').click()};
+$('phFichier').onchange=async e=>{const l=[...e.target.files],c=phC;if(!l.length)return;phOcc=true;$('phAjout').disabled=true;let ok=0,plein=false;
+ for(let i=0;i<l.length;i++){if(c===phC)$('phMsg').textContent=`Ajout de la photo ${i+1} sur ${l.length}…`;let p;try{p=await reduire(l[i])}catch{continue}
+  try{await avecP('readwrite',s=>s.put({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),ch:c.id,t:Date.now()+i/1000,...p}));ok++}catch{plein=true;break}}
+ phOcc=false;$('phAjout').disabled=false;navigator.storage?.persist?.().catch(()=>{});await compterPhotos();if(c!==phC||!$('dPhotos').open)return;await montrerPhotos();
+ const rate=l.length-ok;$('phMsg').textContent=plein?'Le téléphone refuse d’enregistrer : mémoire pleine ou navigation privée. '+(ok?`${ok} photo${ok>1?'s ajoutées':' ajoutée'}.`:'Aucune photo ajoutée.'):rate?`${rate} image${rate>1?'s n’ont':' n’a'} pas pu être lue${rate>1?'s':''}.`:`${ok} photo${ok>1?'s ajoutées':' ajoutée'}.`};
+$('phFermer').onclick=()=>$('dPhotos').close();$('dPhotos').addEventListener('click',e=>{if(e.target===$('dPhotos'))$('dPhotos').close()});
+for(const d of['dPhotos','dVoir'])$(d).addEventListener('close',rendreUrls);
+function voir(l,i,fin){voL=l;voI=i;voFin=fin;montrerVue();if(!$('dVoir').open)$('dVoir').showModal()}
+function montrerVue(){const p=voL[voI];$('voImg').src=p.u??=urlP(p.b);$('voImg').alt=`Photo ${voI+1} du chantier`;$('voNb').textContent=`${voI+1} / ${voL.length}`;$('voAv').style.visibility=voI?'':'hidden';$('voAp').style.visibility=voI<voL.length-1?'':'hidden'}
+const voAller=n=>{if(voL[voI+n]){voI+=n;montrerVue()}};$('voAv').onclick=()=>voAller(-1);$('voAp').onclick=()=>voAller(1);$('voFermer').onclick=()=>$('dVoir').close();
+$('dVoir').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')voAller(-1);if(e.key==='ArrowRight')voAller(1)});
+let voX=null;$('voImg').addEventListener('touchstart',e=>{voX=e.touches.length===1&&(visualViewport?.scale??1)<1.05?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+$('voImg').addEventListener('touchend',e=>{if(!voX)return;const t=e.changedTouches[0],dx=t.clientX-voX[0],dy=t.clientY-voX[1];voX=null;if(Math.abs(dx)>45&&Math.abs(dx)>2*Math.abs(dy))voAller(dx<0?1:-1)});
+$('voSuppr').onclick=async()=>{const p=voL[voI];if(!confirm('Supprimer cette photo ?'))return;try{await avecP('readwrite',s=>s.delete(p.id))}catch{return alert('La photo n’a pas pu être supprimée.')}
+ voL=voL.filter(x=>x!==p);await compterPhotos();await voFin?.();$('phMsg').textContent=voL.length?'':'Aucune photo pour le moment.';if(!voL.length)return $('dVoir').close();voI=Math.min(voI,voL.length-1);montrerVue()};
+async function oublierPhotos(id){try{const k=await avecP('readonly',s=>s.index('ch').getAllKeys(id));if(k.length)await avecP('readwrite',s=>{for(const x of k)s.delete(x)});await compterPhotos()}catch{}}
+
 /* ---------- carte des chantiers terminés ---------- */
 const MARQUES={particulier:['Maison','M3.500 11.500 12 4.500l8.500 7M6 10v9.500h12V10M10 19.500v-5h4v5'],pro:['Professionnel','M3.500 20V10.500l5 3.500v-3.500l5 3.500V4.500h4L19 20zM7.500 17v.01M11 17v.01M14.500 17v.01'],
  copro:['Copropriété','M5 20V4h9v16M14 9.500h5V20M3 20h18M8 8v.01M11 8v.01M8 11.500v.01M11 11.500v.01M8 15v.01M11 15v.01M16.500 13v.01M16.500 16.500v.01'],'':['Non précisé','M12 20.500s6-5.500 6-10.500a6 6 0 0 0-12 0c0 5 6 10.500 6 10.500zM12 10v.01']};
@@ -1237,10 +1298,11 @@ function cfDessiner(){if(!cfMap)return;cfPins.clearLayers();const gs=[];
  for(const{l}of gs){const nb={};for(const c of l){const t=typeC(c);nb[t]=(nb[t]||0)+1}const t=Object.keys(nb).sort((a,b)=>nb[b]-nb[a])[0],B=L.latLngBounds(l.map(c=>[c.lat,c.lon])),nom=l.length>1?l.length+' chantiers':MARQUES[t][0]+', '+l[0].mission;
   L.marker(B.getCenter(),{icon:L.divIcon({className:cfCle(l)===cfChoix?'choisi':'',html:pin(t,l.length),iconSize:[38,38]}),title:nom,alt:nom,keyboard:true}).addTo(cfPins).on('click',()=>{
    if(l.length>1&&B.getNorthEast().distanceTo(B.getSouthWest())>40&&cfMap.getZoom()<17){cfMap.fitBounds(B,{...CF_BORD,maxZoom:17});return}
-   cfChoix=cfCle(l);cfInfo(l);cfDessiner()})}}
+   cfChoix=cfCle(l);cfInfo(l);cfDessiner();$('cfInfo').scrollIntoView({behavior:'smooth',block:'start'})})}}
 function cfInfo(l){$('cfInfo').replaceChildren(...[...l].sort((a,b)=>b.date.localeCompare(a.date)).map(c=>{const b=el('button',{type:'button',textContent:'Voir dans le planning'}),d=doses(c);
   b.onclick=()=>{$('dFrance').close();decalPret=true;decal=semaineDe(c.date);dessinerPlanning();scrollTo(0,0)};
-  return el('div',{className:'fiCh'},el('h3',{textContent:c.mission}),el('p',{textContent:[dateFr(c.date),c.client,MARQUES[typeC(c)][0]].filter(Boolean).join(', ')}),el('p',{textContent:c.adresse}),d.length?el('p',{textContent:d.join(', ')}):null,b)}))}
+  const z=el('div',{className:'vigs'}),remplir=async()=>{try{z.replaceChildren(...vignettes(await photosDe(c.id),remplir))}catch{}};if(nbPh[c.id])remplir();else z.hidden=true;
+  return el('div',{className:'fiCh'},el('h3',{textContent:c.mission}),z,el('p',{textContent:[dateFr(c.date),c.client,MARQUES[typeC(c)][0]].filter(Boolean).join(', ')}),el('p',{textContent:c.adresse}),d.length?el('p',{textContent:d.join(', ')}):null,b)}))}
 function cfTextes(){const l=faits(),ici=l.filter(c=>c.lat!=null),nb={};for(const c of ici)nb[typeC(c)]=(nb[typeC(c)]||0)+1;const sans=l.length-ici.length;
  $('cfNb').textContent=l.length?`${l.length} chantier${l.length>1?'s terminés':' terminé'}`:'Aucun chantier terminé pour le moment.';
  $('cfLeg').replaceChildren(...Object.keys(MARQUES).filter(t=>t||nb[t]).map(t=>el('div',{},pin(t),el('span',{textContent:`${MARQUES[t][0]} : ${nb[t]||0}`}))));
@@ -1254,7 +1316,7 @@ async function ouvrirFrance(){const n=++cfN;cfChoix='';$('cfInfo').replaceChildr
  // adresses jamais situées : on redemande à l'IGN
  for(const c of faits().filter(c=>c.lat==null)){let a=null;const ad=c.adresse;try{a=(await chercher(ad,1))[0]}catch{}if(a&&a.score>.7&&c.lat==null&&c.adresse===ad&&chantiers.includes(c)){c.lat=a.lat;c.lon=a.lon;ecrire('chantiers',chantiers);if(n===cfN&&$('dFrance').open){cfTextes();cfDessiner()}}if(n!==cfN||!$('dFrance').open)return}}
 $('btnFrance').onclick=ouvrirFrance;$('cfTout').onclick=()=>cfVue(true);$('cfMes').onclick=()=>cfVue(false);
-$('cfFermer').onclick=()=>$('dFrance').close();$('dFrance').onclick=e=>{if(e.target===$('dFrance'))$('dFrance').close()};
+$('cfFermer').onclick=()=>$('dFrance').close();$('dFrance').addEventListener('close',rendreUrls);$('dFrance').onclick=e=>{if(e.target===$('dFrance'))$('dFrance').close()};
 
 /* état du chantier et produits utilisés */
 const ETATS=[['','À faire'],['commence','Commencé'],['termine','Terminé']];
@@ -1317,7 +1379,7 @@ $('fJob').onsubmit=async e=>{e.preventDefault();const date=$('jDate').value,heur
  // adresse tapée sans choisir de proposition : on la situe si l'IGN la reconnaît bien
  if(!choix){try{const a=(await chercher(adresse,1))[0];if(a&&a.score>.7&&c.adresse===adresse&&chantiers.includes(c)){c.lat=a.lat;c.lon=a.lon;ecrire('chantiers',chantiers);dessinerPlanning()}}catch{}}};
 function semaineDe(date){const d=new Date(date+'T12:00'),l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7,12),n=new Date(),l0=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7,12);return Math.round((l-l0)/(7*864e5))}
-$('jSuppr').onclick=()=>{if(edite&&confirm(`Supprimer le chantier « ${edite.mission} » ?${edite.etat==='termine'?' Il disparaîtra aussi des statistiques.':''}`)){chantiers=chantiers.filter(c=>c!==edite);ecrire('chantiers',chantiers);delete prepa[edite.id];ecrire('prepa',prepa);$('dJob').close();dessinerPlanning()}};
+$('jSuppr').onclick=()=>{if(edite&&confirm(`Supprimer le chantier « ${edite.mission} » ?${edite.etat==='termine'?' Il disparaîtra aussi des statistiques.':''}${nbPh[edite.id]?' Ses photos seront effacées.':''}`)){chantiers=chantiers.filter(c=>c!==edite);ecrire('chantiers',chantiers);oublierPhotos(edite.id);delete prepa[edite.id];ecrire('prepa',prepa);$('dJob').close();dessinerPlanning()}};
 
 /* ---------- réglages ---------- */
 const CHAMPS=[['vent','Vent maximal','km/h',1,100],['raf','Rafales maximales','km/h',1,120],['tmin','Température minimale','°C',-40,30],['tmax','Température maximale','°C',0,60],['pop','Risque de pluie maximal','%',1,100],['pluie','Pluie prévue maximale','mm/h',0,20],['nuages','Nuages maximum','%',0,100],['visi','Visibilité minimale','km',0,30],['kp','Indice Kp maximal','',1,9]];
@@ -1413,21 +1475,31 @@ const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d
  unites:x=>objet(x)&&['kmh','ms','kt'].includes(x.vent)&&['c','f'].includes(x.temp)&&['m','ft'].includes(x.dist),nuitOk:x=>typeof x==='boolean'};
 const svDire=t=>{$('svMsg').textContent=t;$('svMsg').hidden=!t};
 function svDate(){const d=lire('sauveLe',null);$('svDate').textContent=d?'Dernière sauvegarde : '+new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' à '+hm(d):'Aucune sauvegarde pour le moment.'}
-$('svFaire').onclick=async()=>{svDire('');const donnees={};for(const k in SAUVE){const v=lire(k,null);if(v!==null)donnees[k]=v}
- const nom=`dr-drone-sauvegarde-${iso(new Date())}.json`,f=new File([JSON.stringify({appli:'dr-drone-meteo',version:1,date:new Date().toISOString(),donnees},null,1)],nom,{type:'application/json'});
+// les photos sont écrites en base64, par morceaux, pour ne pas saturer la mémoire
+const en64=b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)},de64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
+const B64=/^[A-Za-z0-9+/]+={0,2}$/,estPhoto=p=>objet(p)&&txt(p.id)&&txt(p.ch)&&num(p.t)&&txt(p.b)&&txt(p.v)&&B64.test(p.b)&&B64.test(p.v);
+let svPret=null;
+async function svFichierPret(){const donnees={};for(const k in SAUVE){const v=lire(k,null);if(v!==null)donnees[k]=v}
+ const m=[JSON.stringify({appli:'dr-drone-meteo',version:2,date:new Date().toISOString(),donnees}).slice(0,-1)],ids=Object.keys(nbPh).filter(id=>chantiers.some(c=>c.id===id));let n=0;
+ if(ids.length){m.push(',"photos":[');for(const id of ids)for(const p of await photosDe(id))m.push((n++?',':'')+JSON.stringify({id:p.id,ch:p.ch,t:p.t,b:en64(p.b),v:en64(p.v)}));m.push(']')}
+ m.push('}');return new File(m,`dr-drone-sauvegarde-${iso(new Date())}.json`,{type:'application/json'})}
+$('svFaire').onclick=async()=>{let f=svPret;svPret=null;if(!f){svDire(Object.keys(nbPh).length?'Préparation du fichier avec les photos…':'');try{f=await svFichierPret()}catch{return svDire('Les photos n’ont pas pu être lues : la sauvegarde n’a pas été faite. Réessayez.')}svDire('')}
+ const nom=f.name;
  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- if(ios&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')svDire('La sauvegarde a échoué. Réessayez.');return}}
+ if(ios&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name==='NotAllowedError'){svPret=f;svDire('Le fichier est prêt. Touchez encore une fois Sauvegarder.')}else if(e.name!=='AbortError')svDire('La sauvegarde a échoué. Réessayez.');return}}
  else{const u=URL.createObjectURL(f),a=el('a',{href:u,download:nom});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
  ecrire('sauveLe',Date.now());svDate();svDire(ios?'Fichier transmis. Vérifiez qu’il est bien là où vous l’avez enregistré.':'Fichier envoyé dans les téléchargements du téléphone. Copiez-le ailleurs pour le garder en sécurité.')};
 $('svRemettre').onclick=()=>{svDire('');$('svFichier').value='';$('svFichier').click()};
 $('svFichier').onchange=async e=>{const f=e.target.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{}
- if(!objet(j)||j.appli!=='dr-drone-meteo'||!objet(j.donnees)||!Object.keys(SAUVE).every(k=>!(k in j.donnees)||SAUVE[k](j.donnees[k])))return svDire("Ce fichier n'est pas une sauvegarde valide de Dr. Drone. Rien n'a été modifié.");
+ if(!objet(j)||j.appli!=='dr-drone-meteo'||!objet(j.donnees)||!Object.keys(SAUVE).every(k=>!(k in j.donnees)||SAUVE[k](j.donnees[k]))||j.photos!=null&&!(Array.isArray(j.photos)&&j.photos.every(estPhoto)))return svDire("Ce fichier n'est pas une sauvegarde valide de Dr. Drone. Rien n'a été modifié.");
  const D=j.donnees,n=(D.chantiers||[]).length,q=new Date(j.date),le=isNaN(q)?'':' du '+q.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
- if(!confirm(`Restaurer la sauvegarde${le} (${n} chantier${n>1?'s':''}) ? Elle remplacera toutes les données actuelles de ce téléphone.`))return;
- const avant={};try{for(const k in SAUVE)avant[k]=localStorage.getItem('drd.'+k);for(const k in SAUVE)k in D?localStorage.setItem('drd.'+k,JSON.stringify(D[k])):localStorage.removeItem('drd.'+k)}
+ if(!confirm(`Restaurer la sauvegarde${le} (${n} chantier${n>1?'s':''}${j.photos?.length?`, ${j.photos.length} photo${j.photos.length>1?'s':''}`:''}) ? Elle remplacera toutes les données actuelles de ce téléphone.`))return;
+ const avant={};try{for(const k in SAUVE)avant[k]=localStorage.getItem('drd.'+k);for(const k in SAUVE)k in D?localStorage.setItem('drd.'+k,JSON.stringify(D[k])):localStorage.removeItem('drd.'+k);
+  // une sauvegarde d'avant les photos ne touche pas à celles du téléphone
+  if(j.photos||j.version>=2){const l=(j.photos||[]).map(p=>({id:p.id,ch:p.ch,t:p.t,b:de64(p.b),v:de64(p.v)}));await avecP('readwrite',s=>{s.clear();for(const p of l)s.put(p)}).catch(e=>{if(l.length)throw e})}}
  catch{for(const k in avant)try{avant[k]===null?localStorage.removeItem('drd.'+k):localStorage.setItem('drd.'+k,avant[k])}catch{}return svDire("La restauration a échoué. Vos données d'avant ont été gardées.")}
  location.reload()};
-svDate();
+svDate();compterPhotos();
 
 /* ---------- mes drones : données relevées chez les fabricants le 25 décembre 2026 ---------- */
 const NC='Non indiqué par le fabricant';
