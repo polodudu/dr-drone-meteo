@@ -299,6 +299,10 @@ button.trajet{min-height:44px;text-decoration:underline}
 #dVoir .haut,#dVoir .bas{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}#dVoir .haut{padding-top:calc(12px + env(safe-area-inset-top))}#dVoir .bas{padding-bottom:calc(14px + var(--bas))}
 #voImg{flex:1;min-height:0;width:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
 
+/* compte rendu PDF */
+#crPhotos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}#crPhotos img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+#crPhotos select{width:100%;min-height:44px;margin-top:6px;padding:0 12px;border:1px solid var(--trait);border-radius:22px;background:var(--fond);color:#fff;font:inherit;font-size:16px}#crPhotos .non img{opacity:.3}
+
 /* travaux, clientèle et statistiques */
 .puces{display:flex;flex-wrap:wrap;gap:8px}
 .puces button{min-height:42px;padding:0 15px;border:1px solid var(--trait);border-radius:21px;background:var(--fond);color:#fff;font-size:14px}
@@ -632,6 +636,16 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="actions"><button class="pilule" id="phAjout" style="width:100%">Ajouter des photos</button></div>
   <input type="file" id="phFichier" accept="image/*" multiple hidden>
   <p class="note" style="margin-left:0;margin-right:0">Les photos restent sur ce téléphone et sont incluses dans la sauvegarde des Réglages.</p>
+</dialog>
+<dialog id="dCr" aria-labelledby="crTitre">
+  <div class="tete"><h2 id="crTitre">Compte rendu</h2><button type="button" class="pilule sec" id="crFermer">Fermer</button></div>
+  <p class="d" id="crJob"></p>
+  <label class="lab" for="crObs">Texte pour le client</label><textarea class="txt" id="crObs" rows="4" maxlength="3000"></textarea>
+  <p class="note" id="crAvis" style="margin:6px 0 0" hidden>Repris de votre note. Retirez ce que le client ne doit pas lire, par exemple un code de portail.</p>
+  <div class="champ"><label for="crProd">Indiquer les produits utilisés</label><input type="checkbox" id="crProd" checked></div>
+  <div id="crPhotos"></div>
+  <p class="d" id="crMsg" role="status"></p>
+  <div class="actions"><button type="button" class="pilule" id="crFaire">Télécharger le PDF</button><button type="button" class="pilule sec" id="crEnvoi">Envoyer</button></div>
 </dialog>
 <dialog id="dVoir" aria-label="Photo du chantier">
   <div class="haut"><span id="voNb" class="num" aria-live="polite"></span><button class="pilule sec" id="voFermer">Fermer</button></div>
@@ -1083,7 +1097,7 @@ function dessinerPlanning(){figerKm();
    if(c.tel){const a=el('a',{className:'appel num',href:'tel:'+c.tel.replace(/[^\d+]/g,'')},trace('M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3'),c.tel);a.setAttribute('aria-label',`Appeler ${c.client||'le client'}, ${c.tel}`);carte.append(a)}
    carte.append(el('div',{className:'etats',role:'group'},...ETATS.map(([k,n])=>{const b=el('button',{textContent:n});b.setAttribute('aria-pressed',(c.etat||'')===k);b.onclick=()=>changerEtat(c,k);return b})));
    const ds=doses(c);if(c.etat==='termine'||ds.length){const b=el('button',{className:'dosesJ',textContent:ds.length?'Produits utilisés\n'+ds.join('\n'):'+ Indiquer les produits utilisés'});b.onclick=()=>ouvrirDoses(c);carte.append(b)}
-   const bp=boutonPhotos(c);if(bp)carte.append(bp);
+   const bp=boutonPhotos(c);if(bp)carte.append(bp);if(c.etat==='termine'){const b=el('button',{className:'dosesJ photosJ'},trace('M6 3h8l5 5v13H6zM14 3v5h5M9 12.500h7M9 16.500h7'),'Compte rendu PDF');b.onclick=()=>ouvrirCr(c);carte.append(b)}
    deplacable(carte,c);return carte});
   const plus=el('button',{className:'ajout',textContent:'+ Ajouter un chantier'});plus.setAttribute('aria-label','Ajouter un chantier le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));plus.onclick=()=>ouvrirJob(null,k);
   return el('div',{className:'jourP'+(k===iso(new Date())?' auj':''),data:{date:k}},el('div',{},d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''),el('b',{className:'num',textContent:d.getDate()})),el('div',{className:'jobs'},...jobs,plus))}));}
@@ -1258,7 +1272,7 @@ function baseP(){return bdP??=new Promise((ok,non)=>{const q=indexedDB.open('drd
 async function avecP(mode,f){const b=await baseP();return new Promise((ok,non)=>{const t=b.transaction('photos',mode),q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q?.result);t.onabort=t.onerror=()=>non(t.error||Error('photos'))})}
 const photosDe=async id=>(await avecP('readonly',s=>s.index('ch').getAll(id))).sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
 async function compterPhotos(){try{const n={};await avecP('readonly',s=>{s.index('ch').openKeyCursor().onsuccess=e=>{const c=e.target.result;if(c){n[c.key]=(n[c.key]||0)+1;c.continue()}}});nbPh=n;if(!$('pPlanning').hidden)dessinerPlanning()}catch{}}
-const urlP=x=>{const u=URL.createObjectURL(new Blob([x],{type:'image/jpeg'}));phUrls.add(u);return u},rendreUrls=()=>{if($('dPhotos').open||$('dVoir').open||$('dFrance').open)return;for(const u of phUrls)URL.revokeObjectURL(u);phUrls.clear()};
+const urlP=x=>{const u=URL.createObjectURL(new Blob([x],{type:'image/jpeg'}));phUrls.add(u);return u},rendreUrls=()=>{if($('dPhotos').open||$('dCr').open||$('dVoir').open||$('dFrance').open)return;for(const u of phUrls)URL.revokeObjectURL(u);phUrls.clear()};
 const vignettes=(l,fin)=>l.map((p,i)=>{const b=el('button',{type:'button'},el('img',{src:urlP(p.v),alt:''}));b.setAttribute('aria-label',`Photo ${i+1} sur ${l.length}`);b.onclick=()=>voir(l,i,fin);return b});
 function boutonPhotos(c){const n=nbPh[c.id]||0;if(c.etat!=='termine'&&!n)return null;const b=el('button',{className:'dosesJ photosJ'},trace(APPAREIL),n?`Photos (${n})`:'Ajouter des photos');b.onclick=()=>ouvrirPhotos(c);return b}
 async function ouvrirPhotos(c){phC=c;$('phJob').textContent=`${c.mission}, ${c.adresse}`;$('phMsg').textContent='';$('phGrille').replaceChildren();$('dPhotos').showModal();$('dPhotos').scrollTop=0;await montrerPhotos()}
@@ -1285,6 +1299,49 @@ $('voImg').addEventListener('touchend',e=>{if(!voX)return;const t=e.changedTouch
 $('voSuppr').onclick=async()=>{const p=voL[voI];if(!confirm('Supprimer cette photo ?'))return;try{await avecP('readwrite',s=>s.delete(p.id))}catch{return alert('La photo n’a pas pu être supprimée.')}
  voL=voL.filter(x=>x!==p);await compterPhotos();await voFin?.();$('phMsg').textContent=voL.length?'':'Aucune photo pour le moment.';if(!voL.length)return $('dVoir').close();voI=Math.min(voI,voL.length-1);montrerVue()};
 async function oublierPhotos(id){try{const k=await avecP('readonly',s=>s.index('ch').getAllKeys(id));if(k.length)await avecP('readwrite',s=>{for(const x of k)s.delete(x)});await compterPhotos()}catch{}}
+
+/* ---------- compte rendu PDF, fabriqué sur le téléphone ---------- */
+let crC=null,crL=[],crPret=null,crOcc=false,crOutils=null;
+const LEG=[['','Sans légende'],['avant','Avant'],['apres','Après'],['non','Ne pas inclure']],IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function chargerPdf(){return crOutils??=(async()=>{try{
+  const fic=async u=>{const q=await fetch(u);if(!q.ok)throw Error(u);return new Uint8Array(await q.arrayBuffer())};
+  const[,a,b,c,logo]=await Promise.all([window.jspdf||new Promise((ok,non)=>{const x=el('script',{src:'pdf/jspdf.umd.min.js',onload:ok,onerror:non});document.head.append(x)}),...['texte.ttf','gras.ttf','titre.ttf','logo.jpg'].map(n=>fic('pdf/'+n))]);
+  return{polices:{texte:en64(a),gras:en64(b),titre:en64(c)},logo}}catch(e){crOutils=null;throw e}})()}
+async function ouvrirCr(c){crC=c;crL=[];crPret=null;$('crJob').textContent=`${c.mission}, ${c.adresse}`;$('crObs').value=c.obs??c.note??'';$('crAvis').hidden=c.obs!=null||!c.note;$('crMsg').textContent='';$('crPhotos').replaceChildren();
+ $('crProd').checked=true;$('crProd').closest('.champ').hidden=!doses(c).length;$('crFaire').textContent=IOS?'Créer le PDF':'Télécharger le PDF';$('crEnvoi').hidden=IOS||!navigator.canShare?.({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]});
+ $('dCr').showModal();$('dCr').scrollTop=0;chargerPdf().catch(()=>{});
+ try{const l=await photosDe(c.id);if(crC!==c)return;crL=l;$('crPhotos').replaceChildren(...l.map((p,i)=>{const s=el('select',{},...LEG.map(([v,n])=>el('option',{value:v,textContent:n}))),d=el('div',{className:p.e==='non'?'non':''},el('img',{src:urlP(p.v),alt:`Photo ${i+1}`}),s);s.value=p.e||'';s.setAttribute('aria-label',`Légende de la photo ${i+1}`);
+   s.onchange=()=>{p.e=s.value;d.className=p.e==='non'?'non':'';crPret=null;const{u,...x}=p;avecP('readwrite',z=>z.put(x)).catch(()=>{})};return d}));
+  if(!l.length)$('crMsg').textContent='Aucune photo sur ce chantier. Vous pouvez en ajouter avec le bouton à l’appareil photo.'}catch{$('crMsg').textContent='Les photos n’ont pas pu être lues.'}}
+$('crObs').oninput=()=>{crPret=null;if(crC){crC.obs=$('crObs').value;ecrire('chantiers',chantiers)}};$('crProd').onchange=()=>crPret=null;
+// caractères absents des polices (émojis…) retirés, espaces spéciales remplacées
+const propre=t=>String(t??'').replace(/[\u00a0\u202f\u2009]/g,' ').replace(/\t/g,' ').replace(/\r/g,'').replace(/[^\n\x20-\x7e\u00a1-\u00ff\u0152\u0153\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20ac]/g,'');
+async function faireCr(c,photos,obs,prod){const{polices,logo}=await chargerPdf(),d=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),M=16,L=178,BAS=277;
+ for(const k in polices){d.addFileToVFS(k+'.ttf',polices[k]);d.addFont(k+'.ttf',k,'normal')}
+ const pol=(f,t,col)=>{d.setFont(f,'normal');d.setFontSize(t);d.setTextColor(col)};let y=0;
+ const place=h=>{if(y+h>BAS){d.addPage();y=20}};
+ const titre=(t,suite=8)=>{place(12+suite);y+=5;pol('titre',14,'#7b10d8');d.text(t,M,y+4);d.setDrawColor('#e3d5f5');d.setLineWidth(.4);d.line(M,y+7,M+L,y+7);y+=12};
+ const para=(t,x,l)=>{pol('texte',11,'#1d1029');for(const g of d.splitTextToSize(propre(t),l)){place(5.6);pol('texte',11,'#1d1029');d.text(g,x,y+3);y+=5.6}};
+ const ligne=(n,v)=>{if(!v)return;place(8);const y0=y;pol('gras',10.5,'#5b4a70');d.text(n,M,y0+3);para(v,M+42,L-42);y+=2};
+ d.setFillColor('#170030');d.rect(0,0,210,36,'F');d.setFillColor('#cc33ff');d.rect(0,36,210,1.2,'F');d.addImage(logo,'JPEG',M,4,28,27.8);
+ pol('titre',21,'#ffffff');d.text('Compte rendu de chantier',52,18);pol('texte',11,'#d9c9f0');d.text(propre(maj(new Date(c.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))),52,25.5);y=47;
+ ligne('Client',c.client);ligne('Téléphone',c.tel);ligne('Adresse',c.adresse);ligne('Mission',c.mission);ligne('Travaux',travauxDe(c).filter(k=>k!=='autre').map(k=>TRAVAUX.find(x=>x[0]===k)?.[1]).filter(Boolean).join(', '));
+ if(propre(obs).trim()){titre('Observations');para(obs.trim(),M,L);y+=2}
+ if(prod&&doses(c).length){titre('Produits utilisés');for(const p of PRODUITS)if(c.produits?.[p.id]>0){place(7);pol('texte',11,'#1d1029');d.text(p.nom,M,y+3);pol('gras',11,'#1d1029');d.text(propre(nb(c.produits[p.id]))+' L',M+L,y+3,{align:'right'});y+=7}y+=1}
+ const gr=[['avant','Avant'],['apres','Après'],['','Photos']].map(([k,n])=>[n,photos.filter(p=>(p.e||'')===k)]).filter(x=>x[1].length);
+ for(const[n,l]of gr){const im=l.map(p=>{const u=new Uint8Array(p.b),q=d.getImageProperties(u),e=Math.min(86/q.width,80/q.height);return{u,l:q.width*e,h:q.height*e}});
+  for(let i=0;i<im.length;i+=2){const r=im.slice(i,i+2),h=Math.max(...r.map(x=>x.h));if(!i)titre(n==='Photos'&&gr.length>1?'Autres photos':n,h);place(h);r.forEach((x,k)=>d.addImage(x.u,'JPEG',M+k*92+(86-x.l)/2,y+(h-x.h)/2,x.l,x.h));y+=h+6}}
+ const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);d.setDrawColor('#e3d5f5');d.setLineWidth(.3);d.line(M,284,M+L,284);pol('texte',9,'#5b4a70');d.text('Dr. Drone, nettoyage extérieur par drone, www.drdrone.fr',M,289);d.text(`${i} / ${N}`,M+L,289,{align:'right'})}
+ d.setProperties({title:propre('Compte rendu, '+c.mission),author:'Dr. Drone'});
+ const nom=('compte-rendu-'+(c.client||c.mission)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+c.date+'.pdf';
+ return new File([d.output('arraybuffer')],nom,{type:'application/pdf'})}
+async function livrerCr(partage){if(crOcc)return;const c=crC,dire=t=>$('crMsg').textContent=t;crOcc=true;$('crFaire').disabled=$('crEnvoi').disabled=true;
+ try{let f=crPret;if(!f){dire('Création du PDF…');await new Promise(z=>setTimeout(z,30));f=await faireCr(c,crL.filter(p=>p.e!=='non'),$('crObs').value,$('crProd').checked);if(crC===c)crPret=f}
+  if(partage&&navigator.canShare?.({files:[f]})){dire('');try{await navigator.share({files:[f]});dire('PDF transmis.')}catch(e){dire(e.name==='NotAllowedError'?'Le PDF est prêt. Touchez encore une fois le bouton.':e.name==='AbortError'?'':'L’envoi a échoué. Réessayez.')}}
+  else{const u=URL.createObjectURL(f),a=el('a',{href:u,download:f.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);dire('PDF enregistré dans les téléchargements du téléphone : '+f.name)}}
+ catch{dire(window.jspdf?'Le PDF n’a pas pu être créé. Réessayez avec moins de photos.':'Connectez-vous à internet pour créer le PDF, puis réessayez.')}
+ crOcc=false;$('crFaire').disabled=$('crEnvoi').disabled=false}
+$('crFaire').onclick=()=>livrerCr(IOS);$('crEnvoi').onclick=()=>livrerCr(true);$('crFermer').onclick=()=>$('dCr').close();$('dCr').addEventListener('click',e=>{if(e.target===$('dCr'))$('dCr').close()});$('dCr').addEventListener('close',rendreUrls);
 
 /* ---------- carte des chantiers terminés ---------- */
 const MARQUES={particulier:['Maison','M3.500 11.500 12 4.500l8.500 7M6 10v9.500h12V10M10 19.500v-5h4v5'],pro:['Professionnel','M3.500 20V10.500l5 3.500v-3.500l5 3.500V4.500h4L19 20zM7.500 17v.01M11 17v.01M14.500 17v.01'],
@@ -1468,7 +1525,7 @@ $('pOuvrir').onclick=()=>page('pPlanning');
 /* ---------- sauvegarde ---------- */
 const objet=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), txt=x=>typeof x==='string', facult=(x,f)=>x==null||f(x), num=x=>typeof x==='number'&&isFinite(x);
 const estLieu=x=>objet(x)&&txt(x.nom)&&num(x.lat)&&num(x.lon), estListe=x=>Array.isArray(x)&&x.every(a=>objet(a)&&txt(a.nom)), tousLes=f=>x=>objet(x)&&Object.values(x).every(f);
-const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.note,txt)&&(c.etat==null||['','commence','termine'].includes(c.etat))&&facult(c.produits,o=>objet(o)&&Object.values(o).every(num))&&facult(c.travaux,l=>Array.isArray(l)&&l.every(txt))&&facult(c.clientele,txt)&&facult(c.km,num)&&facult(c.lat,num)&&facult(c.lon,num)),
+const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.note,txt)&&facult(c.obs,txt)&&(c.etat==null||['','commence','termine'].includes(c.etat))&&facult(c.produits,o=>objet(o)&&Object.values(o).every(num))&&facult(c.travaux,l=>Array.isArray(l)&&l.every(txt))&&facult(c.clientele,txt)&&facult(c.km,num)&&facult(c.lat,num)&&facult(c.lon,num)),
  prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,bureau:x=>x===null||estLieu(x),carteCasto:x=>x===null||txt(x)&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x),
  profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)&&facult(p.pop,num)),iProfil:num,
  contacts:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.nom)&&Array.isArray(c.lignes)&&c.lignes.every(l=>objet(l)&&txt(l.nom)&&txt(l.tel)&&/^[\d+ ]{3,25}$/.test(l.tel))),vehicule:x=>objet(x)&&['km','vidKm','pav','par'].every(k=>facult(x[k],num))&&['vid','ct','ass'].every(k=>facult(x[k],d=>txt(d)&&/^\d{4}-\d\d-\d\d$/.test(d)))&&['plaque','pneu','note'].every(k=>facult(x[k],txt)),
@@ -1477,11 +1534,11 @@ const svDire=t=>{$('svMsg').textContent=t;$('svMsg').hidden=!t};
 function svDate(){const d=lire('sauveLe',null);$('svDate').textContent=d?'Dernière sauvegarde : '+new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' à '+hm(d):'Aucune sauvegarde pour le moment.'}
 // les photos sont écrites en base64, par morceaux, pour ne pas saturer la mémoire
 const en64=b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)},de64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
-const B64=/^[A-Za-z0-9+/]+={0,2}$/,estPhoto=p=>objet(p)&&txt(p.id)&&txt(p.ch)&&num(p.t)&&txt(p.b)&&txt(p.v)&&B64.test(p.b)&&B64.test(p.v);
+const B64=/^[A-Za-z0-9+/]+={0,2}$/,estPhoto=p=>objet(p)&&txt(p.id)&&txt(p.ch)&&num(p.t)&&txt(p.b)&&txt(p.v)&&facult(p.e,e=>LEG.some(x=>x[0]===e))&&B64.test(p.b)&&B64.test(p.v);
 let svPret=null;
 async function svFichierPret(){const donnees={};for(const k in SAUVE){const v=lire(k,null);if(v!==null)donnees[k]=v}
  const m=[JSON.stringify({appli:'dr-drone-meteo',version:2,date:new Date().toISOString(),donnees}).slice(0,-1)],ids=Object.keys(nbPh).filter(id=>chantiers.some(c=>c.id===id));let n=0;
- if(ids.length){m.push(',"photos":[');for(const id of ids)for(const p of await photosDe(id))m.push((n++?',':'')+JSON.stringify({id:p.id,ch:p.ch,t:p.t,b:en64(p.b),v:en64(p.v)}));m.push(']')}
+ if(ids.length){m.push(',"photos":[');for(const id of ids)for(const p of await photosDe(id))m.push((n++?',':'')+JSON.stringify({id:p.id,ch:p.ch,t:p.t,...(p.e?{e:p.e}:{}),b:en64(p.b),v:en64(p.v)}));m.push(']')}
  m.push('}');return new File(m,`dr-drone-sauvegarde-${iso(new Date())}.json`,{type:'application/json'})}
 $('svFaire').onclick=async()=>{let f=svPret;svPret=null;if(!f){svDire(Object.keys(nbPh).length?'Préparation du fichier avec les photos…':'');try{f=await svFichierPret()}catch{return svDire('Les photos n’ont pas pu être lues : la sauvegarde n’a pas été faite. Réessayez.')}svDire('')}
  const nom=f.name;
@@ -1496,7 +1553,7 @@ $('svFichier').onchange=async e=>{const f=e.target.files[0];if(!f)return;let j;t
  if(!confirm(`Restaurer la sauvegarde${le} (${n} chantier${n>1?'s':''}${j.photos?.length?`, ${j.photos.length} photo${j.photos.length>1?'s':''}`:''}) ? Elle remplacera toutes les données actuelles de ce téléphone.`))return;
  const avant={};try{for(const k in SAUVE)avant[k]=localStorage.getItem('drd.'+k);for(const k in SAUVE)k in D?localStorage.setItem('drd.'+k,JSON.stringify(D[k])):localStorage.removeItem('drd.'+k);
   // une sauvegarde d'avant les photos ne touche pas à celles du téléphone
-  if(j.photos||j.version>=2){const l=(j.photos||[]).map(p=>({id:p.id,ch:p.ch,t:p.t,b:de64(p.b),v:de64(p.v)}));await avecP('readwrite',s=>{s.clear();for(const p of l)s.put(p)}).catch(e=>{if(l.length)throw e})}}
+  if(j.photos||j.version>=2){const l=(j.photos||[]).map(p=>({id:p.id,ch:p.ch,t:p.t,...(p.e?{e:p.e}:{}),b:de64(p.b),v:de64(p.v)}));await avecP('readwrite',s=>{s.clear();for(const p of l)s.put(p)}).catch(e=>{if(l.length)throw e})}}
  catch{for(const k in avant)try{avant[k]===null?localStorage.removeItem('drd.'+k):localStorage.setItem('drd.'+k,avant[k])}catch{}return svDire("La restauration a échoué. Vos données d'avant ont été gardées.")}
  location.reload()};
 svDate();compterPhotos();
