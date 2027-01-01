@@ -1229,14 +1229,14 @@ $('stsFermer').onclick=()=>$('dStats').close();$('dStats').onclick=e=>{if(e.targ
 const MARQUES={particulier:['Maison','M3.500 11.500 12 4.500l8.500 7M6 10v9.500h12V10M10 19.500v-5h4v5'],pro:['Professionnel','M3.500 20V10.500l5 3.500v-3.500l5 3.500V4.500h4L19 20zM7.500 17v.01M11 17v.01M14.500 17v.01'],
  copro:['Copropriété','M5 20V4h9v16M14 9.500h5V20M3 20h18M8 8v.01M11 8v.01M8 11.500v.01M11 11.500v.01M8 15v.01M11 15v.01M16.500 13v.01M16.500 16.500v.01'],'':['Non précisé','M12 20.500s6-5.500 6-10.500a6 6 0 0 0-12 0c0 5 6 10.500 6 10.500zM12 10v.01']};
 const FRANCE=[[41.3,-5.2],[51.1,9.6]],pin=(t,n)=>el('div',{className:'pin'},trace(MARQUES[t][1]),n>1?el('b',{className:'num',textContent:n}):null),faits=()=>chantiers.filter(c=>c.etat==='termine'),typeC=c=>MARQUES[clientDe(c)]?clientDe(c):'';
-let cfMap=null,cfPins=null,cfChoix='',cfN=0;
+const CF_BORD={paddingTopLeft:[40,40],paddingBottomRight:[85,40]};let cfMap=null,cfPins=null,cfChoix='',cfN=0;
 const cfCle=g=>g.map(c=>c.id).sort().join();
 // les pictogrammes qui se toucheraient sont réunis, avec leur nombre
 function cfDessiner(){if(!cfMap)return;cfPins.clearLayers();const gs=[];
  for(const c of faits().filter(c=>c.lat!=null)){const q=cfMap.project([c.lat,c.lon]),g=gs.find(g=>g.q.distanceTo(q)<36);if(g)g.l.push(c);else gs.push({q,l:[c]})}
  for(const{l}of gs){const nb={};for(const c of l){const t=typeC(c);nb[t]=(nb[t]||0)+1}const t=Object.keys(nb).sort((a,b)=>nb[b]-nb[a])[0],B=L.latLngBounds(l.map(c=>[c.lat,c.lon])),nom=l.length>1?l.length+' chantiers':MARQUES[t][0]+', '+l[0].mission;
   L.marker(B.getCenter(),{icon:L.divIcon({className:cfCle(l)===cfChoix?'choisi':'',html:pin(t,l.length),iconSize:[38,38]}),title:nom,alt:nom,keyboard:true}).addTo(cfPins).on('click',()=>{
-   if(l.length>1&&B.getNorthEast().distanceTo(B.getSouthWest())>40&&cfMap.getZoom()<17){cfMap.fitBounds(B,{padding:[50,50],maxZoom:17});return}
+   if(l.length>1&&B.getNorthEast().distanceTo(B.getSouthWest())>40&&cfMap.getZoom()<17){cfMap.fitBounds(B,{...CF_BORD,maxZoom:17});return}
    cfChoix=cfCle(l);cfInfo(l);cfDessiner()})}}
 function cfInfo(l){$('cfInfo').replaceChildren(...[...l].sort((a,b)=>b.date.localeCompare(a.date)).map(c=>{const b=el('button',{type:'button',textContent:'Voir dans le planning'}),d=doses(c);
   b.onclick=()=>{$('dFrance').close();decalPret=true;decal=semaineDe(c.date);dessinerPlanning();scrollTo(0,0)};
@@ -1246,10 +1246,10 @@ function cfTextes(){const l=faits(),ici=l.filter(c=>c.lat!=null),nb={};for(const
  $('cfLeg').replaceChildren(...Object.keys(MARQUES).filter(t=>t||nb[t]).map(t=>el('div',{},pin(t),el('span',{textContent:`${MARQUES[t][0]} : ${nb[t]||0}`}))));
  $('cfNote').textContent=(sans?`${sans} chantier${sans>1?'s ne sont':' n’est'} pas sur la carte : adresse non reconnue. Ouvrez la fiche et choisissez l’adresse dans la liste. `:'')+(nb['']?'Pour changer le pictogramme, choisissez le type de client dans la fiche du chantier. ':'')+'Touchez un pictogramme pour voir le chantier. Seuls les chantiers marqués « Terminé » sont affichés.';
  $('cfMes').disabled=!ici.length}
-const cfVue=tout=>{const p=faits().filter(c=>c.lat!=null);if(!cfMap)return;if(tout||!p.length)cfMap.fitBounds(FRANCE);else cfMap.fitBounds(L.latLngBounds(p.map(c=>[c.lat,c.lon])),{padding:[45,45],maxZoom:15})};
+const cfVue=tout=>{const p=faits().filter(c=>c.lat!=null);if(!cfMap)return;if(tout||!p.length)cfMap.fitBounds(FRANCE);else cfMap.fitBounds(L.latLngBounds(p.map(c=>[c.lat,c.lon])),{...CF_BORD,maxZoom:15})};
 async function ouvrirFrance(){const n=++cfN;cfChoix='';$('cfInfo').replaceChildren();cfTextes();$('dFrance').showModal();$('dFrance').scrollTop=0;
  if(!window.L){$('cfNote').textContent='La carte a besoin d’internet. Vérifiez la connexion, puis rouvrez l’appli.';return}
- if(!cfMap){cfMap=L.map('cfCarte',{minZoom:4,maxZoom:18,zoomSnap:.25});cfMap.attributionControl.setPrefix('');L.tileLayer(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','png'),{maxZoom:18,attribution:'© IGN'}).addTo(cfMap);cfPins=L.layerGroup().addTo(cfMap);cfMap.on('zoomend',cfDessiner)}
+ if(!cfMap){cfMap=L.map('cfCarte',{minZoom:4,maxZoom:18,zoomSnap:.25,zoomControl:false});L.control.zoom({position:'topright',zoomInTitle:'Zoomer',zoomOutTitle:'Dézoomer'}).addTo(cfMap);cfMap.attributionControl.setPrefix('');L.tileLayer(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','png'),{maxZoom:18,attribution:'© IGN'}).addTo(cfMap);cfPins=L.layerGroup().addTo(cfMap);cfMap.on('zoomend',cfDessiner)}
  cfMap.invalidateSize();cfVue(true);cfDessiner();
  // adresses jamais situées : on redemande à l'IGN
  for(const c of faits().filter(c=>c.lat==null)){let a=null;const ad=c.adresse;try{a=(await chercher(ad,1))[0]}catch{}if(a&&a.score>.7&&c.lat==null&&c.adresse===ad&&chantiers.includes(c)){c.lat=a.lat;c.lon=a.lon;ecrire('chantiers',chantiers);if(n===cfN&&$('dFrance').open){cfTextes();cfDessiner()}}if(n!==cfN||!$('dFrance').open)return}}
