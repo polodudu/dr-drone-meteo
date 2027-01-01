@@ -293,9 +293,19 @@ button.trajet{min-height:44px;text-decoration:underline}
 .puces{display:flex;flex-wrap:wrap;gap:8px}
 .puces button{min-height:42px;padding:0 15px;border:1px solid var(--trait);border-radius:21px;background:var(--fond);color:#fff;font-size:14px}
 .puces button[aria-pressed=true]{background:#fff;border-color:#fff;color:#170030;font-weight:600}
-#btnStats{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:22px 0 4px}
-#btnStats svg{width:22px;height:22px}
+#btnStats,#btnFrance{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:22px 0 4px}#btnFrance{margin:10px 0 4px}
+#btnStats svg,#btnFrance svg{width:22px;height:22px}
 #dStats .etats{margin:0 0 6px}
+#cfCarte{height:min(56vh,480px);border-radius:24px;background:#dfe6ea;z-index:0}
+#cfCarte .leaflet-control-attribution{font-size:10px;color:#222}#cfCarte .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:22px;color:#170030}
+.pin{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:var(--violet);border:2px solid #fff;box-shadow:0 3px 8px #1a003380;color:#fff}
+.pin svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pin b{position:absolute;top:-10px;right:-10px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#170030;border:2px solid #fff;font:600 12px/18px var(--texte);text-align:center;color:#fff}
+.leaflet-marker-icon.choisi .pin{background:var(--magenta)}
+.legende{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:14px 0 4px;font-size:14.5px;line-height:1.25}.legende>div{display:flex;align-items:center;gap:10px;min-width:0}
+.legende .pin{flex:none;width:34px;height:34px;border-radius:11px;box-shadow:none}
+.fiCh{margin-top:10px;padding:14px 16px;border-radius:20px;background:var(--fond)}.fiCh h3{margin:0 0 4px;font:500 18px/1.25 var(--titre)}.fiCh p{margin:2px 0;font-size:14.5px;color:var(--doux);overflow-wrap:anywhere}
+.fiCh button{min-height:44px;margin-top:8px;padding:0 16px;border:1px solid var(--trait);border-radius:22px;background:none;font-size:14px;color:#fff}
 .stNav{display:flex;align-items:center;justify-content:space-between;min-height:52px}.stNav b{font:500 19px/1.2 var(--titre);text-align:center}
 .stNav .pm[disabled]{opacity:.3}
 .chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
@@ -413,6 +423,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <p class="note"><b style="color:#fff">Déplacer un chantier :</b> gardez le doigt appuyé sur le rectangle, puis glissez vers le haut ou le bas pour changer de jour, vers la gauche ou la droite pour changer l'heure. Restez sur une flèche ‹ › pour changer de semaine.</p>
   <p class="note">Le planning est enregistré uniquement sur ce téléphone. Pensez à le sauvegarder dans Réglages.</p>
   <button class="pilule" id="btnStats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Statistiques</button>
+  <button class="pilule" id="btnFrance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.500-6 6.500-11a6.500 6.500 0 0 0-13 0C5.500 15 12 21 12 21zM12 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5"/></svg>Carte de mes chantiers</button>
 </main>
 
 <main id="pInventaire" hidden>
@@ -567,6 +578,16 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <div class="actions"><button class="pilule" type="submit">Enregistrer</button><button type="button" class="pilule dang" id="cSuppr">Supprimer</button></div>
     <p class="note" style="margin-left:0;margin-right:0">Le pictogramme se choisit d'après les mots : électricité, eau, toit… Ces numéros restent sur ce téléphone et sont inclus dans la sauvegarde.</p>
   </form>
+</dialog>
+
+<dialog id="dFrance" aria-labelledby="cfTitre">
+  <div class="tete"><h2 id="cfTitre">Mes chantiers</h2><button class="pilule sec" id="cfFermer">Fermer</button></div>
+  <p class="d" id="cfNb" style="margin-bottom:10px"></p>
+  <div id="cfCarte"></div>
+  <div class="choix" style="margin-top:12px"><button id="cfTout">Toute la France</button><button id="cfMes">Mes chantiers</button></div>
+  <div id="cfInfo" aria-live="polite"></div>
+  <div class="legende" id="cfLeg"></div>
+  <p class="note" id="cfNote" style="margin-left:0;margin-right:0"></p>
 </dialog>
 
 <dialog id="dStats" aria-labelledby="stsTitre">
@@ -1203,6 +1224,37 @@ async function ouvrirStats(){stP='semaine';stD=0;dessinerStats();$('dStats').sho
  for(const c of chantiers.filter(c=>c.etat==='termine'&&c.km==null&&c.lat!=null)){const x=await calculTrajet(c,()=>$('dStats').open&&n===nStats);if(n!==nStats||!$('dStats').open)return;if(x)dessinerStats()}}
 $('btnStats').onclick=ouvrirStats;$('stAv').onclick=()=>{stD--;dessinerStats()};$('stAp').onclick=()=>{stD++;dessinerStats()};
 $('stsFermer').onclick=()=>$('dStats').close();$('dStats').onclick=e=>{if(e.target===$('dStats'))$('dStats').close()};
+
+/* ---------- carte des chantiers terminés ---------- */
+const MARQUES={particulier:['Maison','M3.500 11.500 12 4.500l8.500 7M6 10v9.500h12V10M10 19.500v-5h4v5'],pro:['Professionnel','M3.500 20V10.500l5 3.500v-3.500l5 3.500V4.500h4L19 20zM7.500 17v.01M11 17v.01M14.500 17v.01'],
+ copro:['Copropriété','M5 20V4h9v16M14 9.500h5V20M3 20h18M8 8v.01M11 8v.01M8 11.500v.01M11 11.500v.01M8 15v.01M11 15v.01M16.500 13v.01M16.500 16.500v.01'],'':['Non précisé','M12 20.500s6-5.500 6-10.500a6 6 0 0 0-12 0c0 5 6 10.500 6 10.500zM12 10v.01']};
+const FRANCE=[[41.3,-5.2],[51.1,9.6]],pin=(t,n)=>el('div',{className:'pin'},trace(MARQUES[t][1]),n>1?el('b',{className:'num',textContent:n}):null),faits=()=>chantiers.filter(c=>c.etat==='termine'),typeC=c=>MARQUES[clientDe(c)]?clientDe(c):'';
+let cfMap=null,cfPins=null,cfChoix='',cfN=0;
+const cfCle=g=>g.map(c=>c.id).sort().join();
+// les pictogrammes qui se toucheraient sont réunis, avec leur nombre
+function cfDessiner(){if(!cfMap)return;cfPins.clearLayers();const gs=[];
+ for(const c of faits().filter(c=>c.lat!=null)){const q=cfMap.project([c.lat,c.lon]),g=gs.find(g=>g.q.distanceTo(q)<36);if(g)g.l.push(c);else gs.push({q,l:[c]})}
+ for(const{l}of gs){const nb={};for(const c of l){const t=typeC(c);nb[t]=(nb[t]||0)+1}const t=Object.keys(nb).sort((a,b)=>nb[b]-nb[a])[0],B=L.latLngBounds(l.map(c=>[c.lat,c.lon])),nom=l.length>1?l.length+' chantiers':MARQUES[t][0]+', '+l[0].mission;
+  L.marker(B.getCenter(),{icon:L.divIcon({className:cfCle(l)===cfChoix?'choisi':'',html:pin(t,l.length),iconSize:[38,38]}),title:nom,alt:nom,keyboard:true}).addTo(cfPins).on('click',()=>{
+   if(l.length>1&&B.getNorthEast().distanceTo(B.getSouthWest())>40&&cfMap.getZoom()<17){cfMap.fitBounds(B,{padding:[50,50],maxZoom:17});return}
+   cfChoix=cfCle(l);cfInfo(l);cfDessiner()})}}
+function cfInfo(l){$('cfInfo').replaceChildren(...[...l].sort((a,b)=>b.date.localeCompare(a.date)).map(c=>{const b=el('button',{type:'button',textContent:'Voir dans le planning'}),d=doses(c);
+  b.onclick=()=>{$('dFrance').close();decalPret=true;decal=semaineDe(c.date);dessinerPlanning();scrollTo(0,0)};
+  return el('div',{className:'fiCh'},el('h3',{textContent:c.mission}),el('p',{textContent:[dateFr(c.date),c.client,MARQUES[typeC(c)][0]].filter(Boolean).join(', ')}),el('p',{textContent:c.adresse}),d.length?el('p',{textContent:d.join(', ')}):null,b)}))}
+function cfTextes(){const l=faits(),ici=l.filter(c=>c.lat!=null),nb={};for(const c of ici)nb[typeC(c)]=(nb[typeC(c)]||0)+1;const sans=l.length-ici.length;
+ $('cfNb').textContent=l.length?`${l.length} chantier${l.length>1?'s terminés':' terminé'}`:'Aucun chantier terminé pour le moment.';
+ $('cfLeg').replaceChildren(...Object.keys(MARQUES).filter(t=>t||nb[t]).map(t=>el('div',{},pin(t),el('span',{textContent:`${MARQUES[t][0]} : ${nb[t]||0}`}))));
+ $('cfNote').textContent=(sans?`${sans} chantier${sans>1?'s ne sont':' n’est'} pas sur la carte : adresse non reconnue. Ouvrez la fiche et choisissez l’adresse dans la liste. `:'')+(nb['']?'Pour changer le pictogramme, choisissez le type de client dans la fiche du chantier. ':'')+'Touchez un pictogramme pour voir le chantier. Seuls les chantiers marqués « Terminé » sont affichés.';
+ $('cfMes').disabled=!ici.length}
+const cfVue=tout=>{const p=faits().filter(c=>c.lat!=null);if(!cfMap)return;if(tout||!p.length)cfMap.fitBounds(FRANCE);else cfMap.fitBounds(L.latLngBounds(p.map(c=>[c.lat,c.lon])),{padding:[45,45],maxZoom:15})};
+async function ouvrirFrance(){const n=++cfN;cfChoix='';$('cfInfo').replaceChildren();cfTextes();$('dFrance').showModal();$('dFrance').scrollTop=0;
+ if(!window.L){$('cfNote').textContent='La carte a besoin d’internet. Vérifiez la connexion, puis rouvrez l’appli.';return}
+ if(!cfMap){cfMap=L.map('cfCarte',{minZoom:4,maxZoom:18,zoomSnap:.25});cfMap.attributionControl.setPrefix('');L.tileLayer(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','png'),{maxZoom:18,attribution:'© IGN'}).addTo(cfMap);cfPins=L.layerGroup().addTo(cfMap);cfMap.on('zoomend',cfDessiner)}
+ cfMap.invalidateSize();cfVue(true);cfDessiner();
+ // adresses jamais situées : on redemande à l'IGN
+ for(const c of faits().filter(c=>c.lat==null)){let a=null;const ad=c.adresse;try{a=(await chercher(ad,1))[0]}catch{}if(a&&a.score>.7&&c.lat==null&&c.adresse===ad&&chantiers.includes(c)){c.lat=a.lat;c.lon=a.lon;ecrire('chantiers',chantiers);if(n===cfN&&$('dFrance').open){cfTextes();cfDessiner()}}if(n!==cfN||!$('dFrance').open)return}}
+$('btnFrance').onclick=ouvrirFrance;$('cfTout').onclick=()=>cfVue(true);$('cfMes').onclick=()=>cfVue(false);
+$('cfFermer').onclick=()=>$('dFrance').close();$('dFrance').onclick=e=>{if(e.target===$('dFrance'))$('dFrance').close()};
 
 /* état du chantier et produits utilisés */
 const ETATS=[['','À faire'],['commence','Commencé'],['termine','Terminé']];
