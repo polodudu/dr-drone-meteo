@@ -339,7 +339,15 @@ button.trajet{min-height:44px;text-decoration:underline}
 .dTexte{padding:16px 18px 18px}
 .dTexte h2{margin:0;font-size:25px}
 .dTexte p{font-size:14px;color:var(--doux);margin:2px 0 12px}
-.dTexte .pilule{width:100%}
+.dTexte .pilule{width:100%}.dTexte .pilule+.pilule{margin-top:10px}
+/* carnet de vol, envoi de la sauvegarde */
+.vol{display:block;width:100%;padding:13px 0;border:0;border-top:1px solid var(--trait);background:none;text-align:left;overflow-wrap:anywhere}
+.vol>span:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:600}.vol small{display:block;font-size:14px;line-height:1.4;color:var(--doux)}
+.vol small.rem{white-space:pre-line;color:#fff}
+#dCarnet h3{font:500 19px/1.2 var(--titre);margin:24px 0 8px}
+.duo select.txt{appearance:none}
+#dEnvoi .note,#dRecu .note,#dCarnet .note{margin-left:0;margin-right:0}
+#dRecu>.pilule{display:block;width:100%;margin-top:10px}#dRecu .note{margin-top:6px}
 :is(#dDrone,#dVeh) h3{font:500 19px/1.2 var(--titre);margin:20px 0 4px}
 :is(#dDrone,#dVeh) dl>div{display:grid;grid-template-columns:42% 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--trait);font-size:15px}
 :is(#dDrone,#dVeh) dt{color:var(--doux)}:is(#dDrone,#dVeh) dd{margin:0;font-weight:500;overflow-wrap:anywhere}
@@ -519,7 +527,10 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
   <div class="actions"><button class="pilule" id="svFaire">Sauvegarder</button><button class="pilule sec" id="svRemettre">Restaurer</button></div>
   <input type="file" id="svFichier" hidden>
   <p class="note" id="svMsg" role="status" hidden style="color:#fff"></p>
-  <p class="note">Le fichier contient le planning, les photos de chantier, les coordonnées des clients, les contacts ajoutés, le véhicule, la carte Castorama, l'inventaire, les listes, les lieux et les réglages. Il n'est pas protégé : gardez-le dans un endroit sûr.</p>
+  <p class="note">Le fichier contient le planning, les photos de chantier, les coordonnées des clients, les contacts ajoutés, le véhicule, la carte Castorama, les carnets de vol, l'inventaire, les listes, les lieux et les réglages. Il n'est pas protégé : gardez-le dans un endroit sûr.</p>
+  <h2>Partager avec quelqu'un</h2>
+  <p class="d">Envoyez une copie de vos données à une personne qui a aussi l'appli, par WhatsApp, mail ou autre.</p>
+  <div class="actions"><button class="pilule" id="enOuvrir">Envoyer ma sauvegarde</button><button class="pilule sec" id="enRecu">Ouvrir un fichier reçu</button></div>
   <div class="credits">
     <h2>D'où viennent les données</h2>
     <p><b>Vent à 10 m, température, pluie, nuages, brouillard :</b> <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Valeurs interpolées. Au-delà de 2 à 3 jours, la prévision est donnée toutes les 6 heures : c'est une tendance.</p>
@@ -529,7 +540,7 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
     <p><b>Indice Kp :</b> <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>, mesuré minute par minute pour maintenant, puis prévu par tranches de 3 heures, environ 3 jours à l'avance. <b>Soleil :</b> calculé dans l'appli.</p>
     <p><b>Satellites :</b> positions calculées dans l'appli à partir des orbites publiées par <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Visibles : au-dessus de l'horizon. Verrouillés : estimation, à plus de 15° de hauteur. Les bâtiments, les arbres et le récepteur du drone peuvent réduire ce nombre.</p>
     <p><b>Carte, zones et recherche de lieux :</b> IGN Géoplateforme et DGAC. La carte ne contient pas les restrictions temporaires (NOTAM, SUP AIP). <a href="https://sofia-briefing.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Vérifier les NOTAM</a></p>
-    <p><b>Vie privée :</b> planning, coordonnées des clients, photos de chantier, contacts ajoutés, inventaire, listes de matériel, carte Castorama, véhicule, lieux, profils et réglages restent sur ce téléphone. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
+    <p><b>Vie privée :</b> planning, coordonnées des clients, photos de chantier, contacts ajoutés, inventaire, listes de matériel, carnets de vol, carte Castorama, véhicule, lieux, profils et réglages restent sur ce téléphone, sauf si vous envoyez vous-même votre sauvegarde à quelqu'un. Une adresse tapée est envoyée à l'IGN pour la retrouver, et les coordonnées des lieux affichés à MET Norway, Bright Sky et l'IGN. L'adresse du bureau et celle des chantiers sont envoyées à l'IGN pour calculer le trajet. Le bouton GO transmet l'adresse du chantier à Waze.</p>
     <p>Aide à la décision uniquement. Le télépilote reste responsable de sa décision de vol.</p>
   </div>
 </main>
@@ -564,6 +575,43 @@ dialog::backdrop{background:rgba(10,0,22,.72)}
 <dialog id="dDrone" aria-labelledby="drTitre">
   <div class="tete"><h2 id="drTitre"></h2><button class="pilule sec" id="drFermer">Fermer</button></div>
   <div id="drCorps"></div>
+</dialog>
+
+<dialog id="dCarnet" aria-labelledby="caTitre">
+  <div class="tete"><h2 id="caTitre"></h2><button type="button" class="pilule sec" id="caFermer">Fermer</button></div>
+  <div id="caVue"><div class="chiffres" id="caChiffres"></div><div class="actions"><button type="button" class="pilule" id="caAjout" style="width:100%">Ajouter un vol</button></div><div id="caListe"></div>
+    <p class="note">Ce carnet reste sur ce téléphone et fait partie de la sauvegarde.</p></div>
+  <form id="fVol" novalidate hidden>
+    <div id="caRep"><label class="lab" for="caJob">Reprendre un chantier du planning</label><select class="txt" id="caJob"></select></div>
+    <div class="duo"><div><label class="lab" for="caDate">Date</label><input class="txt" type="date" id="caDate"></div><div><label class="lab" for="caHeure">Décollage</label><input class="txt" type="time" id="caHeure"></div></div>
+    <label class="lab" for="caDuree">Durée du vol (minutes)</label><input class="txt" id="caDuree" inputmode="numeric" autocomplete="off" maxlength="4">
+    <label class="lab" for="caLieu">Lieu</label><input class="txt" id="caLieu" maxlength="200" autocomplete="off">
+    <label class="lab" for="caMission">Mission (facultatif)</label><input class="txt" id="caMission" maxlength="200" autocomplete="off">
+    <label class="lab" for="caPilote">Télépilote (facultatif)</label><input class="txt" id="caPilote" maxlength="80" autocomplete="off">
+    <label class="lab" for="caNote">Remarques (facultatif)</label><textarea class="txt" id="caNote" maxlength="1000" rows="3" placeholder="Batterie utilisée, incident, réparation…"></textarea>
+    <p class="err" id="caErr" role="alert" hidden></p>
+    <div class="actions"><button class="pilule" type="submit">Enregistrer</button><button type="button" class="pilule sec" id="caAnnuler">Annuler</button><button type="button" class="pilule dang" id="caSuppr">Supprimer</button></div>
+  </form>
+</dialog>
+
+<dialog id="dEnvoi" aria-labelledby="enTitre">
+  <div class="tete"><h2 id="enTitre">Envoyer mes données</h2><button type="button" class="pilule sec" id="enFermer">Fermer</button></div>
+  <p class="d" style="font-size:15px">La personne recevra une copie de ce que vous avez enregistré : planning, clients, carnets de vol, contacts, véhicule, inventaire, listes, lieux et réglages.</p>
+  <div class="champ" id="enPhL" style="margin-top:12px"><label for="enPh">Joindre les photos de chantier</label><input type="checkbox" id="enPh" checked></div>
+  <div class="champ" id="enCaL"><label for="enCa">Joindre la carte Castorama Pro</label><input type="checkbox" id="enCa" checked></div>
+  <p class="note">Le fichier n'est pas protégé et contient les noms, adresses, téléphones et notes de vos clients. Envoyez-le seulement à une personne de confiance.</p>
+  <p class="d" id="enMsg" role="status" style="margin-top:12px"></p>
+  <div class="actions"><button type="button" class="pilule" id="enFaire" style="width:100%">Choisir la personne</button></div>
+  <p class="note">De son côté : Réglages, « Ouvrir un fichier reçu », puis choisir ce fichier. Les changements que vous ferez ensuite ne lui seront pas transmis : il faudra renvoyer un fichier.</p>
+</dialog>
+
+<dialog id="dRecu" aria-labelledby="reTitre">
+  <div class="tete"><h2 id="reTitre">Données reçues</h2><button type="button" class="pilule sec" id="reFermer">Annuler</button></div>
+  <p class="d" id="reTxt" style="font-size:15px"></p>
+  <button type="button" class="pilule" id="reAjout">Ajouter à mes données</button>
+  <p class="note">Garde tout ce que vous avez déjà. Un chantier ou un vol présent des deux côtés prend la version reçue.</p>
+  <button type="button" class="pilule dang" id="reRemplace">Remplacer mes données</button>
+  <p class="note">Efface ce que vous avez enregistré sur ce téléphone et met les données reçues à la place.</p>
 </dialog>
 
 <dialog id="dVeh" aria-labelledby="vTitre">
@@ -1528,34 +1576,59 @@ const estLieu=x=>objet(x)&&txt(x.nom)&&num(x.lat)&&num(x.lon), estListe=x=>Array
 const SAUVE={chantiers:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.id)&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&/^\d\d:\d\d$/.test(c.heure)&&txt(c.mission)&&txt(c.adresse)&&facult(c.client,txt)&&facult(c.tel,txt)&&facult(c.note,txt)&&facult(c.obs,txt)&&(c.etat==null||['','commence','termine'].includes(c.etat))&&facult(c.produits,o=>objet(o)&&Object.values(o).every(num))&&facult(c.travaux,l=>Array.isArray(l)&&l.every(txt))&&facult(c.clientele,txt)&&facult(c.km,num)&&facult(c.lat,num)&&facult(c.lon,num)),
  prepa:tousLes(estListe),achats:estListe,stock:tousLes(f=>objet(f)&&facult(f.q,num)&&facult(f.min,num)&&facult(f.l,num)),stock20:x=>typeof x==='boolean',favoris:x=>Array.isArray(x)&&x.every(estLieu),lieu:estLieu,bureau:x=>x===null||estLieu(x),carteCasto:x=>x===null||txt(x)&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x),
  profils:x=>Array.isArray(x)&&x.length>0&&x.every(p=>objet(p)&&txt(p.nom)&&['haut','vent','raf','tmin','tmax','pluie','nuages','visi','kp'].every(k=>num(p[k]))&&facult(p.hautRaf,num)&&facult(p.pop,num)),iProfil:num,
- contacts:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.nom)&&Array.isArray(c.lignes)&&c.lignes.every(l=>objet(l)&&txt(l.nom)&&txt(l.tel)&&/^[\d+ ]{3,25}$/.test(l.tel))),vehicule:x=>objet(x)&&['km','vidKm','pav','par'].every(k=>facult(x[k],num))&&['vid','ct','ass'].every(k=>facult(x[k],d=>txt(d)&&/^\d{4}-\d\d-\d\d$/.test(d)))&&['plaque','pneu','note'].every(k=>facult(x[k],txt)),
+ contacts:x=>Array.isArray(x)&&x.every(c=>objet(c)&&txt(c.nom)&&Array.isArray(c.lignes)&&c.lignes.every(l=>objet(l)&&txt(l.nom)&&txt(l.tel)&&/^[\d+ ]{3,25}$/.test(l.tel))),carnet:x=>Array.isArray(x)&&x.every(v=>objet(v)&&['id','drone','lieu'].every(k=>txt(v[k]))&&/^\d{4}-\d\d-\d\d$/.test(v.date)&&/^\d\d:\d\d$/.test(v.heure)&&num(v.duree)&&v.duree>0&&['mission','pilote','note'].every(k=>facult(v[k],txt))),vehicule:x=>objet(x)&&['km','vidKm','pav','par'].every(k=>facult(x[k],num))&&['vid','ct','ass'].every(k=>facult(x[k],d=>txt(d)&&/^\d{4}-\d\d-\d\d$/.test(d)))&&['plaque','pneu','note'].every(k=>facult(x[k],txt)),
  unites:x=>objet(x)&&['kmh','ms','kt'].includes(x.vent)&&['c','f'].includes(x.temp)&&['m','ft'].includes(x.dist),nuitOk:x=>typeof x==='boolean'};
-const svDire=t=>{$('svMsg').textContent=t;$('svMsg').hidden=!t};
+const svDire=(t,alerte)=>{$('svMsg').textContent=t;$('svMsg').hidden=!t;if(alerte)alert(t)};
 function svDate(){const d=lire('sauveLe',null);$('svDate').textContent=d?'Dernière sauvegarde : '+new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' à '+hm(d):'Aucune sauvegarde pour le moment.'}
 // les photos sont écrites en base64, par morceaux, pour ne pas saturer la mémoire
 const en64=b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)},de64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
 const B64=/^[A-Za-z0-9+/]+={0,2}$/,estPhoto=p=>objet(p)&&txt(p.id)&&txt(p.ch)&&num(p.t)&&txt(p.b)&&txt(p.v)&&facult(p.e,e=>LEG.some(x=>x[0]===e))&&B64.test(p.b)&&B64.test(p.v);
 let svPret=null;
-async function svFichierPret(){const donnees={};for(const k in SAUVE){const v=lire(k,null);if(v!==null)donnees[k]=v}
- const m=[JSON.stringify({appli:'dr-drone-meteo',version:2,date:new Date().toISOString(),donnees}).slice(0,-1)],ids=Object.keys(nbPh).filter(id=>chantiers.some(c=>c.id===id));let n=0;
+async function svFichierPret(envoi){const donnees={};for(const k in SAUVE){const v=lire(k,null);if(v!==null&&!(k==='carteCasto'&&envoi&&!envoi.casto))donnees[k]=v}
+ const m=[JSON.stringify({appli:'dr-drone-meteo',version:2,...(envoi?{partage:true}:{}),date:new Date().toISOString(),donnees}).slice(0,-1)],ids=envoi&&!envoi.photos?[]:Object.keys(nbPh).filter(id=>chantiers.some(c=>c.id===id));let n=0;
  if(ids.length){m.push(',"photos":[');for(const id of ids)for(const p of await photosDe(id))m.push((n++?',':'')+JSON.stringify({id:p.id,ch:p.ch,t:p.t,...(p.e?{e:p.e}:{}),b:en64(p.b),v:en64(p.v)}));m.push(']')}
- m.push('}');return new File(m,`dr-drone-sauvegarde-${iso(new Date())}.json`,{type:'application/json'})}
+ m.push('}');return envoi?new File(m,`dr-drone-partage-${iso(new Date())}.txt`,{type:'text/plain'}):new File(m,`dr-drone-sauvegarde-${iso(new Date())}.json`,{type:'application/json'})}
 $('svFaire').onclick=async()=>{let f=svPret;svPret=null;if(!f){svDire(Object.keys(nbPh).length?'Préparation du fichier avec les photos…':'');try{f=await svFichierPret()}catch{return svDire('Les photos n’ont pas pu être lues : la sauvegarde n’a pas été faite. Réessayez.')}svDire('')}
  const nom=f.name;
  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  if(ios&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name==='NotAllowedError'){svPret=f;svDire('Le fichier est prêt. Touchez encore une fois Sauvegarder.')}else if(e.name!=='AbortError')svDire('La sauvegarde a échoué. Réessayez.');return}}
  else{const u=URL.createObjectURL(f),a=el('a',{href:u,download:nom});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
  ecrire('sauveLe',Date.now());svDate();svDire(ios?'Fichier transmis. Vérifiez qu’il est bien là où vous l’avez enregistré.':'Fichier envoyé dans les téléchargements du téléphone. Copiez-le ailleurs pour le garder en sécurité.')};
-$('svRemettre').onclick=()=>{svDire('');$('svFichier').value='';$('svFichier').click()};
+$('svRemettre').onclick=()=>{svDire('');svRecu=false;$('svFichier').value='';$('svFichier').click()};
 $('svFichier').onchange=async e=>{const f=e.target.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{}
- if(!objet(j)||j.appli!=='dr-drone-meteo'||!objet(j.donnees)||!Object.keys(SAUVE).every(k=>!(k in j.donnees)||SAUVE[k](j.donnees[k]))||j.photos!=null&&!(Array.isArray(j.photos)&&j.photos.every(estPhoto)))return svDire("Ce fichier n'est pas une sauvegarde valide de Dr. Drone. Rien n'a été modifié.");
- const D=j.donnees,n=(D.chantiers||[]).length,q=new Date(j.date),le=isNaN(q)?'':' du '+q.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
- if(!confirm(`Restaurer la sauvegarde${le} (${n} chantier${n>1?'s':''}${j.photos?.length?`, ${j.photos.length} photo${j.photos.length>1?'s':''}`:''}) ? Elle remplacera toutes les données actuelles de ce téléphone.`))return;
- const avant={};try{for(const k in SAUVE)avant[k]=localStorage.getItem('drd.'+k);for(const k in SAUVE)k in D?localStorage.setItem('drd.'+k,JSON.stringify(D[k])):localStorage.removeItem('drd.'+k);
+ if(!objet(j)||j.appli!=='dr-drone-meteo'||!objet(j.donnees)||!Object.keys(SAUVE).every(k=>!(k in j.donnees)||SAUVE[k](j.donnees[k]))||j.photos!=null&&!(Array.isArray(j.photos)&&j.photos.every(estPhoto)))return svDire("Ce fichier n'est pas une sauvegarde valide de Dr. Drone. Rien n'a été modifié.",svRecu);
+ const D=j.donnees,n=(D.chantiers||[]).length,v=(D.carnet||[]).length,q=new Date(j.date),le=isNaN(q)?'':' du '+q.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),
+  quoi=`${n} chantier${n>1?'s':''}${v?`, ${v} vol${v>1?'s':''}`:''}${j.photos?.length?`, ${j.photos.length} photo${j.photos.length>1?'s':''}`:''}`;
+ if(j.partage||svRecu){reJ=j;$('reTxt').textContent=`Fichier${le} : ${quoi}.`;$('dRecu').showModal();return}
+ if(confirm(`Restaurer la sauvegarde${le} (${quoi}) ? Elle remplacera toutes les données actuelles de ce téléphone.`))await svPoser(j,false)};
+let svRecu=false,reJ=null;
+// ajoute les données reçues à celles du téléphone, sans rien effacer
+function fusion(D){const R={},par=(k,cle)=>{if(!D[k])return;const m=new Map(lire(k,[]).map(x=>[cle(x),x]));for(const x of D[k])m.set(cle(x),x);R[k]=[...m.values()]},
+  manque=(k,cle)=>{if(!D[k])return;const l=lire(k,[]),vus=new Set(l.map(cle));R[k]=[...l,...D[k].filter(x=>!vus.has(cle(x)))]},bas=x=>x.nom.trim().toLowerCase();
+ par('chantiers',x=>x.id);par('carnet',x=>x.id);manque('favoris',x=>x.lat.toFixed(4)+','+x.lon.toFixed(4));manque('achats',bas);if(D.profils)R.profils=(l=>[...l,...D.profils.filter(x=>!l.some(y=>bas(y)===bas(x)))])(lire('profils',profils));
+ if(D.contacts){const l=lire('contacts',[]),n=t=>t.replace(/\D/g,'');for(const c of D.contacts){const m=l.find(x=>bas(x)===bas(c));if(m)m.lignes.push(...c.lignes.filter(y=>!m.lignes.some(z=>n(z.tel)===n(y.tel))));else l.push(c)}R.contacts=l}
+ for(const k of['prepa','stock'])if(D[k])R[k]={...D[k],...lire(k,{})};
+ if(D.stock&&D.stock20&&!lire('stock',null))R.stock20=true;
+ if(D.vehicule&&!Object.keys(lire('vehicule',{})).length)R.vehicule=D.vehicule;
+ for(const k of['bureau','carteCasto','lieu','unites'])if(D[k]!=null&&lire(k,null)===null)R[k]=D[k];return R}
+async function svPoser(j,ajout){const avant={};try{const D=ajout?fusion(j.donnees):j.donnees;for(const k in SAUVE)avant[k]=localStorage.getItem('drd.'+k);for(const k in SAUVE)if(k in D)localStorage.setItem('drd.'+k,JSON.stringify(D[k]));else if(!ajout)localStorage.removeItem('drd.'+k);
   // une sauvegarde d'avant les photos ne touche pas à celles du téléphone
-  if(j.photos||j.version>=2){const l=(j.photos||[]).map(p=>({id:p.id,ch:p.ch,t:p.t,...(p.e?{e:p.e}:{}),b:de64(p.b),v:de64(p.v)}));await avecP('readwrite',s=>{s.clear();for(const p of l)s.put(p)}).catch(e=>{if(l.length)throw e})}}
- catch{for(const k in avant)try{avant[k]===null?localStorage.removeItem('drd.'+k):localStorage.setItem('drd.'+k,avant[k])}catch{}return svDire("La restauration a échoué. Vos données d'avant ont été gardées.")}
- location.reload()};
+  if(ajout?j.photos:j.photos||j.version>=2){const l=(j.photos||[]).map(p=>({id:p.id,ch:p.ch,t:p.t,...(p.e?{e:p.e}:{}),b:de64(p.b),v:de64(p.v)}));await avecP('readwrite',s=>{if(!ajout)s.clear();for(const p of l)s.put(p)}).catch(e=>{if(l.length)throw e})}}
+ catch{for(const k in avant)try{avant[k]===null?localStorage.removeItem('drd.'+k):localStorage.setItem('drd.'+k,avant[k])}catch{}if($('dRecu').open)$('dRecu').close();const t=(ajout?"L'ajout":'La restauration')+" a échoué, peut-être par manque de place. Vos données d'avant ont été gardées.";svDire(t);return alert(t)}
+ location.reload()}
+$('reFermer').onclick=()=>$('dRecu').close();$('reAjout').onclick=()=>{$('reAjout').disabled=$('reRemplace').disabled=true;svPoser(reJ,true).finally(()=>$('reAjout').disabled=$('reRemplace').disabled=false)};
+$('reRemplace').onclick=()=>{if(confirm('Effacer toutes les données de ce téléphone et les remplacer par celles reçues ?'))svPoser(reJ,false)};
+
+/* ---------- envoyer sa sauvegarde à quelqu'un ---------- */
+let enF=null,enN=0;
+// le fichier est préparé avant l'appui : le téléphone n'ouvre le partage que juste après un toucher
+async function enPreparer(){const n=++enN;enF=null;$('enFaire').disabled=true;$('enMsg').textContent='Préparation du fichier…';try{const f=await svFichierPret({photos:$('enPh').checked,casto:$('enCa').checked});if(n!==enN)return;enF=f;const ko=f.size/1024;$('enMsg').textContent='Fichier prêt : '+(ko<1000?nbFr(Math.max(1,Math.round(ko)))+' Ko':nbFr(Math.round(ko/102.4)/10)+' Mo')+'.';$('enFaire').disabled=false}catch{if(n===enN)$('enMsg').textContent='Les photos n’ont pas pu être lues. Décochez-les pour envoyer le reste.'}}
+$('enOuvrir').onclick=()=>{$('enPh').checked=$('enCa').checked=true;$('enPhL').hidden=!Object.keys(nbPh).length;$('enCaL').hidden=!lire('carteCasto',null);$('dEnvoi').showModal();$('dEnvoi').scrollTop=0;enPreparer()};
+$('enPh').onchange=$('enCa').onchange=enPreparer;$('enFermer').onclick=()=>$('dEnvoi').close();
+$('enFaire').onclick=async()=>{const f=enF;if(!f)return;if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});$('enMsg').textContent='Fichier transmis à l’application choisie. Vérifiez qu’il est bien parti.';return}catch(e){if(e.name==='AbortError')return}
+ const u=URL.createObjectURL(f),a=el('a',{href:u,download:f.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('enMsg').textContent=`Le partage direct n’a pas marché ici. Le fichier « ${f.name} » est dans vos téléchargements : joignez-le à un message ou à un mail.`};
+$('enRecu').onclick=()=>{svDire('');svRecu=true;$('svFichier').value='';$('svFichier').click()};
+for(const d of['dEnvoi','dRecu'])$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()});
 svDate();compterPhotos();
 
 /* ---------- mes drones : données relevées chez les fabricants le 25 décembre 2026 ---------- */
@@ -1590,11 +1663,35 @@ function dessinerDrones(){
  for(const d of DRONES){
   const sc=el('div',{className:'scene'},el('img',{src:`drones/${d.id}.webp?v=3`,alt:'Photo du drone '+d.nom,draggable:false}));
   const b=el('button',{className:'pilule',textContent:'Caractéristiques'});b.setAttribute('aria-label','Caractéristiques du '+d.nom);b.onclick=()=>ficheDrone(d);
-  z.append(el('article',{className:'drone'},sc,el('div',{className:'dTexte'},el('h2',{textContent:d.nom}),el('p',{textContent:d.par}),b)));}}
+  const c=el('button',{className:'pilule sec',textContent:'Carnet de vol'});c.setAttribute('aria-label','Carnet de vol du '+d.nom);c.onclick=()=>ouvrirCarnet(d);
+  z.append(el('article',{className:'drone'},sc,el('div',{className:'dTexte'},el('h2',{textContent:d.nom}),el('p',{textContent:d.par}),b,c)));}}
 function ficheDrone(d){$('drTitre').textContent=d.nom;
  $('drCorps').replaceChildren(el('p',{className:'avis',textContent:d.avis}),...d.sections.flatMap(([t,l])=>[el('h3',{textContent:t}),el('dl',{},...l.map(([a,v])=>el('div',{className:v===NC?'nc':''},el('dt',{textContent:a}),el('dd',{textContent:v}))))]),
   el('p',{className:'note'},'Données publiées par le fabricant, relevées le 25 décembre 2026. Le manuel de votre appareil fait foi. ',...d.liens.map(([t,u])=>el('a',{href:u,target:'_blank',rel:'noopener',textContent:t}))));
  $('dDrone').showModal();$('dDrone').scrollTop=0}
+/* ---------- carnet de vol : un par drone ---------- */
+let carnet=lire('carnet',[]),caD=null,caV=null;
+const hmin=m=>m<60?m+' min':`${nbFr(Math.floor(m/60))} h${m%60?' '+String(m%60).padStart(2,'0'):''}`;
+function montrerCarnet(){const l=carnet.filter(v=>v.drone===caD.id).sort((a,b)=>(b.date+b.heure).localeCompare(a.date+a.heure)),tot=x=>x.reduce((n,v)=>n+v.duree,0),n=new Date(),de=iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-29)),
+  carre=(v,t)=>el('div',{},el('b',{className:'num',textContent:v}),el('span',{textContent:t}));
+ $('fVol').hidden=true;$('caVue').hidden=false;$('dCarnet').scrollTop=0;$('caTitre').textContent='Carnet du '+caD.nom;
+ $('caChiffres').replaceChildren(carre(nbFr(l.length),l.length>1?'vols':'vol'),carre(hmin(tot(l)),'au total'),carre(hmin(tot(l.filter(v=>v.date>=de))),'sur 30 jours'));
+ let mois='';$('caListe').replaceChildren(...(l.length?l.flatMap(v=>{const m=maj(new Date(v.date+'T12:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'})),t=m!==mois?[el('h3',{textContent:m})]:[];mois=m;
+  const b=el('button',{type:'button',className:'vol'},el('span',{},el('span',{textContent:`${maj(new Date(v.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}))}, ${v.heure.replace(':',' h ')}`}),el('span',{className:'num',textContent:hmin(v.duree)})),el('small',{textContent:[v.mission,v.lieu].filter(Boolean).join(', ')}),v.pilote?el('small',{textContent:'Télépilote : '+v.pilote}):null,v.note?el('small',{className:'rem',textContent:v.note}):null);b.onclick=()=>editerVol(v);return[...t,b]}):[el('p',{className:'d',style:'margin:18px 0',textContent:'Aucun vol enregistré pour ce drone.'})]))}
+function ouvrirCarnet(d){caD=d;montrerCarnet();$('dCarnet').showModal();$('dCarnet').scrollTop=0}
+function editerVol(v){caV=v;const n=new Date(),auj=iso(n),dernier=carnet.filter(x=>x.pilote).at(-1),l=v?[]:chantiers.filter(c=>c.date<=auj).sort((a,b)=>quandJob(b)-quandJob(a)).slice(0,30);
+ $('caTitre').textContent=v?'Modifier le vol':'Nouveau vol';$('caRep').hidden=!l.length;$('caJob').replaceChildren(el('option',{value:'',textContent:'Aucun'}),...l.map(c=>el('option',{value:c.id,textContent:nomJob(c)})));
+ $('caDate').max=auj;$('caDate').value=v?v.date:auj;$('caHeure').value=v?v.heure:hm(+n).replace(/\D+/,':');$('caDuree').value=v?v.duree:'';$('caLieu').value=v?v.lieu:'';$('caMission').value=v?.mission||'';$('caPilote').value=v?v.pilote||'':dernier?.pilote||'';$('caNote').value=v?.note||'';
+ $('caErr').hidden=true;$('caSuppr').hidden=!v;$('caVue').hidden=true;$('fVol').hidden=false;$('dCarnet').scrollTop=0}
+$('caJob').onchange=e=>{const c=chantiers.find(x=>x.id===e.target.value);if(c){$('caDate').value=c.date;$('caHeure').value=c.heure;$('caLieu').value=c.adresse;$('caMission').value=c.mission}};
+$('caAjout').onclick=()=>editerVol(null);$('caAnnuler').onclick=montrerCarnet;$('caFermer').onclick=()=>$('dCarnet').close();$('dCarnet').onclick=e=>{if(e.target===$('dCarnet')&&$('fVol').hidden)$('dCarnet').close()};
+function garderCarnet(){ecrire('carnet',carnet);navigator.storage?.persist?.().catch(()=>{});montrerCarnet()}
+$('fVol').onsubmit=e=>{e.preventDefault();const g=i=>$(i).value.trim(),date=g('caDate'),heure=g('caHeure'),t=g('caDuree'),lieu=g('caLieu'),non=(i,x)=>{$('caErr').textContent=x;$('caErr').hidden=false;$(i).focus()};
+ if(!date)return non('caDate','Choisissez la date du vol.');if(date>iso(new Date()))return non('caDate','Cette date est dans le futur.');if(!heure)return non('caHeure','Indiquez l’heure de décollage.');
+ if(!/^\d{1,4}$/.test(t)||+t<1||+t>1440)return non('caDuree','Indiquez la durée en minutes, par exemple 12.');if(!lieu)return non('caLieu','Indiquez le lieu du vol.');
+ const v={id:caV?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),drone:caD.id,date,heure,duree:+t,lieu,mission:g('caMission'),pilote:g('caPilote'),note:g('caNote')};
+ carnet=caV?carnet.map(x=>x===caV?v:x):[...carnet,v];garderCarnet()};
+$('caSuppr').onclick=()=>{if(caV&&confirm('Supprimer ce vol du carnet ?')){carnet=carnet.filter(x=>x!==caV);garderCarnet()}};
 /* ---------- contacts ajoutés par l'utilisateur ---------- */
 let mesContacts=lire('contacts',[]),conEdite=null;
 // fiche retirée à la demande de l'utilisateur, une seule fois

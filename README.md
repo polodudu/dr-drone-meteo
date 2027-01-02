@@ -1,6 +1,6 @@
 # Dr. Drone Météo
 
-Application web mobile (iPhone et Android) : météo de vol à la minute (d'hier à 7 jours à l'avance), planning de chantiers, inventaire de produits et carte des restrictions drones en France. Une seule page HTML/CSS/JavaScript, sans serveur ni clé d'API.
+Application web mobile (iPhone et Android) : météo de vol à la minute (d'hier à 7 jours à l'avance), planning de chantiers, inventaire de produits, carnet de vol par drone et carte des restrictions drones en France. Une seule page HTML/CSS/JavaScript, sans serveur ni clé d'API.
 
 ## Fichiers
 
@@ -35,4 +35,4 @@ Les noms des sources affichés dans Réglages doivent rester visibles : c'est un
 
 ## Limites
 
-Les prévisions sont horaires, puis toutes les 6 heures au-delà de 2 à 3 jours. L'indice Kp est prévu environ 3 jours à l'avance. Le planning est enregistré seulement sur le téléphone ; les minutes sont interpolées. Les NOTAM et autres restrictions temporaires ne sont pas affichés. Aide à la décision uniquement.
+Les prévisions sont horaires, puis toutes les 6 heures au-delà de 2 à 3 jours. L'indice Kp est prévu environ 3 jours à l'avance. Le planning et les carnets de vol sont enregistrés seulement sur le téléphone ; Réglages permet d'en envoyer une copie à une personne qui a l'appli ; les minutes sont interpolées. Les NOTAM et autres restrictions temporaires ne sont pas affichés. Aide à la décision uniquement.
