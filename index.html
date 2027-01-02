@@ -1283,14 +1283,14 @@ function bornes(){const n=new Date(),a=n.getFullYear(),m=n.getMonth(),f=(d,o)=>d
  if(stP==='semaine'){const l=new Date(a,m,n.getDate()-(n.getDay()+6)%7+7*stD),d=new Date(l.getFullYear(),l.getMonth(),l.getDate()+6),o={day:'numeric',month:'short',...(d.getFullYear()!==a?{year:'numeric'}:{})};return[iso(l),iso(d),`${f(l,{day:'numeric',month:'short'})} au ${f(d,o)}`]}
  if(stP==='mois'){const l=new Date(a,m+stD,1);return[iso(l),iso(new Date(a,m+stD+1,0)),maj(f(l,{month:'long',year:'numeric'}))]}
  if(stP==='annee')return[`${a+stD}-01-01`,`${a+stD}-12-31`,String(a+stD)];
- const p=chantiers.filter(c=>c.etat==='termine').map(c=>c.date).sort()[0];return['0000','9999',p?'Depuis le '+dateFr(p):'Depuis le début']}
-const arr=(x,d=1)=>nbFr(Math.round(x*10**d)/10**d);
+ const p=[...chantiers.filter(c=>c.etat==='termine'),...carnet].map(c=>c.date).sort()[0];return['0000','9999',p?'Depuis le '+dateFr(p):'Depuis le début']}
+const dureeVols=l=>l.reduce((n,v)=>n+v.duree,0),arr=(x,d=1)=>nbFr(Math.round(x*10**d)/10**d);
 function bilan(de,a){const l=chantiers.filter(c=>c.etat==='termine'&&c.date>=de&&c.date<=a),litres={},trav={},cli={},voy=new Map();let sans=0;
  for(const c of l){for(const k in c.produits||{})litres[k]=(litres[k]||0)+c.produits[k];
   const t=travauxDe(c);for(const k of t.length?t:['autre'])trav[k]=(trav[k]||0)+1;const q=clientDe(c)||'?';cli[q]=(cli[q]||0)+1;
   // deux fiches le même jour à la même adresse : un seul aller-retour
   if(c.km!=null)voy.set(c.date+(c.lat!=null?`${c.lat.toFixed(4)},${c.lon.toFixed(4)}`:c.id),c.km);else sans++}
- return{l,litres,trav,cli,voy:voy.size,km:2*[...voy.values()].reduce((x,y)=>x+y,0),sans}}
+ return{l,litres,trav,cli,vols:carnet.filter(v=>v.date>=de&&v.date<=a),voy:voy.size,km:2*[...voy.values()].reduce((x,y)=>x+y,0),sans}}
 function dessinerStats(){figerKm();const[de,a,nom]=bornes(),b=bilan(de,a),tot=Object.values(b.litres).reduce((x,y)=>x+y,0);
  $('stPer').replaceChildren(...PERIODES.map(([k,n])=>{const x=el('button',{textContent:n});x.setAttribute('aria-pressed',stP===k);x.onclick=()=>{stP=k;stD=0;dessinerStats()};return x}));
  $('stNom').textContent=nom;$('stAv').style.visibility=$('stAp').style.visibility=stP==='tout'?'hidden':'';$('stAp').disabled=stD>=0;
@@ -1304,9 +1304,10 @@ function dessinerStats(){figerKm();const[de,a,nom]=bornes(),b=bilan(de,a),tot=Ob
   table('Chantiers par travaux',...TRAVAUX.map(([k,n])=>ligne(n,nbFr(b.trav[k]||0),!b.trav[k]))),
   table('Chantiers par type de client',...CLIENTS.map(([k,n])=>ligne(n,nbFr(b.cli[k]||0),!b.cli[k])),...(b.cli['?']?[ligne('Non précisé',nbFr(b.cli['?']))]:[])),
   table('Produits utilisés',...PRODUITS.map(p=>ligne(p.nom,arr(b.litres[p.id]||0,2)+' L',!b.litres[p.id])),ligne('Total',arr(tot,2)+' L',0,'total')),
+  table('Vols au drone',ligne('Nombre de vols',nbFr(b.vols.length),!b.vols.length),ligne('Heures de vol',hmin(dureeVols(b.vols)),!b.vols.length),...DRONES.map(d=>{const l=b.vols.filter(v=>v.drone===d.id);return ligne(d.nom,l.length?`${nbFr(l.length)} vol${l.length>1?'s':''}, ${hmin(dureeVols(l))}`:'0',!l.length)})),
   table('Trajets en Vito',ligne('Distance parcourue',arr(b.km,0)+' km',!b.km)),
   ...notes.map(t=>el('p',{className:'note',textContent:t})),
-  el('p',{className:'note',textContent:'Seuls les chantiers marqués « Terminé » comptent. Kilomètres : aller-retour depuis le bureau pour chaque chantier, par l’itinéraire voiture de l’IGN, sans les détours.'}))}
+  el('p',{className:'note',textContent:'Seuls les chantiers marqués « Terminé » comptent. Vols : tous ceux du carnet de vol de chaque drone (page Drones). Kilomètres : aller-retour depuis le bureau pour chaque chantier, par l’itinéraire voiture de l’IGN, sans les détours.'}))}
 async function ouvrirStats(){stP='semaine';stD=0;dessinerStats();$('dStats').showModal();$('dStats').scrollTop=0;const n=++nStats;if(!bureau)return;
  // distances jamais calculées
  for(const c of chantiers.filter(c=>c.etat==='termine'&&c.km==null&&c.lat!=null)){const x=await calculTrajet(c,()=>$('dStats').open&&n===nStats);if(n!==nStats||!$('dStats').open)return;if(x)dessinerStats()}}
