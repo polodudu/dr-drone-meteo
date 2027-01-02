@@ -329,6 +329,7 @@ button.trajet{min-height:44px;text-decoration:underline}
 #stCorps caption{text-align:left;font:500 19px/1.2 var(--titre);padding:22px 0 8px}
 #stCorps th,#stCorps td{padding:11px 0;border-top:1px solid var(--trait);text-align:left;font-weight:400}
 #stCorps td{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px}
+#stCorps .vols thead th{border:0;padding:0 0 8px;font-size:13px;color:var(--doux)}#stCorps .vols thead th+th{text-align:right;padding-left:12px}
 #stCorps tr.zero :is(th,td){color:var(--inconnu);font-weight:400}#stCorps tr.total :is(th,td){font-weight:600;border-top-color:#fff}
 #stCorps .note{margin-left:0;margin-right:0}
 
@@ -1304,7 +1305,8 @@ function dessinerStats(){figerKm();const[de,a,nom]=bornes(),b=bilan(de,a),tot=Ob
   table('Chantiers par travaux',...TRAVAUX.map(([k,n])=>ligne(n,nbFr(b.trav[k]||0),!b.trav[k]))),
   table('Chantiers par type de client',...CLIENTS.map(([k,n])=>ligne(n,nbFr(b.cli[k]||0),!b.cli[k])),...(b.cli['?']?[ligne('Non précisé',nbFr(b.cli['?']))]:[])),
   table('Produits utilisés',...PRODUITS.map(p=>ligne(p.nom,arr(b.litres[p.id]||0,2)+' L',!b.litres[p.id])),ligne('Total',arr(tot,2)+' L',0,'total')),
-  table('Vols au drone',ligne('Nombre de vols',nbFr(b.vols.length),!b.vols.length),ligne('Heures de vol',hmin(dureeVols(b.vols)),!b.vols.length),...DRONES.map(d=>{const l=b.vols.filter(v=>v.drone===d.id);return ligne(d.nom,l.length?`${nbFr(l.length)} vol${l.length>1?'s':''}, ${hmin(dureeVols(l))}`:'0',!l.length)})),
+  el('table',{className:'vols'},el('caption',{textContent:'Vols au drone'}),el('thead',{},el('tr',{},...['Drone','Vols','Heures de vol'].map(t=>{const h=el('th',{textContent:t});h.scope='col';return h}))),
+   el('tbody',{},...[...DRONES.map(d=>[d.nom,b.vols.filter(v=>v.drone===d.id)]),['Total',b.vols,'total']].map(([n,l,cl])=>el('tr',{className:cl||(l.length?'':'zero')},el('th',{scope:'row',textContent:n}),el('td',{className:'num',textContent:nbFr(l.length)}),el('td',{className:'num',textContent:hmin(dureeVols(l))}))))),
   table('Trajets en Vito',ligne('Distance parcourue',arr(b.km,0)+' km',!b.km)),
   ...notes.map(t=>el('p',{className:'note',textContent:t})),
   el('p',{className:'note',textContent:'Seuls les chantiers marqués « Terminé » comptent. Vols : tous ceux du carnet de vol de chaque drone (page Drones). Kilomètres : aller-retour depuis le bureau pour chaque chantier, par l’itinéraire voiture de l’IGN, sans les détours.'}))}
